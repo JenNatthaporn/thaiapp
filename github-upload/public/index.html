@@ -1,0 +1,1320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Thai for Work</title>
+<meta name="claude:search" content="Mobile-first Thai language practice app for foreigners who work in Thailand. Learners follow a step-by-step path through consonants, vowels, tones, workplace words, sentences and politeness registers, with quizzes and a flashcard vocabulary notebook. Also called ฝึกภาษาไทยเพื่อการทำงาน.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&family=Sarabun:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* layout: phone-first single column, learning path home, thumb-reach bottom bar and bottom sheet */
+:root{--bg:#fff;--card:#fff;--ink:#0d0c11;--mute:#68666f;--line:#e5e3ea;--brand:#0d0c11;--lilac:#c9adfd;--orange:#fa4e2c;--peri:#9aacfc;--pink:#fd76ca;--on:#140f1f;
+--mid:#117a52;--high:#c42b50;--low:#1c66b8;--okbg:#ddf6ea;--badbg:#ffe3e8;--font:'Inter','Sarabun',system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#000;--card:#111014;--ink:#fff;--mute:#a3a1ab;--line:#312f37;--brand:#fff;--mid:#59d3a0;--high:#ff8aa2;--low:#7dbbff;--okbg:#0f3a2a;--badbg:#481a27}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#000;--card:#111014;--ink:#fff;--mute:#a3a1ab;--line:#312f37;--brand:#fff;--mid:#59d3a0;--high:#ff8aa2;--low:#7dbbff;--okbg:#0f3a2a;--badbg:#481a27}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--font)}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px calc(96px + env(safe-area-inset-bottom));min-height:100vh}
+h1,h2,h3,p{margin:0}h1{font-size:1.5rem;font-weight:800;line-height:1.3}h2{font-size:1.15rem;font-weight:800}h3{font-size:1.05rem}
+.stack,main{display:flex;flex-direction:column;gap:14px}
+main{padding-top:calc(12px + env(safe-area-inset-top))}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.mute{color:var(--mute)}.small{font-size:.9rem;line-height:1.45}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:24px;padding:16px;min-width:0}
+a{color:var(--ink)}
+select{width:100%;font:inherit;font-size:1.25rem;color:inherit;background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:10px 14px;min-height:52px}button,input,textarea{font:inherit;color:inherit;background:var(--card);border:1.5px solid var(--line);border-radius:99px;padding:10px 18px;min-height:48px}
+button{cursor:pointer;font-weight:700;touch-action:manipulation}input,textarea{border-radius:20px!important}
+button:active:not(:disabled){transform:scale(.96)}
+button:disabled{cursor:default;opacity:.65}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.primary{background:var(--orange);border-color:var(--orange);color:var(--on)}
+.full{width:100%}
+input,textarea{width:100%}
+.topbar{display:flex;justify-content:space-between}
+.round{width:48px;height:48px;padding:0;display:grid;place-items:center}
+.greet{text-align:center}.avatar{overflow:hidden;background:var(--lilac);border-color:var(--lilac);color:var(--on);font-size:1.3rem}.avatar img{width:100%;height:100%;object-fit:cover}#find{font-size:1.5rem}
+.hero{position:relative;overflow:hidden;background:var(--lilac);color:var(--on);border-radius:28px;padding:22px;min-height:190px;text-decoration:none;display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.hero h2{font-size:2rem;line-height:1.12;max-width:62%}.hero p{max-width:56%;line-height:1.4}
+.hero svg{position:absolute;right:-22px;top:18px;width:46%;max-width:210px;fill:var(--orange)}
+.pill{background:var(--on);color:#fff;border-radius:99px;padding:6px 16px;font-weight:700;font-size:.9rem}
+.days{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.day{border:1.5px solid var(--ink);border-radius:99px;text-align:center;padding:8px 0 14px;line-height:1.5;font-size:.9rem}
+.day b{display:block;font-size:1.05rem}.day i{display:block;font-style:normal;height:1.5em}
+.day.now{background:var(--ink);color:var(--bg)}
+.bento{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{border-radius:26px;padding:16px;color:var(--on);text-decoration:none;display:flex;flex-direction:column;justify-content:space-between;gap:14px;min-height:140px;min-width:0}
+.tile strong{display:block;font-size:1.05rem;line-height:1.35}
+.tile .big{font-size:2.6rem;font-weight:800;line-height:1.3}
+.tall{grid-row:span 2}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.week button{padding:0;min-width:0}.week button[aria-pressed=true]{background:var(--ink);color:var(--bg)}.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.cal span{aspect-ratio:1;display:grid;place-items:center;border-radius:50%;border:2px solid transparent;font-size:.9rem}.cal .planned{border:2px dashed var(--mute)}.cal .done{background:var(--orange);color:var(--on)}.cal .today{border:2px solid var(--ink);font-weight:800}.row-tile{flex-direction:row;align-items:center;justify-content:flex-start;min-height:0}.row-tile .num{flex:none;width:46px;height:46px;border-radius:50%;background:#fff;color:#140f1f;display:grid;place-items:center;font-weight:800}.row-tile .small{display:block}.locked{border:1.5px dashed var(--line);color:var(--mute)}.savebar{position:sticky;bottom:calc(80px + env(safe-area-inset-bottom));background:var(--card);border:1.5px solid var(--line);border-radius:24px;padding:10px;text-align:center;z-index:1}.savebar p:empty{display:none}.dock{display:flex;justify-content:space-around;align-items:center;background:var(--pink);border-radius:26px;padding:12px 6px}
+.dock a{width:44px;height:44px;border-radius:50%;background:#ffd3ee;color:var(--on);display:grid;place-items:center;text-decoration:none;font-weight:800}
+.orange{background:var(--orange)}.peri{background:var(--peri)}.lilac{background:var(--lilac)}.pink{background:var(--pink)}
+.bar{height:12px;background:var(--line);border-radius:9px;overflow:hidden;flex:1}
+.bar i{display:block;height:100%;background:var(--orange);border-radius:9px}
+.top{display:flex;gap:12px;align-items:center}
+.back{flex:none;text-decoration:none;font-size:1.6rem;width:48px;height:48px;display:grid;place-items:center;background:var(--card);border:1.5px solid var(--line);border-radius:50%}
+.seg{display:flex;gap:6px;border:1.5px solid var(--line);padding:4px;border-radius:99px}
+.seg button{flex:1;border:0;background:none;min-height:42px;padding:6px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.chips button{flex:none;border-radius:99px}
+.chips button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.letter{padding:8px 4px;border-color:var(--c);min-width:0}
+.letter b{display:block;font-size:2.8rem;line-height:1.35;color:var(--c)}
+.letter small{display:block;font-weight:500;color:var(--mute);line-height:1.35;font-size:.85rem}
+.letter.plain{border-color:var(--line)}.letter.plain b{color:var(--ink)}.mid{--c:var(--mid)}.high{--c:var(--high)}.low{--c:var(--low)}
+.tag{display:inline-block;background:var(--bg);color:var(--c,var(--mute));border-radius:99px;padding:2px 12px;font-size:.85rem;font-weight:700}
+.item{display:flex;gap:12px;align-items:center}
+.item>div:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
+.th{font-size:1.5rem;font-weight:700;line-height:1.6}
+.huge{font-size:3.6rem;font-weight:700;text-align:center;line-height:1.7;overflow-wrap:anywhere}
+.say{flex:none;width:52px;padding:0;font-size:1.3rem}
+.options{display:grid;gap:10px}
+.options button{min-height:56px;text-align:left}
+.good{border-color:var(--mid)!important;background:var(--okbg)!important;opacity:1!important}
+.wrong{border-color:var(--high)!important;background:var(--badbg)!important;opacity:1!important}
+.zone{min-height:84px;border:2px dashed var(--line);border-radius:14px;padding:10px;align-content:center}
+.tiles{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.tiles button{font-size:1.35rem;min-width:52px;min-height:52px}.slot{min-height:76px;display:flex;align-items:center;justify-content:center;font-size:2.6rem;border:2px dashed var(--line);border-radius:20px;padding:6px}.row2{display:flex;gap:8px}.row2>button{flex:1}
+.keys{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.keys button{padding:0;min-width:0;font-size:1.25rem}
+summary{font-weight:700;cursor:pointer;min-height:32px}
+details[open] summary{margin-bottom:12px}
+.tabbar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:2px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:2}
+.tabbar div{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.tabbar a{text-align:center;text-decoration:none;color:var(--mute);font-size:.82rem;font-weight:700;border-radius:14px;padding:4px;line-height:1.35}
+.tabbar svg{display:block;margin:2px auto;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tabbar a[aria-current=page]{background:var(--ink);color:var(--bg)}
+dialog{background:var(--card);color:var(--ink);border:0;border-radius:24px 24px 0 0;width:100%;max-width:560px;max-height:94vh;margin:auto auto 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));overflow-y:auto}
+dialog::backdrop{background:#0b0820a8}
+canvas{width:min(100%,300px,40vh);aspect-ratio:1;align-self:center;border:2px dashed var(--line);border-radius:18px;touch-action:none;background:var(--bg)}
+#gate{position:fixed;inset:0;z-index:5;background:var(--bg);overflow-y:auto;display:flex;padding:calc(20px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom))}
+#gate[hidden]{display:none}
+.gbox{margin:auto;width:100%;max-width:380px;display:flex;flex-direction:column;gap:14px;text-align:center}
+form.gbox label{text-align:left;font-weight:700;margin-bottom:-8px}
+.mascot{position:relative;width:220px;height:220px;margin:0 auto;display:grid;place-items:center;animation:pop .7s cubic-bezier(.2,1.6,.4,1) both}
+.mascot svg{position:absolute;inset:0;width:100%;height:100%;fill:var(--orange);animation:spin 14s linear infinite}
+.mascot span{position:relative;font-size:5rem;line-height:1}
+.mascot.wave span{animation:bow 1.4s ease-in-out 2}
+.hello{font-size:2.8rem}.hello span{display:inline-block;animation:up .6s .4s both}.hello span+span{animation-delay:.8s}
+.rise{animation:up .6s 1.1s both}
+.art{border-radius:32px;height:220px;display:grid;place-items:center;font-size:4rem;font-weight:800;color:var(--on);animation:pop .5s both}
+.dots{display:flex;gap:8px;justify-content:center}.dots i{width:10px;height:10px;border-radius:9px;background:var(--line)}.dots i.on{width:28px;background:var(--ink)}
+.link{border:0;background:none;text-decoration:underline;min-height:40px}
+.err{color:var(--high);min-height:1.5em}.idcard{border:2px dashed var(--ink);border-radius:20px;padding:14px;text-align:center;font-size:1.5rem;font-weight:800;letter-spacing:.04em;user-select:all}.idcard.small{font-size:1rem;font-weight:500}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+@keyframes up{from{transform:translateY(24px);opacity:0}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes bow{50%{transform:translateY(18px) rotate(-6deg) scale(1.1)}}
+@media (prefers-reduced-motion:reduce){#gate *{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap"><main id="main"></main></div>
+<nav class="tabbar" aria-label="Main"><div id="nav"></div></nav>
+<div id="gate" hidden></div>
+<dialog id="dlg"></dialog>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ---------- saved state ---------- */
+let S={words:[],best:{},done:{},writing:''};
+let canSave=true,KEY='thaiwork';
+try{S=Object.assign(S,JSON.parse(localStorage.getItem('thaiwork')||'{}'))}catch(e){canSave=false}
+let save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){canSave=false}};
+
+/* ---------- speech ---------- */
+function say(t){
+  const sy=window.speechSynthesis;
+  const v=sy&&sy.getVoices().find(v=>v.lang.toLowerCase().startsWith('th'));
+  if(!sy)return note('This browser cannot play speech.');
+  if(!v&&sy.getVoices().length)return note('No Thai voice on this device. Add Thai text-to-speech in your system language settings, or try Chrome or Edge.');
+  sy.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='th-TH';if(v)u.voice=v;u.rate=.75;sy.speak(u);
+}
+function note(msg){const d=$('#dlg');d.innerHTML=`<div class="stack"><p>${esc(msg)}</p><button data-close>Close</button></div>`;d.open||d.showModal()}
+
+/* ---------- data ---------- */
+// letter|name word|name romanised|meaning|class m/h/l|initial|final
+const CONS=`ก|ไก่|kài|chicken|m|k|k
+ข|ไข่|khài|egg|h|kh|k
+ฃ|ขวด|khùat|bottle (obsolete)|h|kh|–
+ค|ควาย|khwaai|buffalo|l|kh|k
+ฅ|คน|khon|person (obsolete)|l|kh|–
+ฆ|ระฆัง|rá-khang|bell|l|kh|k
+ง|งู|nguu|snake|l|ng|ng
+จ|จาน|chaan|plate|m|ch/j|t
+ฉ|ฉิ่ง|chìng|cymbals|h|ch|–
+ช|ช้าง|cháang|elephant|l|ch|t
+ซ|โซ่|sôo|chain|l|s|t
+ฌ|เฌอ|choe|tree|l|ch|t
+ญ|หญิง|yǐng|woman|l|y|n
+ฎ|ชฎา|chá-daa|headdress|m|d|t
+ฏ|ปฏัก|pà-tàk|goad|m|t|t
+ฐ|ฐาน|thǎan|pedestal|h|th|t
+ฑ|มณโฑ|mon-thoo|Queen Montho|l|th|t
+ฒ|ผู้เฒ่า|phûu-thâo|elder|l|th|t
+ณ|เณร|neen|novice monk|l|n|n
+ด|เด็ก|dèk|child|m|d|t
+ต|เต่า|tào|turtle|m|t|t
+ถ|ถุง|thǔng|bag|h|th|t
+ท|ทหาร|thá-hǎan|soldier|l|th|t
+ธ|ธง|thong|flag|l|th|t
+น|หนู|nǔu|mouse|l|n|n
+บ|ใบไม้|bai-máai|leaf|m|b|p
+ป|ปลา|plaa|fish|m|p|p
+ผ|ผึ้ง|phûeng|bee|h|ph|–
+ฝ|ฝา|fǎa|lid|h|f|–
+พ|พาน|phaan|tray|l|ph|p
+ฟ|ฟัน|fan|teeth|l|f|p
+ภ|สำเภา|sǎm-phao|junk ship|l|ph|p
+ม|ม้า|máa|horse|l|m|m
+ย|ยักษ์|yák|giant|l|y|y
+ร|เรือ|ruea|boat|l|r|n
+ล|ลิง|ling|monkey|l|l|n
+ว|แหวน|wǎen|ring|l|w|w
+ศ|ศาลา|sǎa-laa|pavilion|h|s|t
+ษ|ฤๅษี|rue-sǐi|hermit|h|s|t
+ส|เสือ|sǔea|tiger|h|s|t
+ห|หีบ|hìip|chest|h|h|–
+ฬ|จุฬา|chù-laa|kite|l|l|n
+อ|อ่าง|àang|basin|m|silent/aw|–
+ฮ|นกฮูก|nók-hûuk|owl|l|h|–`.split('\n').map(l=>{const [c,w,r,en,k,i,f]=l.split('|');return{c,w,r,en,k:{m:'mid',h:'high',l:'low'}[k],i,f}});
+
+// short|long|sound short|sound long|example|romanised|meaning  (– stands for the consonant)
+const VOW=`–ะ|–า|a|aa|มา|maa|come
+–ิ|–ี|i|ii|ดี|dii|good
+–ึ|–ื|ue|uue|มือ|mue|hand
+–ุ|–ู|u|uu|ดู|duu|look
+เ–ะ|เ–|e|ee|เท|thee|pour
+แ–ะ|แ–|ae|aae|แพง|phaeng|expensive
+โ–ะ|โ–|o|oo|โต|too|big
+เ–าะ|–อ|aw|aaw|รอ|raw|wait
+เ–อะ|เ–อ|oe|ooe|เจอ|choe|meet
+เ–ียะ|เ–ีย|ia (short)|ia|เสีย|sǐa|broken
+เ–ือะ|เ–ือ|uea (short)|uea|เรือ|ruea|boat
+–ัวะ|–ัว|ua (short)|ua|ตัว|tua|body`.split('\n').map(l=>l.split('|'));
+const VOWX=[['–ำ','am','ทำ','tham','do'],['ไ–','ai','ไป','pai','go'],['ใ–','ai','ใช้','chái','use'],['เ–า','ao','เอา','ao','take']];
+
+const TONES=[['Mid','สามัญ','a','คา','khaa','stuck'],['Low','เอก','à','ข่า','khàa','galangal'],['Falling','โท','â','ค่า','khâa','value, fee'],['High','ตรี','á','ค้า','kháa','trade'],['Rising','จัตวา','ǎ','ขา','khǎa','leg']];
+// syllable|class|mark|ending|tone index|why
+const TQ=`กา|mid|none|live|0
+ข่า|high|่|live|1
+มา|low|none|live|0
+ขา|high|none|live|4
+กะ|mid|none|dead|1
+ขับ|high|none|dead|1
+คะ|low|none|dead short|3
+มาก|low|none|dead long|2
+ป้า|mid|้|live|2
+ค่า|low|่|live|2
+ค้า|low|้|live|3
+ข้าว|high|้|live|2
+จ๋า|mid|๋|live|4
+โต๊ะ|mid|๊|dead|3
+ไม่|low|่|live|2
+น้ำ|low|้|live|3
+สี|high|none|live|4
+เด็ก|mid|none|dead|1
+รัก|low|none|dead short|3
+ลูก|low|none|dead long|2`.split('\n').map(l=>{const [s,k,m,e,t]=l.split('|');return{s,k,m,e,t:+t}});
+
+const WORDS={
+'Greetings':`สวัสดี|sà-wàt-dii|hello
+ขอบคุณ|khàwp-khun|thank you
+ขอโทษ|khǎw-thôot|sorry, excuse me
+ไม่เป็นไร|mâi pen rai|no problem
+ครับ|khráp|polite ending (male speaker)
+ค่ะ|khâ|polite ending (female speaker)
+ยินดีที่ได้รู้จัก|yin-dii thîi dâai rúu-chàk|nice to meet you`,
+'Office':`บริษัท|baw-rí-sàt|company
+หัวหน้า|hǔa-nâa|boss, supervisor
+เพื่อนร่วมงาน|phûean rûam ngaan|colleague
+ลูกค้า|lûuk-kháa|customer
+ทำงาน|tham ngaan|to work
+เอกสาร|èek-kà-sǎan|document
+คอมพิวเตอร์|khawm-phiu-tôe|computer
+โทรศัพท์|thoo-rá-sàp|telephone`,
+'Meetings':`ประชุม|prà-chum|meeting, to meet
+นัด|nát|appointment
+เลื่อน|lûean|postpone
+สรุป|sà-rùp|summarise
+เห็นด้วย|hěn dûai|agree
+ความคิดเห็น|khwaam khít hěn|opinion
+รายงาน|raai-ngaan|report`,
+'Time':`วันนี้|wan níi|today
+พรุ่งนี้|phrûng-níi|tomorrow
+เมื่อวาน|mûea-waan|yesterday
+สัปดาห์|sàp-daa|week
+เดือน|duean|month
+เช้า|cháo|morning
+บ่าย|bàai|afternoon
+กำหนดส่ง|kam-nòt sòng|deadline`,
+'Numbers & money':`หนึ่ง|nùeng|one
+สอง|sǎwng|two
+สาม|sǎam|three
+สี่|sìi|four
+ห้า|hâa|five
+สิบ|sìp|ten
+ร้อย|rói|hundred
+พัน|phan|thousand
+เงินเดือน|ngoen duean|salary
+ราคา|raa-khaa|price
+ใบเสนอราคา|bai sà-nǒoe raa-khaa|quotation
+ใบแจ้งหนี้|bai châeng nîi|invoice`,
+'Problems & leave':`ช่วย|chûai|help
+ปัญหา|pan-hǎa|problem
+เข้าใจ|khâo chai|understand
+อีกครั้ง|ìik khráng|once more
+ด่วน|dùan|urgent
+สาย|sǎai|late
+ลาป่วย|laa pùai|sick leave
+ลาพักร้อน|laa phák ráwn|annual leave`};
+for(const k in WORDS)WORDS[k]=WORDS[k].split('\n').map(l=>{const [th,r,en]=l.split('|');return{th,r,en}});
+const ALL=Object.values(WORDS).flat();
+
+// level|pattern|words|meaning
+const SENT=[
+[1,'Subject + verb','ผม|ทำงาน|ครับ','I work. (male speaker)'],
+[1,'Subject + verb + object','ฉัน|เขียน|อีเมล|ค่ะ','I write an email. (female speaker)'],
+[2,'Negation: ไม่ before the verb','ผม|ไม่|เข้าใจ|ครับ','I don’t understand.'],
+[2,'Yes/no question: ไหม at the end','พรุ่งนี้|มี|ประชุม|ไหม|คะ','Is there a meeting tomorrow?'],
+[2,'Future: จะ before the verb','ผม|จะ|ส่ง|รายงาน|พรุ่งนี้|ครับ','I will send the report tomorrow.'],
+[3,'Polite request: ช่วย … ได้ไหม','ช่วย|พูด|อีกครั้ง|ได้ไหม|ครับ','Could you say that again?'],
+[3,'Asking permission: ขอ','ขอ|ลาป่วย|หนึ่ง|วัน|ค่ะ','May I take one day of sick leave?'],
+[3,'Done already: แล้ว','ดิฉัน|ส่ง|เอกสาร|แล้ว|ค่ะ','I have sent the document.'],
+[4,'Reason: เพราะ','ผม|มา|สาย|เพราะ|รถติด|ครับ','I am late because of traffic.'],
+[4,'Condition: ถ้า … จะ','ถ้า|มี|ปัญหา|จะ|แจ้ง|ให้ทราบ|ค่ะ','If there is a problem, I will let you know.']];
+
+const REG=[
+['1','Casual · กันเอง','Close friends at work, lunch chat','กินข้าวยัง','Have you eaten?','Particles จ้ะ, นะ, อ่ะ. Pronouns เรา, แก. Do not use with a boss or customer.'],
+['2','Polite spoken · สุภาพ','Colleagues and everyday office talk','กินข้าวหรือยังครับ','Have you eaten yet?','Add ครับ / ค่ะ. Call people พี่ (older) or น้อง (younger), or คุณ + first name. Start here: it is safe almost everywhere.'],
+['3','Semi-formal · กึ่งทางการ','Meetings, your manager, customers','รับประทานอาหารแล้วหรือยังคะ','Have you had your meal?','Full words: รับประทาน for กิน, ทราบ for รู้, ดิฉัน / ผม for I.'],
+['4','Formal · ทางการ','Official email, letters, announcements','จึงเรียนมาเพื่อโปรดทราบ','Submitted for your information.','Open with เรียน คุณ…, close with ขอแสดงความนับถือ. No spoken particles.'],
+['5','Ceremonial · พิธีการ','Opening ceremonies, state occasions, royal and religious language','ขอกราบเรียนท่านประธาน','May I respectfully address the chairperson.','Mostly for listening and recognition. You will rarely need to produce it.']];
+const SWAP=[['know','รู้','ทราบ'],['eat','กิน','รับประทาน'],['want','อยากได้','ต้องการ'],['tell','บอก','แจ้ง'],['give','ให้','มอบ'],['yes','อือ','ครับ / ค่ะ']];
+
+const PAGES=[['home','Start'],['consonants','1 Consonants'],['vowels','2 Vowels'],['tones','3 Tones'],['words','4 Words'],['sentences','5 Sentences'],['levels','6 Registers'],['notebook','Notebook']];
+const GUIDE={
+consonants:['Beginner','Thai has 44 consonants (2 are no longer used). Each one has a name word, a class (mid, high, low) and often a different sound at the end of a syllable. First learn them in order from ก to ฮ. Then learn the three groups, because the group decides the tone.'],
+vowels:['Beginner','Vowels sit before, after, above or below the consonant, yet are spoken after it. Most come in short and long pairs, and length changes the meaning: เขา (he, she) and ขาว (white) sound different. The dash marks where the consonant goes.'],
+tones:['Elementary','Thai has 5 tones. A syllable’s tone comes from consonant class + live or dead ending + tone mark. Live: ends in a long vowel, ม น ง ย ว, or ำ ไ ใ เ–า. Dead: ends in a short vowel or a k, t, p sound.'],
+words:['Elementary to intermediate','Words you hear at work, grouped by situation. Tap + to put a word in your notebook. Thai is written without spaces between words, so learn each word as one shape.'],
+sentences:['Intermediate','Thai word order is subject, verb, object. Verbs never change form: time is shown with words such as จะ (will) and แล้ว (already). Build the sentences in order of level, then write your own.'],
+levels:['Upper intermediate','The same idea is said differently depending on who is listening. Choosing the right register matters as much as grammar at work.']};
+
+/* ---------- helpers ---------- */
+const dayKey=d=>`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
+function mark(kind,pts){S.days=S.days||{};S.days[dayKey(new Date())]=1;earn(kind,pts);save();addNext(route())}
+if(S.theme)document.documentElement.dataset.theme=S.theme;
+const FLOWER=`<svg viewBox="-60 -60 120 120" aria-hidden="true">${[0,72,144,216,288].map(a=>`<path transform="rotate(${a+12})" d="M-5 2C-8-18-26-30-19-45C-12-60 17-58 21-43C25-28 8-18 7 2Z"/>`).join('')}<circle r="10"/></svg>`;
+const has=th=>S.words.some(w=>w.th===th);
+function addWord(th,r,en){if(!th||has(th))return;S.words.push({th,r,en,box:0});save()}
+const sp=t=>`<button class="say" data-say="${esc(t)}" aria-label="Listen to ${esc(t)}">🔊</button>`;
+const plus=w=>`<button class="say" aria-label="Save ${esc(w.th)} to notebook" data-add="${esc(JSON.stringify([w.th,w.r,w.en]))}" ${has(w.th)?'disabled':''}>${has(w.th)?'✓':'＋'}</button>`;
+const bar=v=>`<div class="bar"><i style="width:${v}%"></i></div>`;
+const STEPS=[['consonants','ก','Consonants','cons'],['vowels','อา','Vowels','vow'],['tones','ก่','Tones','tone'],['words','คำ','Work words','word'],['sentences','✎','Sentences',null],['levels','ครับ','Politeness levels','reg']];
+const score=s=>s[0]==='speak'?(S.skipSpeak?100:Math.min(100,Object.keys(S.spoken||{}).length*20)):s[3]?S.best[s[3]]||0:Math.round(Object.keys(S.done).length/SENT.length*100);
+let tab='study',chip=0;
+const head=id=>{const s=STEPS.find(x=>x[0]===id);return `<div class="top"><a class="back" href="#home" aria-label="Back to all steps">‹</a><div><h1>${s[2]}</h1><span class="small mute">${GUIDE[id][0]}</span></div></div>`};
+const seg=()=>`<div class="seg">${[['study','Learn'],['quiz','Quiz']].map(([k,t])=>`<button data-tab="${k}" aria-pressed="${tab===k}">${t}</button>`).join('')}</div>`;
+const about=id=>`<details class="card"><summary>How it works</summary><p>${GUIDE[id][1].replace('Tap +','Tap ＋')}</p></details>`;
+const chips=l=>`<div class="chips">${l.map((t,i)=>`<button data-chip="${i}" aria-pressed="${chip===i}">${t}</button>`).join('')}</div>`;
+const lesson=(id,body)=>head(id)+seg()+(tab==='quiz'?'<div class="card" id="quiz"></div>':about(id)+body());
+
+/* ---------- quiz ---------- */
+function quiz(id,make){
+  const box=$('#quiz');if(!box)return;let n=0,right=0;const items=shuffle(make()).slice(0,diff()[1]).map(it=>it.options.length>diff()[2]?{...it,options:shuffle([it.answer,...shuffle(it.options.filter(o=>o!==it.answer)).slice(0,diff()[2]-1)])}:it);
+  const step=()=>{
+    if(n===items.length){
+      S.best[id]=Math.max(S.best[id]||0,Math.round(right/n*100));mark(id==='daily'?'daily':'quiz',right*diff()[3]);
+      box.innerHTML=`<div class="stack"><div class="huge">${right}/${n}</div><p>${right/n>=.8?'Great. You are ready for the next step.':'Aim for 8 out of 10, then move on.'}</p><button class="primary full" id="again">Practise again</button><a href="#home">${right/n>=.8&&stepNo(route())>=0?'Open the next step on my path':'Back to my path'}</a></div>`;
+      $('#again').onclick=()=>quiz(id,make);return}
+    const it=items[n];
+    box.innerHTML=`<div class="stack"><div class="row">${bar(n/items.length*100)}<span class="small mute">${n+1}/${items.length}</span></div><div class="huge">${esc(it.q)}</div><div class="item"><div>${esc(it.ask)}</div>${it.speak?sp(it.speak):''}</div><div class="options" id="opts">${it.options.map(o=>`<button>${esc(o)}</button>`).join('')}</div><div id="after" class="stack" aria-live="polite"></div></div>`;
+    $('#opts').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+      const ok=b.textContent===it.answer;if(ok)right++;
+      [...$('#opts').children].forEach(x=>{x.disabled=true;if(x.textContent===it.answer)x.classList.add('good')});
+      if(!ok)b.classList.add('wrong');
+      $('#after').innerHTML=`<b>${ok?'Correct!':'Answer: '+esc(it.answer)}</b><button class="primary full" id="next">Next</button>`;
+      $('#next').onclick=()=>{n++;step()};$('#next').scrollIntoView({block:'nearest'})};
+  };step();
+}
+const opts=(ans,pool,k=diff()[2])=>shuffle([ans,...shuffle([...new Set(pool)].filter(x=>x!==ans)).slice(0,k-1)]);
+
+/* ---------- pages ---------- */
+const vrow=(sym,sound,ex,r,en)=>`<div class="card item"><div><div class="th">${sym}</div><div><b>${sound}</b></div><div class="small mute">${ex} ${r} = ${en}</div></div>${sp(ex)}</div>`;
+const V={
+home(){
+  const next=STEPS.find(s=>score(s)<80)||STEPS[0];
+  const due=S.words.filter(w=>w.box<3).length;
+  const now=new Date(),done=(S.days||{})[dayKey(now)];
+  const days=[-2,-1,0,1,2].map(o=>{const d=new Date(now);d.setDate(d.getDate()+o);const p=(S.days||{})[dayKey(d)];
+    return `<div class="day ${o?'':'now'}"><i aria-label="${p?'practised':''}">${p?'★':''}</i>${d.toLocaleDateString('en-GB',{weekday:'short'})}<b>${d.getDate()}</b></div>`}).join('');
+  const colors=['lilac','peri','orange','pink','orange','peri','lilac'];
+  return `<div class="topbar"><button class="round avatar" id="me" aria-label="Your name and photo">${S.photo?`<img src="${esc(S.photo)}" alt="">`:esc((S.name||'ก')[0])}</button><div class="row"><button class="round" id="theme" aria-label="Switch light or dark">◐</button><button class="round" id="find" aria-label="Search words">⌕</button></div></div>
+  <div class="greet"><h1>สวัสดี, ${esc(S.name||'Learner')}</h1><p class="small">Today, ${now.toLocaleDateString('en-GB',{day:'numeric',month:'long'})}</p></div>
+  <a class="hero" href="#daily">${FLOWER}<h2>Daily Challenge</h2><p>5 work words. Can you get them all?</p><span class="pill">${done?'★ Practised today':'Start'}</span></a>
+  <div class="days">${days}</div>
+  <h1>Your Plan</h1>
+  <div class="bento">
+    <a class="tile orange tall" href="#${next[0]}"><div><span class="small">Up next · ${GUIDE[next[0]][0]}</span><strong>${next[2]}</strong></div><div class="big">${next[1]}</div><span class="small">${score(next)}% done</span></a>
+    <a class="tile peri" href="#notebook"><div><span class="small">Notebook</span><strong>Review words</strong></div><span>${due} waiting</span></a>
+    <div class="dock"><a href="#speak" aria-label="Speaking practice">🎤</a><a href="#words" aria-label="Work words">คำ</a><a href="#sentences" aria-label="Sentences">✎</a><a href="#levels" aria-label="Politeness levels">ครับ</a></div>
+  </div>
+  <h2>All lessons</h2>
+  <div class="bento">${STEPS.map((s,i)=>`<a class="tile ${colors[i]}" href="#${s[0]}"><div><span class="small">${i+1} · ${score(s)}%</span><strong>${s[2]}</strong></div><div class="big">${s[1]}</div></a>`).join('')}</div>`},
+
+daily(){return `<div class="top"><a class="back" href="#home" aria-label="Back">‹</a><h1>Daily Challenge</h1></div><div class="card" id="quiz"></div>`},
+consonants(){return lesson('consonants',()=>{
+  const tabs=chips(['1 · ก–ฮ in order','2 · Why 3 groups?','Mid · 9','High · 11','Low · 24']);
+  const grid=(list,plain)=>`<div class="grid">${list.map(x=>`<button class="letter ${plain?'plain':x.k}" data-letter="${CONS.indexOf(x)}"><b>${x.c}</b><small>${x.w}</small><small>${x.r}</small></button>`).join('')}</div>`;
+  if(chip===0)return tabs+`<p class="small mute">Learn the 44 letters in dictionary order first, left to right. Tap one to hear and trace it.</p>`+grid(CONS,true)+`<button class="primary full" data-chip="1">Next: why are they split into groups? ›</button>`;
+  if(chip===1){
+    const demo=(title,note,list)=>`<div class="card stack"><div><h3>${title}</h3><p class="small mute">${note}</p></div>${list.map(([th,r,tone,k,en])=>`<div class="item ${k}"><div><span class="th">${th}</span> <span class="small">${r} · ${en}</span><br><span class="tag">${k} class → ${tone} tone</span></div>${sp(th)}</div>`).join('')}</div>`;
+    return tabs+`<div class="card stack"><h2>แยกทำไม · Why split them?</h2><p>Thai is a tonal language: change the tone and you change the word. The <b>group (class) of the first consonant</b> is one of the things that decides the tone. If you do not know the class, you cannot read the tone correctly.</p><p class="small mute">อักษรกลาง สูง ต่ำ เป็นตัวกำหนดเสียงวรรณยุกต์ของคำ ชื่อ “สูง” “ต่ำ” คือชื่อหมู่ ไม่ได้แปลว่าต้องออกเสียงสูงหรือต่ำเสมอ</p></div>`
+    +demo('Same vowel, no tone mark','Only the first letter changes.',[['กา','kaa','mid','mid','crow'],['ขา','khǎa','rising','high','leg'],['คา','khaa','mid','low','stuck']])
+    +demo('Same tone mark ◌่','The mark is the same, the tone is not.',[['ก่า','kàa','low','mid','practice syllable'],['ข่า','khàa','low','high','galangal'],['ค่า','khâa','falling','low','value, fee']])
+    +`<div class="card stack"><h3>How to remember</h3><p><span class="tag mid">Mid 9</span> ก จ ฎ ฏ ด ต บ ป อ<br><span class="small mute">ไก่ จิก เด็ก ตาย บน ปาก โอ่ง</span></p><p><span class="tag high">High 11</span> ข ฃ ฉ ฐ ถ ผ ฝ ศ ษ ส ห<br><span class="small mute">ผี ฝาก ถุง ข้าว สาร ให้ ฉัน</span></p><p><span class="tag low">Low 24</span> all the others</p><p class="small">The group names “high” and “low” do not mean you always say a high or low tone. The full rules are in step 3, Tones.</p></div><button class="primary full" data-chip="2">Next: mid class letters ›</button>`}
+  const k=['mid','high','low'][chip-2];
+  return tabs+`<p class="small mute">Tap a letter to hear and trace it.</p>`+grid(CONS.filter(x=>x.k===k))})},
+vowels(){return lesson('vowels',()=>chips(['Short & long pairs','ำ ไ ใ เ–า'])+(chip
+  ?VOWX.map(v=>vrow(v[0],v[1],v[2],v[3],v[4])).join('')
+  :VOW.map(v=>vrow(v[0]+' &nbsp;·&nbsp; '+v[1],v[2]+' · '+v[3],v[4],v[5],v[6])).join('')))},
+
+tones(){return lesson('tones',()=>chips(['The 5 tones','The rules'])+(chip
+  ?['mid','high','low'].map((k,c)=>`<div class="card stack ${k}"><h3 style="color:var(--c)">${k[0].toUpperCase()+k.slice(1)} class consonant</h3>${[['Live, no mark','mid','rising','mid'],['Dead, short vowel','low','low','high'],['Dead, long vowel','low','low','falling'],['◌่ ไม้เอก','low','low','falling'],['◌้ ไม้โท','falling','falling','high'],['◌๊ ไม้ตรี','high'],['◌๋ ไม้จัตวา','rising']].filter(r=>r[c+1]).map(r=>`<div class="item"><div>${r[0]}</div><b>${r[c+1]}</b></div>`).join('')}</div>`).join('')
+  :TONES.map(t=>`<div class="card item"><div><div class="th">${t[3]} <span class="small mute">${t[4]} = ${t[5]}</span></div><div class="small"><b>${t[0]} tone</b> · ${t[1]}</div></div>${sp(t[3])}</div>`).join('')))},
+
+words(){return lesson('words',()=>{const g=Object.keys(WORDS);return chips(g)+WORDS[g[chip]].map(w=>`<div class="card item"><div><div class="th">${w.th}</div><div class="small mute">${w.r}</div><div>${w.en}</div></div>${sp(w.th)}${plus(w)}</div>`).join('')})},
+
+sentences(){return head('sentences')+`<div class="seg">${['Build','Write'].map((t,i)=>`<button data-chip="${i}" aria-pressed="${chip===i}">${t}</button>`).join('')}</div>`+(chip
+  ?`<div class="card stack"><p>Write 3 sentences: greet your manager, say what you will do today, and ask for help. Then compare with the example or show a Thai colleague.</p>
+  <textarea id="writing" rows="5" aria-label="Your Thai sentences" placeholder="พิมพ์ภาษาไทยที่นี่">${esc(S.writing)}</textarea>
+  <details><summary>No Thai keyboard? Tap letters</summary><div class="keys" id="keys">${[...CONS.map(c=>c.c),...'ะัาำิีึืุูเแโใไ่้๊๋็์ๆ','␣','⌫'].map(k=>`<button>${/[ัิีึืุู่้๊๋็์]/.test(k)?'◌'+k:k}</button>`).join('')}</div></details>
+  <details><summary>Show an example</summary><p class="th">สวัสดีครับหัวหน้า วันนี้ผมจะทำรายงาน ช่วยตรวจเอกสารให้หน่อยได้ไหมครับ</p><p class="mute">Hello boss. Today I will do the report. Could you check the document for me?</p></details></div>`
+  :about('sentences')+`<div class="card" id="build"></div>`)},
+
+levels(){return lesson('levels',()=>REG.map(r=>`<div class="card stack"><div><span class="tag">Level ${r[0]}</span><h3>${r[1]}</h3><p class="small mute">${r[2]}</p></div><div class="item"><div><div class="th">${r[3]}</div><div class="small">${r[4]}</div></div>${sp(r[3])}</div><p class="small">${r[5]}</p></div>`).join('')+
+  `<div class="card stack"><h3>Everyday → formal</h3>${SWAP.map(s=>`<div class="item"><div class="small mute">${s[0]}</div><b>${s[1]} → ${s[2]}</b></div>`).join('')}</div>`)},
+
+notebook(){
+  const due=S.words.filter(w=>w.box<3).length;
+  return `<h1>Notebook · สมุดคำศัพท์</h1>${canSave?'':'<p class="card wrong">This browser is blocking storage, so words will be lost when you close the page.</p>'}
+  <div class="card stack" id="review"><p><b>${due}</b> to review · <b>${S.words.length-due}</b> learned</p><button class="primary full" id="start" ${due?'':'disabled'}>Start flashcards</button></div>
+  <details class="card"><summary>＋ Add your own word</summary><form class="stack" id="add"><input id="nth" placeholder="Thai word" aria-label="Thai word" required><input id="nr" placeholder="Pronunciation (optional)" aria-label="Pronunciation"><input id="nen" placeholder="Meaning in your language" aria-label="Meaning" required><button class="primary full">Save word</button></form></details>
+  <input id="search" placeholder="Search your words" aria-label="Search your words">
+  <div class="stack" id="list"></div>
+  <details class="card"><summary>Back up or move to another phone</summary><div class="stack"><p class="small mute">Words stay on this device. Copy this text to keep a backup. To restore, paste a backup and press Restore.</p><textarea id="backup" rows="4" aria-label="Backup text">${esc(JSON.stringify(S.words))}</textarea><div class="row"><button id="copy">Copy</button><button id="restore">Restore</button><span id="bmsg" aria-live="polite"></span></div></div></details>`}
+};
+
+/* ---------- page behaviour ---------- */
+const AFTER={
+home(){
+  $('#me').onclick=()=>{const d=$('#dlg');
+    d.innerHTML=`<form class="stack" id="pf"><div class="item"><div><h2>Your profile</h2></div><button type="button" class="say" data-close aria-label="Close">✕</button></div><div class="idcard small">Account ID<br><b>${esc(read('thaiwork_session',''))}</b></div><button type="button" id="cpid">Copy ID</button><label for="pn">Your name</label><input id="pn" maxlength="20" value="${esc(S.name||'')}"><label for="pp">Photo (optional, stays on this device)</label><input id="pp" type="file" accept="image/*"><button class="primary full">Save</button><button type="button" class="full" id="out">Log out</button></form>`;
+    d.showModal();let photo=S.photo;$('#out').onclick=logout;$('#cpid').onclick=e=>copyText(e.target,read('thaiwork_session',''));
+    $('#pp').onchange=e=>{const f=e.target.files[0];if(!f)return;const img=new Image();img.onload=()=>{const c=document.createElement('canvas'),s=Math.min(img.width,img.height);c.width=c.height=128;c.getContext('2d').drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,128,128);photo=c.toDataURL('image/jpeg',.85);URL.revokeObjectURL(img.src)};img.src=URL.createObjectURL(f)};
+    $('#pf').onsubmit=e=>{e.preventDefault();S.name=$('#pn').value.trim();S.photo=photo;save();d.close();render()}};
+  $('#theme').onclick=()=>{const r=document.documentElement,dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;r.dataset.theme=S.theme=dark?'light':'dark';save()};
+  $('#find').onclick=()=>{const d=$('#dlg');
+    d.innerHTML=`<div class="stack"><div class="item"><div><input id="fq" placeholder="Search Thai or English" aria-label="Search words"></div><button class="say" data-close aria-label="Close">✕</button></div><div class="stack" id="fr" style="min-height:50vh"></div></div>`;
+    const show=()=>{const q=$('#fq').value.trim().toLowerCase();const mine=S.words.filter(w=>!ALL.some(a=>a.th===w.th));
+      const l=q?[...ALL,...mine].filter(w=>(w.th+w.r+w.en).toLowerCase().includes(q)).slice(0,20):[];
+      $('#fr').innerHTML=l.map(w=>`<div class="card item"><div><div class="th">${esc(w.th)}</div><div class="small mute">${esc(w.r)}</div><div>${esc(w.en)}</div></div>${sp(w.th)}${plus(w)}</div>`).join('')||`<p class="mute">${q?'No word found.':'Type a word to look it up.'}</p>`};
+    d.showModal();$('#fq').oninput=show;show()};
+},
+daily(){quiz('daily',()=>shuffle(ALL).slice(0,5).map(w=>({q:w.th,speak:w.th,ask:'What does it mean?',answer:w.en,options:opts(w.en,ALL.map(x=>x.en))})))},
+consonants(){quiz('cons',()=>CONS.filter(x=>!x.en.includes('obsolete')).map((x,i)=>i%2
+  ?{q:x.c,ask:'Which class is this letter?',answer:x.k,options:['mid','high','low']}
+  :{q:x.c,ask:'What is the name of this letter?',answer:x.w,options:opts(x.w,CONS.map(c=>c.w))}))},
+vowels(){const f=[...VOW.flatMap(v=>[[v[0],v[2]],[v[1],v[3]]]),...VOWX.map(v=>[v[0],v[1]])];quiz('vow',()=>f.map(([q,a])=>({q,ask:'How is this vowel read?',answer:a,options:opts(a,f.map(x=>x[1]))})))},
+tones(){quiz('tone',()=>TQ.map(t=>({q:t.s,speak:t.s,ask:`${t.k} class · mark: ${t.m} · ${t.e}`,answer:TONES[t.t][0],options:TONES.map(x=>x[0])})))},
+words(){quiz('word',()=>ALL.map(w=>({q:w.th,speak:w.th,ask:'What does it mean?',answer:w.en,options:opts(w.en,ALL.map(x=>x.en))})))},
+levels(){quiz('reg',()=>[...REG.map(r=>[r[3],r[0]]),['ไปไหนอ่ะ','1'],['ขอบคุณครับพี่','2'],['ดิฉันขออนุญาตนำเสนอค่ะ','3'],['ขอแสดงความนับถือ','4']].map(([s,l])=>({q:s,speak:s,ask:'Which level is this?',answer:'Level '+l,options:[1,2,3,4,5].map(n=>'Level '+n)})))},
+sentences(){
+  if(chip){
+    const t=$('#writing');t.oninput=()=>{S.writing=t.value;save()};
+    let at=t.value.length;t.onblur=()=>at=t.selectionStart;
+    $('#keys').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.textContent.replace('◌','');
+      // edit the value directly so the phone keyboard does not pop up
+      let a=Math.min(at,t.value.length),z=a;
+      if(k==='⌫'){a=Math.max(0,a-1);t.setRangeText('',a,z);at=a}else{const c=k==='␣'?' ':k;t.setRangeText(c,a,z);at=a+c.length}t.oninput()};
+    return}
+  let i=SENT.findIndex((_,k)=>!S.done[k]);if(i<0)i=0;
+  const show=()=>{
+    const [,pat,raw,en]=SENT[i],ans=raw.split('|');let picked=[];const pool=shuffle(ans.map((w,k)=>({w,k})));
+    const draw=(msg='',cls='')=>{
+      $('#build').innerHTML=`<div class="stack"><div class="row">${bar((i+1)/SENT.length*100)}<span class="small mute">${i+1}/${SENT.length}${S.done[i]?' ✓':''}</span></div><div><h2>${en}</h2><p class="small mute">${pat}</p></div>
+      <div class="row tiles zone ${cls}">${picked.map((p,k)=>`<button data-un="${k}">${p.w}</button>`).join('')||'<span class="mute small">Tap the words below in order</span>'}</div>
+      <div class="row tiles">${pool.filter(p=>!picked.includes(p)).map(p=>`<button data-pick="${p.k}">${p.w}</button>`).join('')}</div>
+      <p aria-live="polite">${msg}</p><button class="primary full" id="${cls==='good'?'nxt':'check'}">${cls==='good'?'Next sentence':'Check'}</button><div class="row" style="justify-content:space-between"><button id="prev">‹ Back</button>${sp(ans.join(''))}<button id="nxt2">Skip ›</button></div></div>`};
+    draw();
+    $('#build').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+      if(b.dataset.pick){picked.push(pool.find(p=>p.k==b.dataset.pick));draw()}
+      else if(b.dataset.un){picked.splice(+b.dataset.un,1);draw()}
+      else if(b.id==='check'){const ok=picked.map(p=>p.w).join(' ')===ans.join(' ');if(ok){const first=!S.done[i];S.done[i]=1;mark('practice',first?3:0)}draw(ok?'Correct! Written without spaces: '+ans.join(''):'Not yet. Tap a word above to take it back.',ok?'good':'wrong')}
+      else if(b.id==='nxt'||b.id==='nxt2'){i=(i+1)%SENT.length;show()}
+      else if(b.id==='prev'){i=(i+SENT.length-1)%SENT.length;show()}};
+  };show();
+},
+notebook(){
+  const list=()=>{const q=$('#search').value.toLowerCase();const l=S.words.filter(w=>(w.th+w.r+w.en).toLowerCase().includes(q));
+    $('#list').innerHTML=l.length?l.map(w=>`<div class="card item"><div><div class="th">${esc(w.th)}</div><div class="small mute">${esc(w.r)}</div><div>${esc(w.en)}</div><span class="tag">${w.box>=3?'Learned':'Step '+w.box+'/3'}</span></div>${sp(w.th)}<button class="say" data-del="${esc(w.th)}" aria-label="Remove ${esc(w.th)}">✕</button></div>`).join(''):`<p class="mute">${S.words.length?'No word matches your search.':'No words yet. Tap ＋ beside any word in Words to save it here.'}</p>`};
+  list();$('#search').oninput=list;
+  // two taps to remove, so a stray thumb does not delete a word
+  $('#list').onclick=e=>{const b=e.target.closest('[data-del]');if(!b)return;if(!b.classList.contains('wrong')){b.classList.add('wrong');b.textContent='🗑';return}S.words=S.words.filter(w=>w.th!==b.dataset.del);save();render()};
+  $('#add').onsubmit=e=>{e.preventDefault();const th=$('#nth').value.trim();if(has(th))return note('That word is already in your notebook.');addWord(th,$('#nr').value.trim(),$('#nen').value.trim());render()};
+  $('#start').onclick=()=>{const q=shuffle(S.words.filter(w=>w.box<3));let n=0;
+    const card=open=>{if(n===q.length)return render();const w=q[n];
+      $('#review').innerHTML=`<div class="item"><div class="small mute">Card ${n+1} of ${q.length}</div>${sp(w.th)}</div><div class="huge">${esc(w.th)}</div>${open?`<p style="text-align:center"><b>${esc(w.en)}</b><br><span class="mute">${esc(w.r)}</span></p><button class="primary full" id="yes">I knew it</button><button class="full" id="no">Not yet</button>`:'<button class="primary full" id="flip">Show answer</button>'}`;
+      if(open){$('#yes').onclick=()=>{w.box++;mark('practice',1);n++;card()};$('#no').onclick=()=>{w.box=0;save();n++;card()}}else $('#flip').onclick=()=>card(true)};
+    card()};
+  $('#copy').onclick=()=>{const t=$('#backup');t.select();(navigator.clipboard?navigator.clipboard.writeText(t.value):Promise.reject()).then(()=>$('#bmsg').textContent='Copied',()=>$('#bmsg').textContent='Press and hold the text to copy')};
+  $('#restore').onclick=()=>{try{const l=JSON.parse($('#backup').value);if(!Array.isArray(l))throw 0;
+    l.forEach(w=>{if(w&&typeof w.th==='string'&&!has(w.th))S.words.push({th:w.th,r:String(w.r||''),en:String(w.en||''),box:Math.min(3,Math.max(0,+w.box||0))})});save();render()}
+    catch(e){$('#bmsg').textContent='That is not a backup. Paste the whole copied text.'}};
+}};
+
+/* ---------- letter sheet with tracing ---------- */
+function letter(i){
+  const x=CONS[i],d=$('#dlg');
+  const same=CONS.map((c,k)=>c.k===x.k?k:-1).filter(k=>k>=0),at=same.indexOf(i),go=s=>letter(same[(at+s+same.length)%same.length]);
+  d.innerHTML=`<div class="stack ${x.k}"><div class="item"><div><h2>${x.c} ${x.w}</h2><span class="tag">${x.k} class</span></div>${sp(x.c+'อ '+x.w)}<button class="say" data-close aria-label="Close">✕</button></div>
+  <p class="small">${x.r} = ${x.en}<br>Start sound <b>${x.i}</b> · End sound <b>${x.f}</b></p>
+  <canvas width="300" height="300" aria-label="Trace ${x.c} here"></canvas>
+  <div class="row" style="justify-content:center"><button id="clr">Clear</button><button id="sv">＋ Save</button></div>
+  <div class="item"><div><button class="full" id="pl">‹ Previous</button></div><button class="primary" id="nl">Next ›</button></div></div>`;
+  d.open||d.showModal();
+  const c=d.querySelector('canvas'),g=c.getContext('2d'),css=getComputedStyle(document.documentElement);
+  const guide=()=>{g.clearRect(0,0,300,300);g.globalAlpha=.2;g.fillStyle=css.getPropertyValue('--ink');g.font='200px Sarabun,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(x.c,150,160);g.globalAlpha=1};
+  guide();let on=false;
+  const pos=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*300/r.width,(e.clientY-r.top)*300/r.height]};
+  c.onpointerdown=e=>{on=true;c.setPointerCapture(e.pointerId);g.beginPath();g.moveTo(...pos(e))};
+  c.onpointermove=e=>{if(!on)return;g.lineTo(...pos(e));g.strokeStyle=css.getPropertyValue('--orange');g.lineWidth=12;g.lineCap=g.lineJoin='round';g.stroke()};
+  c.onpointerup=c.onpointercancel=()=>on=false;
+  $('#clr').onclick=guide;$('#pl').onclick=()=>go(-1);$('#nl').onclick=()=>go(1);
+  const s=$('#sv');if(has(x.c)){s.disabled=true;s.textContent='✓ Saved'}
+  s.onclick=()=>{addWord(x.c,x.r,`letter: ${x.w} (${x.en}), ${x.k} class`);s.disabled=true;s.textContent='✓ Saved'};
+}
+
+/* ---------- speaking practice ---------- */
+// target pitch shapes in semitones around the speaker's own mid tone
+const SHAPE=[[0,0,-.5,-1.5],[-1.5,-2.5,-3.5,-4],[2,3.5,1.5,-4],[1,1.5,3,4.5],[-2,-4,-2,3]];
+const SYL=[['คา',0,'khaa','stuck'],['ข่า',1,'khàa','galangal'],['ค่า',2,'khâa','fee'],['ค้า',3,'kháa','trade'],['ขา',4,'khǎa','leg'],['มา',0,'maa','come'],['ใหม่',1,'mài','new'],['ไม่',2,'mâi','not'],['ม้า',3,'máa','horse'],['หมา',4,'mǎa','dog']];
+const PHR=[['สวัสดี|ครับ','sà-wàt-dii khráp','Hello'],['ขอบคุณ|ค่ะ','khàwp-khun khâ','Thank you'],['ขอโทษ|ครับ','khǎw-thôot khráp','Sorry'],['ไม่|เข้าใจ|ค่ะ','mâi khâo-chai khâ','I don’t understand'],['ช่วย|พูด|อีกครั้ง|ได้ไหม','chûai phûut ìik khráng dâai mái','Could you say that again?'],['ขอ|ลาป่วย|หนึ่ง|วัน','khǎw laa-pùai nùeng wan','May I take one sick day?'],['พรุ่งนี้|มี|ประชุม|ไหม','phrûng-níi mii prà-chum mái','Is there a meeting tomorrow?']];
+
+// autocorrelation pitch track of the longest voiced stretch, in Hz, one value per 10 ms
+function track(data,rate){
+  const k=Math.max(1,Math.round(rate/11025)),sr=rate/k,x=new Float32Array(Math.floor(data.length/k));
+  for(let i=0;i<x.length;i++){let s=0;for(let j=0;j<k;j++)s+=data[i*k+j];x[i]=s/k}
+  const N=Math.round(sr*.04),hop=Math.round(sr*.01),lo=Math.floor(sr/400),hi=Math.ceil(sr/70),frames=[];
+  let loud=0;
+  for(let p=0;p+N+hi<x.length;p+=hop){let e=0;for(let i=0;i<N;i++)e+=x[p+i]**2;e=Math.sqrt(e/N);loud=Math.max(loud,e);frames.push({p,e})}
+  let best=[],run=[],gap=0;
+  for(const f of frames){
+    let hz=0;
+    if(f.e>Math.max(.008,loud*.12)){
+      const c=[];let top=0;
+      for(let L=lo;L<=hi;L++){let a=0,b=0,d=0;for(let i=0;i<N;i++){const u=x[f.p+i],v=x[f.p+i+L];a+=u*v;b+=u*u;d+=v*v}c[L]=a/Math.sqrt(b*d||1);top=Math.max(top,c[L])}
+      // first strong peak avoids reporting an octave too low
+      if(top>.6)for(let L=lo+1;L<hi;L++)if(c[L]>=top*.9&&c[L]>=c[L-1]&&c[L]>=c[L+1]){hz=sr/L;break}
+    }
+    if(hz){run.push(hz);gap=0;if(run.length>best.length)best=run.slice()}
+    else if(++gap>5)run=[];
+  }
+  return best.map((_,i)=>{const w=best.slice(Math.max(0,i-2),i+3).sort((a,b)=>a-b);return w[w.length>>1]});
+}
+const mean=a=>a.reduce((s,v)=>s+v,0)/a.length;
+const median=a=>[...a].sort((p,q)=>p-q)[a.length>>1];
+// four points (start .. end) in semitones relative to the speaker's mid pitch
+function contour(hz,base){
+  const t=hz.slice(Math.floor(hz.length*.08),Math.ceil(hz.length*.94));
+  return [0,1,2,3].map(i=>12*Math.log2(median(t.slice(Math.floor(i*t.length/4),Math.ceil((i+1)*t.length/4)))/base));
+}
+function judge(c,want){
+  const dist=SHAPE.map(s=>{const d=s.map((v,i)=>c[i]-v),off=mean(d);return Math.sqrt(mean(d.map(v=>(v-off)**2)))+Math.abs(off)*.5});
+  const got=dist.indexOf(Math.min(...dist)),s=SHAPE[want],tips=[];
+  if(got!==want){
+    const part=(i,label)=>{const d=c[i]-s[i];if(Math.abs(d)>1.5)tips.push(`${label} ${d>0?'lower':'higher'}.`)};
+    part(0,'Start');part(2,'Take the middle');part(3,'Finish');
+    tips.push(['Hold your voice flat and relaxed, like a calm “aah”.','Start slightly low and let it sink a little, then stay low.','Jump up first, then drop sharply, like a firm “No!”.','Start above your normal voice and keep climbing.','Dip down first, then swing up, like a surprised “Huh?”.'][want]);
+  }
+  return{got,tips};
+}
+function graph(c,want){
+  const line=(p,col,dash)=>`<polyline fill="none" stroke="${col}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" ${dash?'stroke-dasharray="2 10"':''} points="${p.map((v,i)=>`${20+i*86},${70-Math.max(-8,Math.min(8,v))*7.5}`).join(' ')}"/>`;
+  return `<svg viewBox="0 0 300 140" role="img" aria-label="Pitch line, target and yours" style="width:100%"><line x1="10" x2="290" y1="70" y2="70" stroke="var(--line)"/>${line(SHAPE[want],'var(--mute)',true)}${c?line(c,'var(--orange)'):''}</svg><div class="row small"><span class="mute">┈ target</span>${c?'<b style="color:var(--orange)">━ your voice</b>':''}</div>`;
+}
+
+let item=0,take=null,rec=null,dict=null;
+if(window.claude&&claude.use)claude.use('dictation').then(d=>{dict=d;if(route()==='speak'&&chip&&!take)render()}).catch(()=>{});
+const Recog=window.SpeechRecognition||window.webkitSpeechRecognition;
+
+V.speak=()=>{
+  const list=chip?PHR:SYL,it=list[item%list.length],th=it[0].replace(/\|/g,''),cal=!chip&&!S.base;
+  const word=cal?'คา':th;
+  return `<div class="top"><a class="back" href="#home" aria-label="Back">‹</a><h1>Say it</h1></div>
+  <div class="seg">${['Tones','Work phrases'].map((t,i)=>`<button data-chip="${i}" aria-pressed="${chip===i}">${t}</button>`).join('')}</div>
+  ${cal?'<div class="card lilac" style="color:var(--on)"><b>First, set your voice.</b> Listen, then say คา in your normal, flat speaking voice.</div>':''}
+  <div class="card stack"><div class="huge" style="font-size:${chip?'2rem':'4rem'}">${word}</div>
+  <p style="text-align:center">${cal?'khaa':it[chip?1:2]}<br><span class="mute">${cal?'mid tone':chip?it[2]:TONES[it[1]][0]+' tone · '+it[3]}</span></p>
+  <button class="full" data-say="${word}">🔊 1. Listen</button>
+  ${chip?(dict||Recog?'<button class="primary full" id="talk">🎤 2. Say it</button>':'<p class="card">This browser cannot recognise speech. Open the app in Chrome, or practise with the Tones tab.</p>')
+    :'<button class="primary full" id="mic">🎤 2. Record</button><label class="small mute" for="file">Record button not working? Use your phone’s recorder here:</label><input id="file" type="file" accept="audio/*" capture="user">'}
+  <div id="fb" class="stack" aria-live="polite">${chip||cal?'':graph(null,it[1])}</div></div>
+  <div class="row" style="justify-content:space-between">${cal?'':'<button id="nextw">Next word ›</button>'}${!chip&&S.base?'<button id="recal">Set voice again</button>':''}</div>`};
+
+AFTER.speak=()=>{
+  const list=chip?PHR:SYL,it=list[item%list.length],fb=$('#fb');
+  const alive=()=>fb.isConnected;
+  const msg=t=>{if(alive())fb.innerHTML=`<p>${t}</p>`};
+  if($('#nextw'))$('#nextw').onclick=()=>{item++;take=null;render()};
+  if($('#recal'))$('#recal').onclick=()=>{delete S.base;save();render()};
+  if(!chip){
+    const analyse=async blob=>{
+      msg('Listening to your recording…');
+      try{
+        const ctx=new (window.AudioContext||window.webkitAudioContext)();
+        const buf=await ctx.decodeAudioData(await blob.arrayBuffer());ctx.close();
+        if(buf.duration>15)return msg('That recording is too long. Say just the one word.');
+        const hz=track(buf.getChannelData(0),buf.sampleRate);
+        if(!alive())return;
+        if(hz.length<12)return msg('I could not hear a clear voice. Move closer, find a quiet spot and hold the vowel longer.');
+        if(!S.base){S.base=median(hz);save();render();return}
+        const c=contour(hz,S.base),r=judge(c,it[1]),ok=r.got===it[1];
+        const tips=r.tips.slice();if(hz.length<28)tips.push('Hold the vowel longer. This is a long vowel.');
+        if(ok){(S.spoken=S.spoken||{})[it[0]]=1;mark('practice',3)}
+        fb.innerHTML=`<div class="card ${ok?'good':'wrong'}"><b>${ok?'Good! That sounds like the '+TONES[it[1]][0].toLowerCase()+' tone.':'That sounded like the '+TONES[r.got][0].toLowerCase()+' tone.'}</b>${tips.length?'<ul>'+tips.map(t=>`<li>${t}</li>`).join('')+'</ul>':''}</div>${graph(c,it[1])}`;
+      }catch(e){msg('This recording could not be read. Try again.')}
+    };
+    $('#file').onchange=e=>{if(e.target.files[0])analyse(e.target.files[0]);e.target.value=''};
+    $('#mic').onclick=async()=>{
+      const b=$('#mic');
+      if(rec){rec.stop();return}
+      try{
+        const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+        if(!alive()){stream.getTracks().forEach(t=>t.stop());return}
+        const parts=[],r=new MediaRecorder(stream);rec=r;
+        r.ondataavailable=e=>parts.push(e.data);
+        r.onstop=()=>{rec=null;stream.getTracks().forEach(t=>t.stop());if(alive()){b.textContent='🎤 Record again';analyse(new Blob(parts,{type:r.mimeType}))}};
+        r.start();b.textContent='■ Stop';msg('Say the word now.');
+        setTimeout(()=>{if(r.state==='recording')r.stop()},3000);
+      }catch(e){msg('The microphone is blocked here. Use the recorder button below instead.')}
+    };
+    return}
+  const talk=$('#talk');if(!talk)return;
+  const words=it[0].split('|'),clean=s=>s.replace(/[^ก-๙]/g,'');
+  const result=heard=>{
+    if(!alive())return;
+    const h=clean(heard);
+    if(!h)return msg('Nothing was heard. Tap and speak a little louder.');
+    const missed=words.filter(w=>!h.includes(w)),ok=!missed.length;if(ok){(S.spoken=S.spoken||{})[it[0]]=1;mark('practice',3)}
+    fb.innerHTML=`<div class="card ${ok?'good':'wrong'}"><b>${ok?'All the words came through.':'Work on these words:'}</b><p class="small">I heard: ${esc(heard)}</p></div>${missed.map(w=>`<div class="item"><div class="th">${w}</div>${sp(w)}</div>`).join('')}${ok?'':'<p class="small mute">Listen to each one, say it slowly, then try the whole sentence again.</p>'}`;
+  };
+  const fail=()=>msg('Speech recognition did not start. Allow the microphone, or open the app in Chrome.');
+  talk.onclick=()=>{
+    if(dict){
+      if(dict.active()){dict.stop().catch(()=>{});return}
+      let text='';const offs=[dict.onFinal(e=>text+=e.text),dict.onState(e=>{if(e.state==='idle'){offs.forEach(f=>f());talk.textContent='🎤 Say it again';e.reason==='stopped'||e.reason==='viewer_stopped'?result(text):fail()}})];
+      dict.start({language:'th'}).then(()=>{talk.textContent='■ Done speaking';msg('Speak now, then tap Done.')},()=>{offs.forEach(f=>f());fail()});
+    }else{
+      const r=new Recog();r.lang='th-TH';let got=false;
+      r.onresult=e=>{got=true;result(e.results[0][0].transcript)};
+      r.onerror=()=>{got=true;fail()};r.onend=()=>{if(!got)result('')};
+      try{r.start();msg('Speak now.')}catch(e){fail()}
+    }
+  };
+};
+
+/* ---------- spelling: changing vowels, word families, loanwords ---------- */
+const rows=s=>s.split(';').map(x=>{const [th,r,en]=x.split(':');return{th,r,en}});
+// title|how it is written|words
+const HIDE=[
+['โ–ะ disappears','โ◌ะ + final → just the two consonants. No vowel is written.','คน:khon:person;ผม:phǒm:I (male);จบ:chòp:finish;ตก:tòk:fall;รถ:rót:car;ลง:long:go down'],
+['–ะ becomes ◌ั','◌ะ + final → ◌ั above the first consonant.','วัน:wan:day;นัด:nát:appointment;รับ:ráp:receive;กัน:kan:each other'],
+['เ–ะ and แ–ะ take ◌็','The ะ turns into ◌็ when there is a final.','เป็น:pen:to be;เด็ก:dèk:child;เสร็จ:sèt:finished;แข็ง:khǎeng:hard'],
+['เ–อ becomes เ◌ิ','อ turns into ◌ิ before most finals.','เดิน:doen:walk;เงิน:ngoen:money;เปิด:pòet:open;เกิน:koen:exceed'],
+['เ–อ before ย','Only the เ is left before ย.','เลย:loei:at all;เคย:khoei:ever;เนย:noei:butter'],
+['–ัว loses ◌ั','◌ัว + final → only ว in the middle.','สวน:sǔan:garden;ด่วน:dùan:urgent;รวม:ruam:total;ช่วย:chûai:help'],
+['–อ hides before ร','The อ sound is not written before a final ร.','พร:phawn:blessing;จราจร:chà-raa-chawn:traffic']];
+const FAM=[
+['–ะ ◌ั','จัดการ:chàt-kaan:manage;สัญญา:sǎn-yaa:contract;พนักงาน:phá-nák-ngaan:employee'],
+['–า','งาน:ngaan:work;ราคา:raa-khaa:price;รายงาน:raai-ngaan:report;สาย:sǎai:late'],
+['◌ิ ◌ี','ปิด:pìt:close;พิมพ์:phim:type, print;ทีม:thiim:team;ดี:dii:good'],
+['◌ึ ◌ื','ตึก:tùek:building;ยืม:yuem:borrow;คืน:khuen:return;ชื่อ:chûe:name'],
+['◌ุ ◌ู','คุย:khui:chat;หยุด:yùt:stop;พูด:phûut:speak;ลูกค้า:lûuk-kháa:customer'],
+['เ–','เวลา:wee-laa:time;เลข:lêek:number;เชิญ:choen:invite;เก็บ:kèp:keep'],
+['แ–','แผนก:phà-nàek:department;แก้ไข:kâe-khǎi:fix;แจ้ง:châeng:inform'],
+['โ–','โต๊ะ:tó:table;โรงงาน:roong-ngaan:factory;โอน:oon:transfer'],
+['–อ','ขอ:khǎw:ask for;ออก:àwk:go out;ห้อง:hâwng:room;สอบถาม:sàwp-thǎam:enquire'],
+['เ–อ','เจอ:choe:meet;เสนอ:sà-nǒe:propose;เบิก:bòek:claim money'],
+['เ–ีย','เขียน:khǐan:write;เปลี่ยน:plìan:change;เรียบร้อย:rîap-rói:all done'],
+['เ–ือ','เดือน:duean:month;เลื่อน:lûean:postpone;เพื่อน:phûean:friend'],
+['–ัว','หัวหน้า:hǔa-nâa:boss;ตัวอย่าง:tua-yàang:example;ส่วน:sùan:part'],
+['ใ– (only 20 words)','ใกล้:klâi:near;ใคร:khrai:who;ใคร่:khrâi:desire;ใจ:chai:heart;ใช่:châi:yes;ใช้:chái:use;ใด:dai:any;ใต้:tâi:under;ใน:nai:in;ใบ:bai:sheet;ใบ้:bâi:mute;ใฝ่:fài:aspire;ใย:yai:fibre;สะใภ้:sà-phái:daughter-in-law;ใส:sǎi:clear;ใส่:sài:put in;ให้:hâi:give;ใหญ่:yài:big;ใหม่:mài:new;หลงใหล:lǒng-lǎi:adore'],
+['ไ– –ำ เ–า','ไป:pai:go;ได้:dâai:can;ไฟล์:fai:file;ทำ:tham:do;สำคัญ:sǎm-khan:important;เข้า:khâo:enter']];
+// source|clues to spot it|words
+const LOAN=[
+['Thai words (to compare)','Often one syllable. Finals are usually spelled with ก ด บ ง น ม ย ว, and silent marks are rare.','กิน:kin:eat;นอน:nawn:sleep;มาก:mâak:very'],
+['English','The English letters are kept, and the silent ones get ◌์. Tone marks are often left off even when you hear a tone. A t is usually ต, a final s usually ส.','คอมพิวเตอร์:khawm-phiu-tôe:computer;อีเมล:ii-meo:email;ลิงก์:líng:link;โปรเจกต์:proo-chèk:project;โบนัส:boo-nát:bonus;ออฟฟิศ:áwp-fít:office (ends in ศ, an exception)'],
+['Pali and Sanskrit','Formal and business words, often long. Look for ฆ ฌ ฎ ฏ ฐ ฑ ฒ ณ ธ ภ ศ ษ ฬ ฤ, รร, or silent letters at the end.','บริษัท:baw-rí-sàt:company;ธุรกิจ:thú-rá-kìt:business;เศรษฐกิจ:sèet-thà-kìt:economy;อนุมัติ:à-nú-mát:approve;ภาษา:phaa-sǎa:language;สัปดาห์:sàp-daa:week'],
+['Khmer','Finals such as จ ญ ร ล ส, and openings such as กำ จำ สำ อำ บัง บัน.','ตรวจ:trùat:check;เจริญ:chà-roen:prosper;กำหนด:kam-nòt:set, schedule;จำนวน:cham-nuan:amount;สำเร็จ:sǎm-rèt:succeed'],
+['Chinese','Often food, trade and household words, many with ◌๊ or ◌๋.','โต๊ะ:tó:table;เก้าอี้:kâo-îi:chair;ตั๋ว:tǔa:ticket;ก๋วยเตี๋ยว:kǔai-tǐao:noodles;ห้าง:hâang:department store']];
+// title|what it does|words
+const MARKS=[
+['◌็  ไม้ไต่คู้ (mái tài-khúu)','Makes the vowel short. School grammar counts it as one of the vowel shapes. You mostly see it with เ– and แ– before a final consonant.','เป็น:pen:to be;เสร็จ:sèt:finished;เก็บ:kèp:keep;แข็ง:khǎeng:hard;ก็:kâw:then, also'],
+['◌์  ไม้ทัณฑฆาต (mái than-thá-khâat)','The letter under it is silent. That silent letter is called การันต์ (kaa-ran). It keeps the original spelling of borrowed words.','อาจารย์:aa-chaan:teacher;สัปดาห์:sàp-daa:week;เบอร์:boe:number (phone);อีเมล์:ii-mee:email (older spelling);โทรศัพท์:thoo-rá-sàp:telephone'],
+['ๆ  ไม้ยมก (mái yá-mók)','Say the word before it again. It can soften a word, make it plural or add emphasis.','ช้าๆ:cháa cháa:slowly;ต่างๆ:tàang tàang:various;บ่อยๆ:bòi bòi:often;เด็กๆ:dèk dèk:children'],
+['ฯ  ไปยาลน้อย (pai-yaan nói)','Shortens a long, well-known name. Read the full name aloud.','กรุงเทพฯ:krung-thêep má-hǎa ná-khawn:Bangkok;ฯลฯ:láe ùen ùen:and so on']];
+MARKS.push(
+['◌ั  ไม้หันอากาศ (mái hǎn-aa-kàat)','The short a vowel when a final consonant follows.','กัน:kan:each other;วัน:wan:day;จัด:chàt:arrange;บัญชี:ban-chii:account'],
+['◌่ ◌้ ◌๊ ◌๋  วรรณยุกต์ (tone marks)','These four are tone marks. The tone you hear also depends on the consonant class. See step 3, Tones.','ข่า:khàa:galangal;ข้า:khâa:servant;จ๊ะ:chá:friendly particle;จ๋า:chǎa:yes dear'],
+['๐–๙  เลขไทย (Thai numerals)','Used on government forms, official letters, price boards and banknotes.','๑:nùeng:1;๒:sǎwng:2;๓:sǎam:3;๔:sìi:4;๕:hâa:5;๖:hòk:6;๗:chèt:7;๘:pàet:8;๙:kâo:9;๐:sǔun:0'],
+['฿ . / ( ) “ ”  Signs in documents','Thai usually has no full stop: a space ends a phrase. A dot marks abbreviations, and a slash is read ทับ in addresses and document numbers.','บาท:bàat:baht (฿);พ.ศ.:phaw sǎw:Buddhist Era year, CE + 543;น.:naa-lí-kaa:o’clock, as in 09.00 น.;ทับ:tháp:slash (/);วงเล็บ:wong lép:brackets'],
+['ฤ ฤๅ  (rúe, ruue)','These are special letters from Sanskrit, not marks. ฤ can read rue, ri or roe, so learn each word.','ฤดู:rúe-duu:season;อังกฤษ:ang-krìt:English;ฤกษ์:rôek:auspicious time;ฤๅษี:rue-sǐi:hermit'],
+['◌ฺ ◌ํ ◌๎  Rare marks','พินทุ (dot below), นิคหิต (small circle) and ยามักการ appear in Pali and Sanskrit texts such as chants. For work you only need to recognise that they are not tone marks.','พินทุ:phin-thú:dot below;นิคหิต:ník-khá-hìt:circle above;ยามักการ:yaa-mák-kaan:old cluster mark']);
+
+// correct|wrong|wrong|romanised|meaning
+const SPELL=`คน|โคะน|คะน|khon|person
+วัน|วะน|วน|wan|day
+เป็น|เปน|เปะน|pen|to be
+เงิน|เงอน|เงืน|ngoen|money
+ด่วน|ดั่วน|ด่อน|dùan|urgent
+เลย|เลอย|เลิย|loei|at all
+ใหม่|ไหม่|ใหม้|mài|new
+ใช้|ไช้|ใช่|chái|use
+ใจ|ไจ|จัย|chai|heart
+คอมพิวเตอร์|คอมพิวเตอ|คอมพิวเต้อ|khawm-phiu-tôe|computer
+บริษัท|บอริสัด|บริสัท|baw-rí-sàt|company
+ธุรกิจ|ทุระกิด|ธุระกิต|thú-rá-kìt|business
+สัปดาห์|สับดา|สัปดา|sàp-daa|week
+อนุมัติ|อนุมัด|อะนุมัติ|à-nú-mát|approve
+กำหนด|กำนด|กัมหนด|kam-nòt|schedule
+เสร็จ|เสรจ|เส็รจ|sèt|finished
+อาจารย์|อาจาน|อาจารย|aa-chaan|teacher
+ช้าๆ|ช้าฯ|ช้า์|cháa cháa|slowly`.split('\n').map(l=>l.split('|'));
+
+STEPS.splice(3,0,['spelling','คน','Spelling','spell']);
+GUIDE.spelling=['Elementary to intermediate','Some vowels change shape or vanish when a final consonant follows. Learn words in families that share a vowel. For borrowed words, the clues help you guess the spelling, but there are exceptions, so check a dictionary for anything important.'];
+const wordRow=w=>`<div class="item"><div><span class="th">${w.th}</span> <span class="small mute">${w.r} · ${w.en}</span></div>${sp(w.th)}${plus(w)}</div>`;
+const group=(title,note,list,open)=>`<details class="card" ${open?'open':''}><summary>${title}</summary><div class="stack">${note?`<p>${note}</p>`:''}${rows(list).map(wordRow).join('')}</div></details>`;
+V.spelling=()=>lesson('spelling',()=>chips(['Vowels that change','Words by vowel','Borrowed words','All marks'])+[
+  ()=>HIDE.map((h,i)=>group(h[0],h[1],h[2],!i)).join(''),
+  ()=>FAM.map((f,i)=>group(f[0],'',f[1],!i)).join(''),
+  ()=>LOAN.map((l,i)=>group(l[0],l[1],l[2],!i)).join(''),
+  ()=>'<p class="small mute">The marks and signs you meet in written Thai. Tap one to open it.</p>'+MARKS.map((m,i)=>group(m[0],m[1],m[2],!i)).join('')][chip]());
+AFTER.spelling=()=>quiz('spell',()=>SPELL.map(([ok,a,b,r,en])=>({q:r,ask:`Which spelling means “${en}”?`,answer:ok,options:shuffle([ok,a,b])})));
+
+/* ---------- quests, ranking, calendar, difficulty ---------- */
+const DIFF=[['Easy',5,3,1],['Normal',10,4,2],['Hard',15,6,3]]; // name, questions, choices, points per answer
+const diff=()=>DIFF[S.level===undefined?1:S.level];
+const GOALS=[['Reader','Read letters and vowels',['consonants','vowels']],['Speller','Add tones and spelling',['consonants','vowels','tones','spelling']],['Worker','Use work words and sentences',['consonants','vowels','tones','spelling','words','sentences']],['Professional','Choose the right politeness level',['consonants','vowels','tones','spelling','words','sentences','levels']]];
+const QUESTS=[['daily','Finish the Daily Challenge','daily'],['quiz','Finish one lesson quiz','consonants'],['practice','Speak, build a sentence or review a card','notebook']];
+const RANKS=[[0,'Newcomer'],[100,'Colleague'],[300,'Team lead'],[700,'Manager'],[1500,'Director']];
+const BONUS=10;
+const logs=()=>S.log||(S.log={});
+const total=()=>Object.values(logs()).reduce((a,d)=>a+d.pts,0);
+const rank=()=>RANKS.filter(r=>total()>=r[0]).pop();
+function earn(kind,pts){
+  const d=logs()[dayKey(new Date())]||(logs()[dayKey(new Date())]={pts:0,q:{},practice:0});
+  if(kind==='practice'){pts=Math.min(pts,Math.max(0,30-d.practice));d.practice+=pts} // daily cap stops tapping for points
+  d.pts+=pts;if(!d.q[kind]){d.q[kind]=1;d.pts+=BONUS}
+}
+const goal=()=>GOALS[S.goal||0];
+const planDays=()=>S.weekdays||[1,2,3,4,5];
+const parseDay=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const midnight=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+function forecast(){
+  const left=goal()[2].filter(id=>score(STEPS.find(s=>s[0]===id))<80);
+  if(!left.length)return 'You have reached this level. Pick the next one.';
+  const next=STEPS.find(s=>s[0]===left[0])[2];
+  if(!S.date)return `${left.length} lessons to go. Set a target date to get a pace.`;
+  const end=parseDay(S.date);let n=0;
+  for(const d=midnight();d<=end&&n<999;d.setDate(d.getDate()+1))if(planDays().includes(d.getDay()))n++;
+  if(!n)return 'No study days before that date. Choose a later date or more days.';
+  return `${left.length} lessons to go in ${n} study days, about ${Math.max(1,Math.round(n/left.length))} days each. Start with ${next}.`;
+}
+const questList=()=>{const d=logs()[dayKey(new Date())]||{q:{}};return QUESTS.map(q=>`<a class="card item" href="#${q[2]}" style="text-decoration:none"><div><b>${q[1]}</b><div class="small mute">+${BONUS} bonus points</div></div><span class="tag">${d.q[q[0]]?'✓ Done':'Go ›'}</span></a>`).join('')};
+let month=0;
+function calendar(){
+  const now=midnight(),first=new Date(now.getFullYear(),now.getMonth()+month,1),len=new Date(first.getFullYear(),first.getMonth()+1,0).getDate();
+  let cells=['S','M','T','W','T','F','S'].map(d=>`<b>${d}</b>`).join('')+'<span></span>'.repeat(first.getDay());
+  for(let i=1;i<=len;i++){const d=new Date(first.getFullYear(),first.getMonth(),i),k=dayKey(d),done=(S.days||{})[k];
+    const planned=planDays().includes(d.getDay())&&(!S.date||d<=parseDay(S.date))&&d>=now;
+    const target=S.date&&+d===+parseDay(S.date);
+    cells+=`<span class="${done?'done':planned?'planned':''} ${+d===+now?'today':''}" aria-label="${i}${done?' practised':planned?' planned':''}${target?' target':''}">${target?'🚩':i}</span>`}
+  return `<div class="item"><button class="say" id="mp" aria-label="Previous month">‹</button><div style="text-align:center"><b>${first.toLocaleDateString('en-GB',{month:'long',year:'numeric'})}</b></div><button class="say" id="mn" aria-label="Next month">›</button></div><div class="cal">${cells}</div><p class="small mute">Dashed = planned · Orange = practised · 🚩 target</p>`;
+}
+V.plan=()=>{
+  const best=Object.entries(logs()).sort((a,b)=>b[1].pts-a[1].pts).slice(0,5);
+  const nx=RANKS.find(r=>r[0]>total());
+  return `<div class="top"><a class="back" href="#home" aria-label="Back">‹</a><h1>My Plan</h1></div>
+  <div class="card stack lilac" style="color:var(--on);border:0"><span class="small">Your rank</span><h1>${rank()[1]}</h1><div>${total()} points${nx?` · ${nx[0]-total()} to ${nx[1]}`:''}</div></div>
+  <h2>Today’s quests</h2>${questList()}
+  <h2>Difficulty</h2><div class="seg">${DIFF.map((d,i)=>`<button data-diff="${i}" aria-pressed="${diff()===d}">${d[0]}</button>`).join('')}</div>
+  <p class="small mute">${diff()[1]} questions · up to ${diff()[2]} choices · ${diff()[3]} point${diff()[3]>1?'s':''} per correct answer</p>
+  <h2>Goal level</h2><div class="stack">${GOALS.map((g,i)=>`<button data-goal="${i}" aria-pressed="${(S.goal||0)===i}" class="full ${(S.goal||0)===i?'primary':''}" style="text-align:left;border-radius:20px">${i+1}. ${g[0]}<div class="small" style="font-weight:500">${g[1]}</div></button>`).join('')}</div>
+  <div class="card stack"><label for="date"><b>Reach it by</b></label><input type="date" id="date" value="${S.date?S.date.split('-').map(n=>n.padStart(2,'0')).join('-'):''}">
+  <b>Study days</b><div class="week">${['Su','Mo','Tu','We','Th','Fr','Sa'].map((d,i)=>`<button data-wd="${i}" aria-pressed="${planDays().includes(i)}">${d}</button>`).join('')}</div>
+  <p>${forecast()}</p></div>
+  <div class="card stack">${calendar()}</div>
+  <h2>My best days</h2>${best.length?best.map(([k,d],i)=>`<div class="card item"><span class="tag">#${i+1}</span><div>${parseDay(k).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})}</div><b>${d.pts} pts</b></div>`).join(''):'<p class="mute">Finish a quest to put your first day on the board.</p>'}`};
+AFTER.plan=()=>{
+  const redo=()=>{const y=scrollY;save();render();scrollTo(0,y)};
+  document.querySelectorAll('[data-diff]').forEach(b=>b.onclick=()=>{S.level=+b.dataset.diff;redo()});
+  document.querySelectorAll('[data-goal]').forEach(b=>b.onclick=()=>{S.goal=+b.dataset.goal;redo()});
+  document.querySelectorAll('[data-wd]').forEach(b=>b.onclick=()=>{const i=+b.dataset.wd,l=planDays();S.weekdays=l.includes(i)?l.filter(x=>x!==i):[...l,i];redo()});
+  $('#date').onchange=e=>{S.date=e.target.value;redo()};
+  $('#mp').onclick=()=>{month--;redo()};$('#mn').onclick=()=>{month++;redo()};
+};
+const homeBase=V.home;
+V.home=()=>homeBase()
+  .replace(/<div class="days">/,'<a class="days" href="#plan" aria-label="Open my study calendar" style="text-decoration:none">')
+  .replace(/<\/div>(\s*)<h1>Your Plan<\/h1>/,`</a>$1<a class="card item" href="#plan" style="text-decoration:none"><div><b>${rank()[1]} · ${total()} pts</b><div class="small mute">Goal: ${goal()[0]} · ${diff()[0]}</div></div><span class="tag">My plan ›</span></a><h2>Today’s quests</h2>${questList()}<h1>Your Plan</h1>`);
+
+/* ---------- one ordered path, and practice timer ---------- */
+STEPS.splice(STEPS.findIndex(s=>s[0]==='sentences'),0,['speak','🎤','Say it',null]);
+GUIDE.speak=['Elementary to intermediate','Listen, repeat and adjust.'];
+GOALS[2][2].splice(5,0,'speak');GOALS[3][2].splice(5,0,'speak');
+const stepNo=id=>STEPS.findIndex(s=>s[0]===id);
+const passed=i=>score(STEPS[i])>=80;
+// open when every earlier step is passed; work already started stays open
+const unlocked=i=>!!S.free||i===0||score(STEPS[i])>0||STEPS.slice(0,i).every((_,k)=>passed(k));
+const current=()=>{const i=STEPS.findIndex((_,k)=>!passed(k));return i<0?STEPS.length-1:i};
+
+const day=()=>{S.time=S.time||{};const k=dayKey(new Date());return S.time[k]||(S.time[k]={})};
+const sum=o=>Object.values(o||{}).reduce((a,b)=>a+b,0);
+const todaySecs=()=>sum((S.time||{})[dayKey(new Date())]);
+const weekSecs=()=>{let t=0;for(let i=0;i<7;i++){const d=new Date();d.setDate(d.getDate()-i);t+=sum((S.time||{})[dayKey(d)])}return t};
+const clock=s=>{const h=s/3600|0,m=(s/60|0)%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s%60).padStart(2,'0')};
+const nice=s=>s<60?s+' sec':s<3600?Math.round(s/60)+' min':(s/3600|0)+' h '+Math.round(s%3600/60)+' min';
+const timed=id=>stepNo(id)>=0||id==='daily'||id==='notebook';
+let lastTouch=Date.now(),visit=0;
+['pointerdown','keydown','scroll','pointermove'].forEach(e=>addEventListener(e,()=>lastTouch=Date.now(),{passive:true,capture:true}));
+function tick(){
+  const id=route();
+  if(!signedIn||!timed(id)||document.hidden||Date.now()-lastTouch>90000)return; // pause when idle
+  const d=day();d[id]=(d[id]||0)+1;visit++;
+  if(visit%5===0)save();
+  const c=$('#clock');if(c)c.textContent='⏱ '+clock(visit);
+}
+setInterval(tick,1000);
+addEventListener('pagehide',()=>{if(signedIn)save()});
+
+V.home=()=>{
+  const now=new Date(),cur=current(),c=STEPS[cur],due=S.words.filter(w=>w.box<3).length;
+  const days=[-2,-1,0,1,2].map(o=>{const d=new Date(now);d.setDate(d.getDate()+o);const p=(S.days||{})[dayKey(d)];
+    return `<div class="day ${o?'':'now'}"><i>${p?'★':''}</i>${d.toLocaleDateString('en-GB',{weekday:'short'})}<b>${d.getDate()}</b></div>`}).join('');
+  const colors=['lilac','peri','orange','pink'];
+  const done=logs()[dayKey(now)]||{q:{}};
+  return `<div class="topbar"><button class="round avatar" id="me" aria-label="Your name and photo">${S.photo?`<img src="${esc(S.photo)}" alt="">`:esc((S.name||'ก')[0])}</button><div class="row"><button class="round" id="theme" aria-label="Switch light or dark">◐</button><button class="round" id="find" aria-label="Search words">⌕</button></div></div>
+  <div class="greet"><h1>สวัสดี, ${esc(S.name||'Learner')}</h1><p class="small">⏱ Today ${nice(todaySecs())} · 7 days ${nice(weekSecs())}</p></div>
+  <a class="hero" href="#${c[0]}">${FLOWER}<h2>${STEPS.every((_,k)=>passed(k))?'Path<br>complete':`Step ${cur+1}<br>${c[2]}`}</h2><p>${STEPS.every((_,k)=>passed(k))?'All steps passed. Keep practising.':score(c)+'% done. Reach 80% to open the next step.'}</p><span class="pill">${score(c)?'Continue':'Start'}</span></a>
+  <a class="days" href="#plan" aria-label="Open my study calendar" style="text-decoration:none">${days}</a>
+  <a class="card item" href="#daily" style="text-decoration:none"><div><b>Daily Challenge</b><div class="small mute">5 work words to warm up</div></div><span class="tag">${done.q.daily?'✓ Done':'Go ›'}</span></a>
+  <h1>Your path</h1>
+  ${STEPS.map((s,i)=>{const open=unlocked(i);return `<${open?`a href="#${s[0]}"`:'div aria-disabled="true"'} class="tile row-tile ${passed(i)?'peri':i===cur?'orange':open?colors[i%4]:'locked'}"><span class="num">${passed(i)?'✓':i+1}</span><div><strong>${s[2]}</strong><span class="small">${open?score(s)+'%':'🔒 Pass step '+i+' first'}</span></div></${open?'a':'div'}>`}).join('')}
+  <a class="card item" href="#notebook" style="text-decoration:none"><div><b>Review my words</b></div><span class="tag">${due} waiting</span></a>`};
+
+const planBase=V.plan;
+V.plan=()=>planBase()+`<h2>Practice time</h2><div class="card stack"><div class="item"><div>Today</div><b>${nice(todaySecs())}</b></div><div class="item"><div>Last 7 days</div><b>${nice(weekSecs())}</b></div><div class="item"><div>All time</div><b>${nice(Object.values(S.time||{}).reduce((a,d)=>a+sum(d),0))}</b></div></div>
+  <div class="card stack"><b>Time by lesson</b>${[...STEPS.map(s=>[s[0],s[2]]),['daily','Daily Challenge'],['notebook','Notebook']].map(([id,t])=>[t,Object.values(S.time||{}).reduce((a,d)=>a+(d[id]||0),0)]).filter(x=>x[1]).map(([t,n])=>`<div class="item"><div>${t}</div><b>${nice(n)}</b></div>`).join('')||'<p class="mute">Time appears here after you practise.</p>'}</div>
+  <button class="full" id="free" aria-pressed="${!!S.free}">${S.free?'Lock steps in order again':'Teacher mode: open all steps'}</button>`;
+const planAfter=AFTER.plan;
+AFTER.plan=()=>{planAfter();$('#free').onclick=()=>{S.free=!S.free;save();render()}};
+
+function addNext(id){
+  const i=stepNo(id);
+  if(i<0||i>=STEPS.length-1||$('#nextstep')||!(passed(i)||S.free))return;
+  if($('#skip'))$('#skip').remove();
+  $('#main').insertAdjacentHTML('beforeend',`<a class="card item" id="nextstep" href="#${STEPS[i+1][0]}" style="text-decoration:none"><div><b>Next: step ${i+2}, ${STEPS[i+1][2]}</b></div><span class="tag">›</span></a>`);
+}
+// shown on every lesson: where you are, the clock, and the way forward
+function decorate(id){
+  const i=stepNo(id),top=$('#main .top');
+  if(!timed(id)||!top)return;
+  top.insertAdjacentHTML('beforeend',`<span class="tag" id="clock" style="margin-left:auto" aria-label="Time on this practice">⏱ ${clock(visit)}</span>`);
+  if(i<0)return;
+  top.insertAdjacentHTML('afterend',`<p class="small mute">Step ${i+1} of ${STEPS.length}</p>`);
+  addNext(id);
+  if(id==='speak'&&!passed(i)){$('#main').insertAdjacentHTML('beforeend','<button id="skip" class="full">My phone cannot record. Skip this step</button>');$('#skip').onclick=()=>{S.skipSpeak=1;save();location.hash=STEPS[i+1][0]}}
+}
+
+/* ---------- welcome, intro and on-device accounts ---------- */
+const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){canSave=false}};
+let accounts=read('thaiwork_accounts',{}),signedIn=false;
+// permanent account ID, so two learners may share a username
+const isId=s=>/^TW-[A-Z2-9]{4}-[A-Z2-9]{4}$/.test(s);
+function newId(){
+  const abc='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let id;
+  do{const b=crypto.getRandomValues(new Uint8Array(8));const c=[...b].map(n=>abc[n%32]).join('');id='TW-'+c.slice(0,4)+'-'+c.slice(4)}while(accounts[id]);
+  return id;
+}
+// accounts made before IDs were filed under the username
+(()=>{const old=Object.keys(accounts).filter(k=>!isId(k));if(!old.length)return;
+  for(const k of old){const id=newId();accounts[id]=accounts[k];delete accounts[k];if(read('thaiwork_session','')===k)write('thaiwork_session',id)}
+  write('thaiwork_accounts',accounts)})();
+const findAccounts=text=>{const q=text.trim(),id=q.toUpperCase();return isId(id)?(accounts[id]?[id]:[]):Object.keys(accounts).filter(k=>accounts[k].name.toLowerCase()===q.toLowerCase())};
+const copyText=(btn,text)=>(navigator.clipboard?navigator.clipboard.writeText(text):Promise.reject()).then(()=>btn.textContent='✓ Copied',()=>btn.textContent='Write the ID down');
+// a lock for a shared phone, not real security: everything stays in this browser
+async function digest(pw,salt){
+  if(window.crypto&&crypto.subtle){
+    const enc=new TextEncoder(),key=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveBits']);
+    const bits=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:enc.encode(salt),iterations:100000},key,256);
+    return [...new Uint8Array(bits)].map(b=>b.toString(16).padStart(2,'0')).join('');
+  }
+  let h=2166136261;for(const c of salt+pw)h=Math.imul(h^c.charCodeAt(0),16777619);return 'f'+(h>>>0).toString(16);
+}
+function enter(id){
+  const a=accounts[id];KEY=a.key;
+  S=Object.assign({words:[],best:{},done:{},writing:''},read(KEY,{}));
+  if(!S.name)S.name=a.name;
+  if(S.theme)document.documentElement.dataset.theme=S.theme;else delete document.documentElement.dataset.theme;
+  signedIn=true;write('thaiwork_session',id);save();
+  $('#gate').hidden=true;document.querySelectorAll('.wrap,.tabbar').forEach(e=>e.inert=false);
+  visit=0;lastTouch=Date.now();
+  if(location.hash&&location.hash!=='#home')location.hash='home';else render();
+  scrollTo(0,0);
+}
+function logout(){save();signedIn=false;write('thaiwork_session','');$('#dlg').close();gate('login')}
+function greet(){
+  const sy=window.speechSynthesis;if(!sy)return;
+  const u=new SpeechSynthesisUtterance('สวัสดีครับ ยินดีต้อนรับ');u.lang='th-TH';u.rate=.85;
+  const v=sy.getVoices().find(v=>v.lang.toLowerCase().startsWith('th'));if(v)u.voice=v;
+  sy.cancel();sy.speak(u);
+}
+function showId(id){
+  $('#gate').innerHTML=`<div class="gbox"><h1>Account created</h1><p>This is your Account ID. Keep it: you can always log in with it, even if someone has the same username.</p><div class="idcard">${id}</div><button class="full" id="cp">Copy ID</button><button class="primary full" id="go">Start learning</button></div>`;
+  $('#cp').onclick=e=>copyText(e.target,id);$('#go').onclick=()=>enter(id);
+}
+const SLIDES=[['ก ข ค','lilac','Start from the letters','Consonants, vowels and tones, one step at a time.'],['🎤','peri','Say it out loud','Repeat after the voice and see what to adjust.'],['★','pink','A little every day','Quests, a study calendar and your own word notebook.']];
+function gate(view,n=0){
+  const g=$('#gate');g.hidden=false;
+  document.querySelectorAll('.wrap,.tabbar').forEach(e=>e.inert=true);
+  const last=read('thaiwork_session','');
+  if(view==='hello'){
+    g.innerHTML=`<div class="gbox"><div class="mascot">${FLOWER}<span aria-hidden="true">🙏</span></div>
+    <h1 class="hello" aria-label="สวัสดีครับ"><span>สวัสดี</span><span>ครับ</span></h1>
+    <p class="rise">Welcome to Thai for Work</p>
+    <button class="primary full rise" id="go">🔊 Say hello</button></div>`;
+    let said=false;
+    $('#go').onclick=()=>{
+      if(!said){said=true;greet();$('#go').textContent='Continue ›';g.querySelector('.mascot').classList.add('wave');return}
+      if(accounts[last])enter(last);else if(Object.keys(accounts).length)gate('login');else gate('intro')};
+  }else if(view==='intro'){
+    const s=SLIDES[n];
+    g.innerHTML=`<div class="gbox"><div class="art ${s[1]}">${s[0]}</div><h1>${s[2]}</h1><p>${s[3]}</p>
+    <div class="dots">${SLIDES.map((_,i)=>`<i class="${i===n?'on':''}"></i>`).join('')}</div>
+    <button class="primary full" id="go">${n<SLIDES.length-1?'Next':'Create my account'}</button><button class="link" id="skip">I already have an account</button></div>`;
+    $('#go').onclick=()=>n<SLIDES.length-1?gate('intro',n+1):gate('signup');
+    $('#skip').onclick=()=>gate('login');
+  }else{
+    const up=view==='signup';
+    g.innerHTML=`<form class="gbox" id="auth" novalidate><h1>${up?'Create your account':'Log in'}</h1>
+    <label for="au">${up?'Username':'Username or Account ID'}</label><input id="au" autocomplete="username" autocapitalize="none" maxlength="20">
+    <label for="ap">Password</label><input id="ap" type="password" autocomplete="${up?'new-password':'current-password'}">
+    ${up?'<label for="ap2">Password again</label><input id="ap2" type="password" autocomplete="new-password">':''}
+    <p id="err" class="err" role="alert"></p>
+    <button class="primary full">${up?'Create account':'Log in'}</button>
+    <button type="button" class="link" id="swap">${up?'I already have an account':'Create a new account'}</button>
+    ${up?'':'<button type="button" class="link" id="forgot">Forgot password</button>'}
+    <p class="small mute">Your account stays on this device only. Do not reuse a password from email or banking.</p></form>`;
+    $('#swap').onclick=()=>gate(up?'login':'signup');
+    const err=t=>$('#err').textContent=t;
+    let armed='';
+    if(!up)$('#forgot').onclick=()=>{const m=findAccounts($('#au').value);
+      if(!m.length)return err('Type your username or Account ID first.');
+      if(m.length>1)return err('Several accounts use that name. Type your Account ID.');
+      const id=m[0],a=accounts[id];
+      if(armed!==id){armed=id;return err('Passwords cannot be recovered. Tap “Forgot password” again to delete this account and its progress.')}
+      try{localStorage.removeItem(a.key)}catch(e){}delete accounts[id];write('thaiwork_accounts',accounts);gate('signup')};
+    $('#auth').onsubmit=async e=>{
+      e.preventDefault();
+      const name=$('#au').value.trim(),pw=$('#ap').value;
+      if(!name||!pw)return err('Enter a username and a password.');
+      if(up){
+        if(!/^[\p{L}\p{M}\p{N}_.-]{3,20}$/u.test(name))return err('Username: 3 to 20 letters or numbers, no spaces.');
+        if(isId(name.toUpperCase()))return err('A username cannot look like an Account ID.');
+        if(pw.length<6)return err('Password needs at least 6 characters.');
+        if(pw!==$('#ap2').value)return err('The two passwords do not match.');
+        e.submitter&&(e.submitter.disabled=true);
+        const salt=Math.random().toString(36).slice(2)+Date.now().toString(36);
+        const hash=await digest(pw,salt),id=newId();
+        // the first account keeps any progress made before accounts existed
+        const key=Object.keys(accounts).length?'thaiwork:'+id:'thaiwork';
+        accounts[id]={name,salt,hash,key};write('thaiwork_accounts',accounts);showId(id);
+      }else{
+        const ok=[];
+        for(const id of findAccounts(name))if(await digest(pw,accounts[id].salt)===accounts[id].hash)ok.push(id);
+        if(!ok.length)return err('Username, ID or password is not correct.');
+        if(ok.length>1)return err('Several accounts match. Log in with your Account ID.');
+        enter(ok[0]);
+      }
+    };
+  }
+}
+
+/* ---------- plan settings are edited as a draft, then saved ---------- */
+const FIELDS=['level','goal','date','weekdays','minutes'];
+let draft={},planMsg='',armedReset=false;
+const minutes=()=>S.minutes||10;
+const dirty=()=>Object.keys(draft).length>0;
+// render with the unsaved choices without storing them
+function preview(fn){
+  const old={...S};Object.assign(S,draft);
+  try{return fn()}finally{for(const k of FIELDS){if(k in old)S[k]=old[k];else delete S[k]}}
+}
+QUESTS.push(['time','','']);
+function refreshQuests(){
+  const c=STEPS[current()];
+  QUESTS[1][2]=c[3]?c[0]:'consonants';
+  QUESTS[3][1]=`Practise ${minutes()} minutes (${Math.min(minutes(),todaySecs()/60|0)}/${minutes()})`;
+  QUESTS[3][2]=c[0];
+}
+setInterval(()=>{
+  if(!signedIn||todaySecs()<minutes()*60)return;
+  const d=logs()[dayKey(new Date())];
+  if(!d||!d.q.time)mark('time',0);
+},1000);
+
+const homeNow=V.home;
+V.home=()=>{refreshQuests();return homeNow().replace('<h1>Your path</h1>',()=>`<h2>Today’s quests</h2>${questList()}<h1>Your path</h1>`)};
+const planNow=V.plan;
+V.plan=()=>{refreshQuests();return preview(()=>planNow().replace('<h2>Goal level</h2>',()=>`<h2>Minutes per day</h2><div class="seg">${[5,10,20,30].map(m=>`<button data-min="${m}" aria-pressed="${minutes()===m}">${m}</button>`).join('')}</div><h2>Goal level</h2>`))
+  +`<button class="full" id="restart">${armedReset?'Tap again to clear lesson scores':'Start the lessons over'}</button>
+  <div class="savebar"><p class="small" role="status">${dirty()?'You have unsaved changes':planMsg}</p><button class="primary full" id="saveplan" ${dirty()?'':'disabled'}>${dirty()?'Save plan':'✓ Plan saved'}</button></div>`};
+AFTER.plan=()=>{
+  const redo=()=>{const y=scrollY;render();scrollTo(0,y)};
+  const set=(k,v)=>{
+    const same=JSON.stringify(v)===JSON.stringify({level:S.level??1,goal:S.goal||0,date:S.date||'',weekdays:S.weekdays||[1,2,3,4,5],minutes:minutes()}[k]);
+    if(same)delete draft[k];else draft[k]=v;
+    planMsg='';armedReset=false;redo()};
+  const all=(sel,fn)=>document.querySelectorAll(sel).forEach(b=>b.onclick=()=>fn(b));
+  all('[data-diff]',b=>set('level',+b.dataset.diff));
+  all('[data-goal]',b=>set('goal',+b.dataset.goal));
+  all('[data-min]',b=>set('minutes',+b.dataset.min));
+  all('[data-wd]',b=>{const i=+b.dataset.wd,l=draft.weekdays||S.weekdays||[1,2,3,4,5];set('weekdays',(l.includes(i)?l.filter(x=>x!==i):[...l,i]).sort())});
+  $('#date').onchange=e=>set('date',e.target.value);
+  $('#mp').onclick=()=>{month--;redo()};$('#mn').onclick=()=>{month++;redo()};
+  $('#free').onclick=()=>{S.free=!S.free;save();redo()};
+  $('#saveplan').onclick=()=>{Object.assign(S,draft);draft={};save();planMsg='Saved. Today’s quests now follow this plan.';redo()};
+  $('#restart').onclick=()=>{
+    if(!armedReset){armedReset=true;return redo()}
+    armedReset=false;S.best={};S.done={};S.spoken={};delete S.skipSpeak;save();
+    planMsg='Lessons restarted from step 1. Your words, points and time are kept.';redo()};
+};
+// leaving the page drops choices that were not saved
+addEventListener('hashchange',()=>{if(route()!=='plan'){draft={};planMsg='';armedReset=false}});
+
+/* ---------- build a syllable: consonant + vowel + final + tone mark ---------- */
+// name|short or long|written without a final|written with a final ({c} consonant, {t} tone mark, {f} final)|finals not used
+const MIX=`a|s|{c}{t}ะ|{c}ั{t}{f}|ว
+aa|l|{c}{t}า|{c}{t}า{f}|
+i|s|{c}ิ{t}|{c}ิ{t}{f}|ย
+ii|l|{c}ี{t}|{c}ี{t}{f}|ยว
+ue|s|{c}ึ{t}|{c}ึ{t}{f}|ยว
+uue|l|{c}ื{t}อ|{c}ื{t}{f}|ยว
+u|s|{c}ุ{t}|{c}ุ{t}{f}|ว
+uu|l|{c}ู{t}|{c}ู{t}{f}|ว
+e|s|เ{c}{t}ะ|เ{c}{x}{f}|ย
+ee|l|เ{c}{t}|เ{c}{t}{f}|ย
+ae|s|แ{c}{t}ะ|แ{c}{x}{f}|ย
+aae|l|แ{c}{t}|แ{c}{t}{f}|ย
+o|s|โ{c}{t}ะ|{c}{t}{f}|ยว
+oo|l|โ{c}{t}|โ{c}{t}{f}|ว
+aw|s|เ{c}{t}าะ|{c}{x}อ{f}|ยว
+aaw|l|{c}{t}อ|{c}{t}อ{f}|ว
+ooe|l|เ{c}{t}อ|เ{c}ิ{t}{f}|ว
+ia|l|เ{c}ี{t}ย|เ{c}ี{t}ย{f}|ย
+uea|l|เ{c}ื{t}อ|เ{c}ื{t}อ{f}|ว
+ua|l|{c}ั{t}ว|{c}{t}ว{f}|ว
+am|l|{c}{t}ำ||
+ai|l|ไ{c}{t}||
+ao|l|เ{c}{t}า||`.split('\n').map(l=>{const [n,len,open,closed,no]=l.split('|');return{n,len,open,closed,no}});
+const MC='ก จ ด ต บ ป อ ข ถ ผ ส ห ค ช ท น พ ม ย ร ล ว'.split(' ');
+const MF=['','ก','ด','บ','ง','น','ม','ย','ว'];
+const MT=['','่','้','๊','๋'];
+let mix={c:'บ',v:1,f:'น',t:'้'};
+function build({c,v,f,t}){
+  const V=MIX[v],k=CONS.find(x=>x.c===c).k;
+  if(f&&(!V.closed||V.no.includes(f)))return{error:`The vowel “${V.n}” is not written with final ${f}.`};
+  if((t==='๊'||t==='๋')&&k!=='mid')return{error:`◌${t} is normally used only with mid-class consonants.`};
+  let shape=f?V.closed:V.open;
+  if(f==='ย'&&V.n==='ooe')shape='เ{c}{t}{f}'; // เลย drops the อ
+  const word=shape.replace('{c}',c).replace('{x}',t||'็').replace('{t}',t).replace('{f}',f); // a tone mark pushes ็ out
+  const dead=f?'กดบ'.includes(f):V.len==='s';
+  let tone;
+  if(t==='่')tone=k==='low'?2:1;
+  else if(t==='้')tone=k==='low'?3:2;
+  else if(t==='๊')tone=3;
+  else if(t==='๋')tone=4;
+  else if(!dead)tone=k==='high'?4:0;
+  else tone=k!=='low'?1:V.len==='s'?3:2;
+  return{word,k,dead,tone};
+}
+function mixer(){
+  const pick=(id,label,list,val)=>`<label for="${id}"><b>${label}</b></label><select id="${id}">${list.map(([v,t])=>`<option value="${v}" ${String(v)===String(val)?'selected':''}>${t}</option>`).join('')}</select>`;
+  const sounds=['ก','ด','บ','ง','น','ม','ย','ว'].map(f=>{const key={ก:'k',ด:'t',บ:'p',ง:'ng',น:'n',ม:'m',ย:'y',ว:'w'}[f];return `<div class="item"><div class="small">${CONS.filter(x=>x.f===key).map(x=>x.c).join(' ')}</div><b>แม่ก${f==='ย'?'เกย':f==='ว'?'เกอว':f} = ${key}</b></div>`.replace('แม่กเก','แม่เก')}).join('');
+  return `<div class="card stack"><h2>Build a word · ผสมคำ</h2><div id="mout" aria-live="polite"></div>
+  ${pick('mc','1. Consonant',MC.map(c=>[c,c+' · '+CONS.find(x=>x.c===c).k]),mix.c)}
+  ${pick('mv','2. Vowel',MIX.map((v,i)=>[i,v.open.replace('{c}','–').replace('{t}','')+'  '+v.n]),mix.v)}
+  ${pick('mf','3. Final (ตัวสะกด)',MF.map(f=>[f,f||'none']),mix.f)}
+  ${pick('mt','4. Tone mark',MT.map(t=>[t,t?'◌'+t:'none']),mix.t)}</div>
+  <div class="card stack"><h3>Where each part goes</h3>
+  <p>1. Some vowels are written <b>before</b> the consonant (เ แ โ ไ ใ) but said after it.</p>
+  <p>2. A tone mark sits on the <b>first consonant</b>, on top of any upper vowel: บ้าน, ที่, ปู่.</p>
+  <p>3. With a final, some vowels change: กะ → กัน, เปะ → เป็น, โคะ → คน.</p>
+  <p>4. ◌็ and a tone mark never share one letter: เล็ก but เล่น.</p>
+  <p>5. ◌์ goes on the silent letter, not on the vowel you say: เบอร์.</p>
+  <p>6. ๆ and ฯ come after the whole word: ช้าๆ, กรุงเทพฯ.</p></div>
+  <details class="card"><summary>Final sounds (มาตราตัวสะกด)</summary><div class="stack"><p class="small">Many letters share one sound at the end of a syllable. k, t, p make a dead syllable. ng, n, m, y, w make a live one.</p>${sounds}</div></details>`;
+}
+function showMix(){
+  const o=$('#mout');if(!o)return;
+  const r=build(mix);
+  o.innerHTML=r.error?`<p class="card wrong">${r.error}</p>`:`<div class="huge">${r.word}</div><p style="text-align:center"><span class="tag ${r.k}">${r.k} class</span> <span class="tag">${r.dead?'dead':'live'} syllable</span> <span class="tag">${TONES[r.tone][0].toLowerCase()} tone</span></p><button class="primary full" data-say="${r.word}">🔊 Listen</button><p class="small mute" style="text-align:center">Not every combination is a real word.</p>`;
+}
+const spellBase=V.spelling,spellAfter=AFTER.spelling;
+V.spelling=()=>{
+  if(tab==='quiz')return spellBase();
+  const tabs=['Vowels that change','Words by vowel','Borrowed words','All marks','Build a word','Word game'];
+  if(chip===4)return head('spelling')+seg()+chips(tabs)+mixer();
+  if(chip===5)return head('spelling')+seg()+chips(tabs)+game();
+  return spellBase().replace(/<div class="chips">[\s\S]*?<\/div>/,()=>`<button class="primary full" data-chip="4">How to combine letters, vowels and finals ›</button><button class="full" data-chip="5">Play the word game ›</button>`+chips(tabs));
+};
+AFTER.spelling=()=>{
+  spellAfter();
+  for(const [id,key] of [['mc','c'],['mv','v'],['mf','f'],['mt','t']]){const s=$('#'+id);if(s)s.onchange=()=>{mix[key]=key==='v'?+s.value:s.value;showMix()}}
+  showMix();
+  if($('#gnext'))bindGame();
+  const c=$('.chips'),on=c&&c.querySelector('[aria-pressed=true]');if(on)c.scrollLeft=on.offsetLeft-c.offsetLeft-40;
+};
+
+/* ---------- word game: spell from tiles, or make any word you can ---------- */
+const GWORDS=rows(`กา:kaa:crow;ตา:taa:eye, grandfather;มา:maa:come;นา:naa:rice field;ยา:yaa:medicine;ปู:puu:crab;งู:nguu:snake;หู:hǔu:ear;ดู:duu:look;มือ:mue:hand;ดี:dii:good;มี:mii:have;สี:sǐi:colour;กิน:kin:eat;บิน:bin:fly;ดิน:din:soil;หิน:hǐn:stone;กัน:kan:each other;วัน:wan:day;ฟัน:fan:tooth;มัน:man:it, oily;งาน:ngaan:work;นาน:naan:a long time;บ้าน:bâan:house;ร้าน:ráan:shop;จาน:jaan:plate;กาน้ำ:kaa-náam:kettle;น้ำ:náam:water;ม้า:máa:horse;หมา:mǎa:dog;นม:nom:milk;ลม:lom:wind;ผม:phǒm:hair, I (male);คน:khon:person;บน:bon:on top;ฝน:fǒn:rain;รถ:rót:vehicle;นก:nók:bird;ตก:tòk:fall;ยก:yók:lift;จบ:jòp:finish;พบ:phóp:meet;ปาก:pàak:mouth;มาก:mâak:very, a lot;ราคา:raa-khaa:price;เวลา:wee-laa:time;ปลา:plaa:fish;ตลาด:tà-làat:market;เก้า:kâo:nine;เก่า:kào:old (things);เข้า:khâo:enter;ข้าว:khâao:rice;ขาว:khǎao:white;ยาว:yaao:long;ลาว:laao:Laos;ใหม่:mài:new;ไม้:máai:wood;ใน:nai:in;ไป:pai:go;ใจ:jai:heart, mind;ไฟ:fai:fire, light;ตัว:tua:body;หัว:hǔa:head;สวน:sǔan:garden;ด่วน:dùan:urgent;เดิน:dooen:walk;เงิน:ngoen:money;เป็น:pen:to be;เด็ก:dèk:child;เล็ก:lék:small;เล่น:lên:play;เรียน:rian:study;เขียน:khǐan:write;เพื่อน:phûean:friend;เสื้อ:sûea:shirt;เมือง:mueang:city;โต๊ะ:tó:table;โรง:roong:hall;ของ:khǎawng:thing, of;ห้อง:hâwng:room;ต้อง:tâwng:must;ส่ง:sòng:send;ลง:long:go down;ตรง:trong:straight`);
+const GDICT=new Map([...ALL,...GWORDS].filter(w=>!/[\s.…ๆฯ]/.test(w.th)&&[...w.th].length<=8).map(w=>[w.th,w]));
+const tileText=c=>/[ัิ-ฺ็-๎]/.test(c)?'◌'+c:c;
+const count=list=>list.reduce((m,c)=>(m[c]=(m[c]||0)+1,m),{});
+const canMake=(word,tiles)=>{const have=count(tiles);return [...word].every(c=>have[c]-->0)};
+const G={mode:0,streak:0,round:null};
+function newRound(){
+  const list=[...GDICT.values()].filter(w=>[...w.th].length>=2),last=G.round?.word?.th;
+  if(G.mode===0){
+    const word=shuffle(list.filter(w=>w.th!==last&&[...w.th].length<=3+(G.streak/3|0)))[0],parts=[...word.th]; // longer words as the streak grows
+    const extra=shuffle([...'กขคงจดตนบปมยรลวสหาิีุูเแโ่้'].filter(c=>!parts.includes(c))).slice(0,2);
+    G.round={mode:0,word,tiles:shuffle([...parts,...extra]),used:[],msg:'',hint:0,done:false};
+  }else{
+    const need={};
+    for(const w of shuffle(GWORDS).filter(w=>[...w.th].length<=4).slice(0,3))
+      for(const [c,n] of Object.entries(count([...w.th])))need[c]=Math.max(need[c]||0,n);
+    const tiles=shuffle(Object.entries(need).flatMap(([c,n])=>Array(n).fill(c)));
+    G.round={mode:1,tiles,used:[],msg:'',found:[],all:[...GDICT.keys()].filter(w=>canMake(w,tiles)),shown:false};
+  }
+}
+const built=()=>G.round.used.map(i=>G.round.tiles[i]).join('');
+const meaning=w=>`<div class="item"><div><span class="th">${w.th}</span><br><span class="small">${w.r} · ${w.en}</span></div><div>${sp(w.th)}${plus(w)}</div></div>`;
+function game(){
+  if(!G.round||G.round.mode!==G.mode)newRound();
+  const r=G.round;
+  const modes=`<div class="seg">${['Spell the word','Make any word'].map((t,i)=>`<button data-mode="${i}" aria-pressed="${G.mode===i}">${t}</button>`).join('')}</div>`;
+  const ask=r.mode===0
+    ?`<p class="mute small">Spell the word that means</p><h2>${r.word.en}</h2><p>${r.word.r} <button class="say" data-say="${r.word.th}" aria-label="Listen to the word">🔊</button></p>`
+    :`<h2>Make real words</h2><p class="small mute">Use these parts, each once per word. Found ${r.found.length} of ${r.all.length}.</p>`;
+  const tiles=`<div class="tiles">${r.tiles.map((c,i)=>`<button data-tile="${i}" ${r.used.includes(i)||r.done?'disabled':''}>${tileText(c)}</button>`).join('')}</div>`;
+  const controls=r.done?'':`<div class="row2"><button id="gundo">⌫ Delete</button><button id="gclear">Clear</button></div><button class="primary full" id="gcheck" ${r.used.length?'':'disabled'}>Check</button>`;
+  const after=r.mode===0
+    ?`${r.done?meaning(r.word):''}<div class="row2">${r.done?'':'<button id="ghint">Hint</button><button id="gshow">Show answer</button>'}</div><button class="${r.done?'primary ':''}full" id="gnext">Next word ›</button><p class="small mute" style="text-align:center">Streak: ${G.streak}</p>`
+    :`${r.found.map(th=>meaning(GDICT.get(th))).join('')}${r.shown?'<h3>You could also make</h3>'+r.all.filter(w=>!r.found.includes(w)).map(w=>meaning(GDICT.get(w))).join(''):'<button class="full" id="gshow">Show all words</button>'}<button class="full" id="gnext">New parts ›</button>`;
+  return modes+`<div class="card stack" style="text-align:center">${ask}<div class="slot" aria-live="polite">${built()||'<span class="mute small">Tap the parts in writing order</span>'}</div>${tiles}${controls}<p role="status"><b>${r.msg}</b></p></div><div class="stack">${after}</div>`;
+}
+function bindGame(){
+  const redo=()=>{const y=scrollY;render();scrollTo(0,y)};
+  const all=(sel,fn)=>document.querySelectorAll(sel).forEach(b=>b.onclick=()=>{fn(b);redo()});
+  const r=G.round;
+  all('[data-mode]',b=>G.mode=+b.dataset.mode);
+  all('[data-tile]',b=>{r.used.push(+b.dataset.tile);r.msg=''});
+  all('#gundo',()=>{r.used.pop();r.msg=''});
+  all('#gclear',()=>{r.used=[];r.msg=''});
+  all('#gnext',()=>{if(r.mode===0&&!r.done)G.streak=0;newRound()});
+  all('#gcheck',()=>{
+    const word=built();
+    if(r.mode===0){
+      if(word===r.word.th){r.done=true;G.streak++;r.msg='✓ Correct!';say(word);mark('game',r.hint?1:2)}
+      else{
+        G.streak=0;
+        const other=GDICT.get(word),want=[...r.word.th];
+        let ok=0;while(ok<want.length&&[...word][ok]===want[ok])ok++;
+        r.msg=other?`That spells ${word} = ${other.en}. Try again.`:ok?`Not yet. The first ${ok} part${ok>1?'s are':' is'} right.`:'Not yet. Check which part is written first.';
+      }
+    }else if(r.found.includes(word)){r.msg='You already found that one.';r.used=[]}
+    else if(GDICT.has(word)){r.found.unshift(word);r.used=[];r.msg=`✓ ${word} = ${GDICT.get(word).en}`;say(word);mark('game',2)}
+    else r.msg=`${word} is not in our word list.`;
+  });
+  all('#ghint',()=>{
+    const want=[...r.word.th];let ok=0;while(ok<r.used.length&&r.tiles[r.used[ok]]===want[ok])ok++;
+    r.used=r.used.slice(0,ok);
+    r.used.push(r.tiles.findIndex((c,i)=>c===want[ok]&&!r.used.includes(i)));
+    r.hint++;r.msg='One part added for you.';
+    if(r.used.length>want.length)r.used.pop();
+  });
+  all('#gshow',()=>{
+    if(r.mode===1){r.shown=true;return}
+    G.streak=0;r.done=true;r.used=[];
+    for(const c of r.word.th)r.used.push(r.tiles.findIndex((x,i)=>x===c&&!r.used.includes(i)));
+    r.msg='Here is the answer.';
+  });
+}
+
+/* ---------- online accounts (only when the server has a database) ---------- */
+let CLOUD=false,version=0,pushTimer=null,pushing=null;
+const ready=fetch('api/health',{cache:'no-store'}).then(r=>r.ok?r.json():{}).then(j=>{CLOUD=j.db===true}).catch(()=>{});
+const token=()=>read('thaiwork_token','');
+async function api(method,url,body,keepalive){
+  const r=await fetch(url,{method,keepalive,headers:{...(body&&{'Content-Type':'application/json'}),...(token()&&{Authorization:'Bearer '+token()})},body:body&&JSON.stringify(body)});
+  const json=await r.json().catch(()=>({}));
+  if(!r.ok){const e=new Error(json.error||'Server error. Try again.');e.status=r.status;e.body=json;throw e}
+  return json;
+}
+// combine progress from two phones: keep everything learned on either
+function merge(server,local){
+  const out={...server,...local};
+  const max=(a={},b={})=>{const o={...a};for(const k in b)o[k]=Math.max(o[k]||0,b[k]);return o};
+  out.best=max(server.best,local.best);
+  for(const k of ['done','spoken','days'])out[k]={...server[k],...local[k]};
+  const words=new Map((server.words||[]).map(w=>[w.th,w]));
+  for(const w of local.words||[]){const o=words.get(w.th);words.set(w.th,o&&o.box>w.box?o:w)}
+  out.words=[...words.values()];
+  out.log={...server.log};for(const d in local.log||{})if(!out.log[d]||local.log[d].pts>=out.log[d].pts)out.log[d]=local.log[d];
+  out.time={...server.time};for(const d in local.time||{})out.time[d]=max(out.time[d],local.time[d]);
+  return out;
+}
+const dirtyKey=()=>KEY+':unsent';
+function push(keepalive){
+  clearTimeout(pushTimer);pushTimer=null;
+  if(!CLOUD||!signedIn||!read(dirtyKey(),0))return Promise.resolve();
+  if(pushing)return pushing.then(()=>push(keepalive));
+  const stamp=read(dirtyKey(),0),owner=KEY;
+  pushing=api('PUT','api/data',{data:S,version},keepalive).then(r=>{
+    if(owner!==KEY)return;version=r.version;write(KEY+':v',version);
+    if(read(dirtyKey(),0)===stamp)write(dirtyKey(),0);else later();
+  }).catch(e=>{
+    if(owner!==KEY)return;
+    if(e.status===409&&e.body.data){S=merge({words:[],best:{},done:{},...e.body.data},S);version=e.body.version;write(KEY,S);write(KEY+':v',version);later()}
+    else if(e.status!==401)later(30000);
+  }).finally(()=>pushing=null);
+  return pushing;
+}
+const later=(ms=4000)=>{if(!pushTimer)pushTimer=setTimeout(()=>{pushTimer=null;push()},ms)};
+const saveLocal=save;
+save=()=>{saveLocal();if(CLOUD&&signedIn){write(dirtyKey(),Date.now()+Math.random());later()}};
+addEventListener('online',()=>push());
+document.addEventListener('visibilitychange',()=>{if(document.hidden)push(true)});
+
+function openRemote(me){
+  KEY='thaiwork:cloud:'+me.id;
+  const cached=read(KEY,null),unsent=read(dirtyKey(),0);
+  const base={words:[],best:{},done:{},writing:''};
+  // offline changes not yet sent are combined with the server copy
+  S=cached&&unsent?merge({...base,...me.data},cached):{...base,...(me.data||cached)};
+  version=me.version??read(KEY+':v',0);
+  if(!S.name)S.name=me.name;
+  if(S.theme)document.documentElement.dataset.theme=S.theme;else delete document.documentElement.dataset.theme;
+  signedIn=true;write('thaiwork_session',me.id);write('thaiwork_name',me.name);write(KEY+':v',version);saveLocal();
+  if(unsent||!Object.keys(me.data||{}).length)save();
+  $('#gate').hidden=true;document.querySelectorAll('.wrap,.tabbar').forEach(e=>e.inert=false);
+  visit=0;lastTouch=Date.now();
+  if(location.hash&&location.hash!=='#home')location.hash='home';else render();
+  scrollTo(0,0);
+}
+const localLogout=logout;
+logout=async()=>{
+  if(!CLOUD)return localLogout();
+  save();await push();
+  const sent=!read(dirtyKey(),0);
+  try{await api('POST','api/logout',{})}catch(e){}
+  // on a shared phone, leave nothing behind once the server has it
+  if(sent)try{[KEY,KEY+':v',dirtyKey()].forEach(k=>localStorage.removeItem(k))}catch(e){}
+  signedIn=false;write('thaiwork_token','');write('thaiwork_session','');$('#dlg').close();gate('login');
+};
+
+function recoverForm(){
+  $('#gate').innerHTML=`<form class="gbox" id="rec" novalidate><h1>Reset password</h1><label for="rid">Account ID</label><input id="rid" autocapitalize="characters"><label for="rcode">Recovery code</label><input id="rcode" autocapitalize="characters"><label for="rpw">New password</label><input id="rpw" type="password" autocomplete="new-password"><p id="err" class="err" role="alert"></p><button class="primary full">Save new password</button><button type="button" class="link" id="back">Back to log in</button></form>`;
+  $('#back').onclick=()=>gate('login');
+  $('#rec').onsubmit=async e=>{e.preventDefault();
+    try{const me=await api('POST','api/recover',{id:$('#rid').value,recovery:$('#rcode').value,password:$('#rpw').value});write('thaiwork_token',me.token);openRemote(me)}
+    catch(x){$('#err').textContent=x.status?x.message:'No connection. Check your internet.'}};
+}
+function showRecovery(me){
+  const both=`Account ID: ${me.id}\nRecovery code: ${me.recovery}`;
+  $('#gate').innerHTML=`<div class="gbox"><h1>Account created</h1><p>Save both. The recovery code is shown <b>only once</b> and is the way to reset a forgotten password.</p><div class="idcard small">Account ID<br><b>${esc(me.id)}</b></div><div class="idcard small">Recovery code<br><b>${esc(me.recovery)}</b></div><button class="full" id="cp">Copy both</button><button class="primary full" id="go">I saved them. Start learning</button></div>`;
+  $('#cp').onclick=e=>copyText(e.target,both);$('#go').onclick=()=>openRemote(me);
+}
+async function resume(){
+  if(!token())return gate(read('thaiwork_name','')?'login':'intro');
+  try{openRemote(await api('GET','api/me'))}
+  catch(e){
+    const id=read('thaiwork_session','');
+    if(e.status===401){write('thaiwork_token','');gate('login')}
+    else if(id&&read('thaiwork:cloud:'+id,null))openRemote({id,name:read('thaiwork_name','')});
+    else gate('login');
+  }
+}
+
+const localGate=gate;
+gate=(view,n=0)=>{
+  localGate(view,n);
+  if(view==='hello'){
+    const go=$('#go'),first=go.onclick;let said=false;
+    go.onclick=async()=>{if(!said){said=true;first();return}await ready;CLOUD?resume():first()};
+    return;
+  }
+  if(view!=='login'&&view!=='signup')return;
+  ready.then(()=>{
+    const form=$('#auth');if(!CLOUD||!form)return;
+    form.lastElementChild.textContent='Your progress is saved online. Do not reuse a password from email or banking.';
+    if($('#forgot'))$('#forgot').onclick=recoverForm;
+    const up=!!$('#ap2');
+    form.onsubmit=async e=>{
+      e.preventDefault();
+      const err=t=>$('#err').textContent=t,name=$('#au').value.trim(),password=$('#ap').value;
+      if(!name||!password)return err('Enter a username and a password.');
+      if(up&&password!==$('#ap2').value)return err('The two passwords do not match.');
+      const btn=form.querySelector('.primary');btn.disabled=true;
+      try{
+        write('thaiwork_token','');
+        const me=await api('POST',up?'api/signup':'api/login',up?{name,password}:{login:name,password});
+        write('thaiwork_token',me.token);
+        if(up)showRecovery(me);else openRemote(me);
+      }catch(x){err(x.status?x.message:'No connection. Check your internet.');btn.disabled=false}
+    };
+  });
+};
+
+/* ---------- router ---------- */
+const route=()=>V[location.hash.slice(1)]?location.hash.slice(1):'home';
+function render(){
+  const id=route();
+  const on=id==='plan'||id==='notebook'?id:'home';
+  $('#nav').innerHTML=[['home','M3 11l9-8 9 8v10h-6v-6H9v6H3z','My path'],['plan','M4 5h16v16H4zM4 10h16M8 3v4M16 3v4','Plan & time'],['notebook','M6 3h13v18H6zM6 3v18M10 8h5','Notebook']].map(([p,i,t])=>`<a href="#${p}" ${p===on?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${i}"/></svg>${t}</a>`).join('');
+  const n=stepNo(id);if(n>=0&&!unlocked(n)){location.hash='home';return}
+  $('#main').innerHTML=V[id]();if(AFTER[id])AFTER[id]();decorate(id);
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.say)say(b.dataset.say);
+  if(b.dataset.add){addWord(...JSON.parse(b.dataset.add));b.disabled=true;b.textContent='✓'}
+  if(b.dataset.letter)letter(+b.dataset.letter);
+  if('close' in b.dataset)$('#dlg').close();
+  if(b.dataset.tab){tab=b.dataset.tab;render()}
+  if(b.dataset.chip){chip=+b.dataset.chip;const x=b.parentElement.scrollLeft;render();const c=$('.chips');if(c){c.scrollLeft=x;const on=c.querySelector('[aria-pressed=true]');if(on)c.scrollLeft=on.offsetLeft-c.offsetLeft-40}if(!b.closest('.chips,.seg'))scrollTo(0,0)}
+});
+addEventListener('hashchange',()=>{if(!signedIn)return;visit=0;lastTouch=Date.now();save();tab='study';chip=0;take=null;if(rec)rec.stop();if(dict&&dict.active())dict.stop().catch(()=>{});$('#dlg').close();render();scrollTo(0,0)});
+if(window.speechSynthesis)speechSynthesis.getVoices();
+render();
+gate('hello');
+</script>
+</body>
+</html>
