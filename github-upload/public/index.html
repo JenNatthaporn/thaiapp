@@ -141,6 +141,12 @@ canvas.pad{width:100%;max-width:100%;height:clamp(170px,30vh,300px);aspect-ratio
 .signhead{display:flex;align-items:center;gap:12px}.signhead>div{flex:1}.sym{font-size:2.2rem;min-width:56px;text-align:center}
 .langpick{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:14px 18px}.langpick b{font-size:2rem;min-width:44px;text-align:center}.langpick small{display:block;font-weight:500;opacity:.75}.langpick[aria-pressed=true]{outline:3px solid currentColor}
 .chathead{display:flex;justify-content:space-between;align-items:center;gap:12px}.bubbles{display:flex;flex-direction:column;gap:8px;min-height:60px}.msg{align-self:flex-start;background:var(--lilac);color:var(--on);padding:10px 14px;border-radius:18px 18px 18px 4px;line-height:1.7}.reply{width:100%;text-align:left}.reply.good{background:#d9f5e3;color:#111}.reply.wrong{background:#ffd9d4;color:#111}.switch{display:flex;gap:10px;align-items:center}.switch input{width:22px;height:22px}
+.two small{display:block;font-size:.55em;font-weight:500;opacity:.7;line-height:1.5}button .two small{font-size:.75em}
+.wrow{display:flex;gap:12px;align-items:center}.wrow>span>*{display:block}
+.wgraph{margin:0;padding:14px;border-radius:24px;background:var(--card);border:2px solid #9db0ff}.wgraph figcaption small{display:block;opacity:.7}.wgraph svg{width:100%;height:auto;display:block}.wgraph text{fill:currentColor;font-size:11px;font-weight:600}
+.wpath{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px;position:relative}.wpath::before{content:"";position:absolute;left:29px;top:24px;bottom:24px;border-left:4px dashed #9db0ff}
+.wpath li{display:flex;gap:12px;align-items:center;position:relative}.wpath li>button{width:62px;height:62px;min-width:62px;border-radius:50%;padding:0;background:var(--tint);border-color:var(--tint);color:#17122b;font-size:1.35rem}
+.wpath li>div{flex:1;padding:12px 16px;border-radius:20px;background:var(--tint);color:#17122b;line-height:1.7}.wpath li>div>*{display:block}.wpath b{font-size:1.35rem}.wpath .read{font-size:.9rem;opacity:.75}.wpath .mean{font-weight:600}
 </style>
 </head>
 <body>
@@ -1718,7 +1724,7 @@ function dictationPage(){
     ${W.keys?keyboard():''}
   </div>`;
 }
-V.handwriting=()=>`<div class="top"><a class="back" href="#home" aria-label="Back">‹</a><h1>ฝึกเขียนและพิมพ์ · Writing</h1></div>
+V.handwriting=()=>`<div class="top"><a class="back" href="#home" aria-label="Back">‹</a><h1 class="two">ฝึกเขียนและพิมพ์<small lang="en">Writing</small></h1></div>
   <p class="small mute">${writeSummary()}</p>
   <div class="seg">${[['✍️ เขียนตามเส้นประ','Trace'],['⌨️ เขียนตามคำบอก','Dictation']].map(([th,en],i)=>`<button type="button" data-chip="${i}" aria-pressed="${i===chip}"><span>${th}<small lang="en">${en}</small></span></button>`).join('')}</div>
   ${chip?dictationPage():tracePage()}`;
@@ -2018,7 +2024,7 @@ function paperPage(){
   ${quizBox(p.quiz,'p'+D.paper)}
   <p class="small mute">ตัวอย่างเพื่อฝึกอ่าน ก่อนเซ็นเอกสารจริงให้ฝ่ายบุคคลหรือผู้รู้กฎหมายช่วยตรวจ · Practice samples only; have HR or a lawyer check real papers before you sign.</p>`;
 }
-V.documents=()=>`<div class="top"><a class="back" href="#home" aria-label="Back">‹</a><h1>เอกสารไทย · Documents</h1></div>
+V.documents=()=>`<div class="top"><a class="back" href="#home" aria-label="Back">‹</a><h1 class="two">เอกสารไทย<small lang="en">Documents</small></h1></div>
   <div class="seg">${[['👫 พูด/เขียน','Say / Write'],['🧩 โครงเอกสาร','Layout'],['📄 อ่านเอกสาร','Read']].map(([th,en],i)=>`<button type="button" data-chip="${i}" aria-pressed="${i===chip}"><span>${th}<small lang="en">${en}</small></span></button>`).join('')}</div>
   ${chip===1?layoutPage():chip===2?paperPage():genderPage()}`;
 AFTER.documents=()=>{
@@ -2098,8 +2104,8 @@ function blendQuiz(){
   return quizBox(BQ.list,'blend')+'<button type="button" class="full" id="bagain">ชุดคำใหม่ · New words</button>';
 }
 const blendCards=list=>list.map(([title,how,words,why])=>`<div class="card stack"><div><b>${title}</b>${how?`<p class="small mute">${how}</p>`:''}${why?`<p class="small why">💡 <b>ทำไม · Why:</b> ${why}</p>`:''}</div>
-  ${words?words.split(';').map(x=>{const [th,r,en]=x.split(':');return `<p><button type="button" data-say="${th}" aria-label="ฟัง ${th}">🔊</button> <b class="th">${th}</b> <span class="small mute">${r} · ${en}</span></p>`}).join(''):''}</div>`).join('');
-V.blends=()=>`<div class="top"><a class="back" href="#home" aria-label="Back">‹</a><h1>ควบกล้ำ · Clusters</h1></div>
+  ${words?words.split(';').map(x=>{const [th,r,en]=x.split(':');return `<p class="wrow"><button type="button" data-say="${th}" aria-label="ฟัง ${th}">🔊</button><span><b class="th">${th}</b><span class="small mute">${r}</span><span>${en}</span></span></p>`}).join(''):''}</div>`).join('');
+V.blends=()=>`<div class="top"><a class="back" href="#home" aria-label="Back">‹</a><h1 class="two">ควบกล้ำ<small lang="en">Clusters</small></h1></div>
   <div class="seg">${[['ควบแท้','Clusters'],['ไม่แท้ ทร','Silent ร'],['ห อ นำ','Leading'],['การันต์','Silent'],['ทดสอบ','Quiz']].map(([th,en],i)=>`<button type="button" data-chip="${i}" aria-pressed="${i===chip}"><span>${th}<small lang="en">${en}</small></span></button>`).join('')}</div>
   ${chip===4?blendQuiz():chip===3?blendCards(KARAN)+quizBox(KARAN_QUIZ,'karan'):blendCards(BLENDS[chip]||BLENDS[0])}`;
 AFTER.blends=()=>{
@@ -2173,8 +2179,8 @@ function signQuiz(){
 }
 const signCards=list=>list.map(([sym,name,roman,use,words])=>`<div class="card stack"><div class="signhead"><b class="sym th">${sym}</b><div><b class="th">${name}</b><p class="small mute">${roman}</p></div><button type="button" data-say="${name.split(' ')[0]}" aria-label="ฟัง ${name}">🔊</button></div>
   <p class="small why"><b>ใช้ตอนไหน · When:</b> ${use}</p>
-  ${words?words.split(';').map(x=>{const [th,en]=x.split(':');return `<p><button type="button" data-say="${th}" aria-label="ฟัง ${th}">🔊</button> <b class="th">${th}</b> <span class="small mute">${en||''}</span></p>`}).join(''):''}</div>`).join('');
-V.signs=()=>`<div class="top"><a class="back" href="#home" aria-label="Back">‹</a><h1>เครื่องหมาย · Marks</h1></div>
+  ${words?words.split(';').map(x=>{const [th,en]=x.split(':');return `<p class="wrow"><button type="button" data-say="${th}" aria-label="ฟัง ${th}">🔊</button><span><b class="th">${th}</b><span class="small mute">${en||''}</span></span></p>`}).join(''):''}</div>`).join('');
+V.signs=()=>`<div class="top"><a class="back" href="#home" aria-label="Back">‹</a><h1 class="two">เครื่องหมาย<small lang="en">Marks</small></h1></div>
   <div class="seg">${[['เสียง','Sounds'],['ย่อ ซ้ำ','Short'],['วรรคตอน','Punctuation'],['เลข โบราณ','Others'],['ทดสอบ','Quiz']].map(([th,en],i)=>`<button type="button" data-chip="${i}" aria-pressed="${i===chip}"><span>${th}<small lang="en">${en}</small></span></button>`).join('')}</div>
   ${chip===4?signQuiz():signCards(SIGNS[chip]||SIGNS[0])}`;
 AFTER.signs=()=>{
@@ -2252,8 +2258,23 @@ function chooseLang(){
   g.innerHTML=`<div class="gbox"><h1>คุณจะฝึกภาษาอะไร</h1><p>Which language do you want to practise?</p>${langButtons()}<p class="small mute">เปลี่ยนทีหลังได้ที่รูปโปรไฟล์ · You can change this later in your profile</p></div>`;
   g.querySelectorAll('[data-mode-lang]').forEach(b=>b.onclick=()=>{write('thaiwork_lang',b.dataset.modeLang);gate('hello')});
 }
-const topicChips=()=>`<div class="chips">${ENG.map((t,i)=>`<button type="button" data-topic="${i}" aria-pressed="${i===EN.topic}">${t.th} · ${t.en}</button>`).join('')}</div>`;
-const enWordsPage=()=>topicChips()+`<div class="card stack">${ENG[EN.topic].words.split(';').map(x=>{const [w,read,th]=x.split(':');return `<p><button type="button" data-en="${w}" aria-label="ฟัง ${w}">🔊</button> <b lang="en">${w}</b> <span class="small mute">อ่านว่า ${read}</span><br><span>${th}</span></p>`}).join('')}</div>`;
+const topicChips=()=>`<div class="chips">${ENG.map((t,i)=>`<button type="button" data-topic="${i}" aria-pressed="${i===EN.topic}"><span class="two">${t.th}<small>${t.en}</small></span></button>`).join('')}</div>`;
+const TINT=['#c9adff','#ff9ed2','#9db0ff','#ffd56b','#7fe0a2','#ffab91'];
+const heardIn=t=>t.words.split(';').filter(x=>(S.enHeard||{})[x.split(':')[0]]).length;
+function wordGraph(){
+  const n=ENG.map(heardIn),max=6,x=i=>30+i*65,y=v=>100-v/max*74,total=n.reduce((p,q)=>p+q,0);
+  const pts=n.map((v,i)=>x(i)+','+y(v)).join(' ');
+  return `<figure class="wgraph"><figcaption><b>คำที่ฟังแล้ว ${total}/${ENG.length*max}</b><small>Words you have heard</small></figcaption>
+  <svg viewBox="0 0 320 132" role="img" aria-label="${ENG.map((t,i)=>t.th+' '+n[i]+' จาก '+max).join(', ')}">
+    <polygon points="${x(0)},100 ${pts} ${x(n.length-1)},100" fill="#9db0ff" opacity=".28"/>
+    <polyline points="${pts}" fill="none" stroke="#7a5cff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    ${n.map((v,i)=>`<circle cx="${x(i)}" cy="${y(v)}" r="${i===EN.topic?9:6}" fill="${TINT[i]}" stroke="#7a5cff" stroke-width="2"/><text x="${x(i)}" y="${y(v)-13}" text-anchor="middle">${v}</text><text x="${x(i)}" y="122" text-anchor="middle">${ENG[i].th.split('และ')[0]}</text>`).join('')}
+  </svg></figure>`;
+}
+const enWordsPage=()=>topicChips()+wordGraph()+`<ol class="wpath">${ENG[EN.topic].words.split(';').map((x,i)=>{
+  const [w,read,th]=x.split(':'),done=(S.enHeard||{})[w];
+  return `<li style="--tint:${TINT[i%TINT.length]}"><button type="button" data-en="${w}" data-heard="${w}" aria-label="ฟัง ${w}">${done?'✓':'🔊'}</button>
+    <div><b lang="en">${w}</b><span class="read">อ่านว่า ${read}</span><span class="mean">${th}</span></div></li>`}).join('')}</ol>`;
 function enSpeakPage(){
   const mic=!!(window.SpeechRecognition||window.webkitSpeechRecognition);
   return topicChips()+(mic?'':'<p class="small mute">เบราว์เซอร์นี้ฟังเสียงพูดไม่ได้ ลองใช้ Chrome · ยังกดฟังแล้วพูดตามได้</p>')+ENG[EN.topic].lines.map(([en,th],i)=>`<div class="card stack"><div><b lang="en">${en}</b><p class="small mute">${th}</p></div>
@@ -2283,7 +2304,7 @@ function enTestPage(){
   }
   return `<h2>คำศัพท์ · Vocabulary</h2>${quizBox(EN.words,'enwords')}<h2>ไวยากรณ์ · Grammar</h2>${quizBox(EN.grammar,'engrammar')}<button type="button" class="full" id="eagain">ข้อชุดใหม่</button>`;
 }
-V.english=()=>`<div class="topbar"><button class="round avatar" id="me" aria-label="โปรไฟล์และเปลี่ยนภาษา · Profile">${S.photo?`<img src="${esc(S.photo)}" alt="">`:esc((S.name||'ก')[0])}</button><span class="small mute">แตะรูปเพื่อเปลี่ยนภาษา</span></div><h1>อังกฤษในที่ทำงาน · English at work</h1>
+V.english=()=>`<div class="topbar"><button class="round avatar" id="me" aria-label="โปรไฟล์และเปลี่ยนภาษา · Profile">${S.photo?`<img src="${esc(S.photo)}" alt="">`:esc((S.name||'ก')[0])}</button><span class="small mute">แตะรูปเพื่อเปลี่ยนภาษา</span></div><h1 class="two">อังกฤษในที่ทำงาน<small lang="en">English at work</small></h1>
   <div class="seg">${[['คำศัพท์','Words'],['พูด','Speak'],['เรียงคำ','Build'],['อีเมล','Email'],['ทดสอบ','Test']].map(([th,en],i)=>`<button type="button" data-chip="${i}" aria-pressed="${i===chip}"><span>${th}<small lang="en">${en}</small></span></button>`).join('')}</div>
   ${[enWordsPage,enSpeakPage,enBuildPage,enEmailPage,enTestPage][chip<5?chip:0]()}`;
 AFTER.english=()=>{
@@ -2291,7 +2312,11 @@ AFTER.english=()=>{
   const redo=()=>{const c=$('.chips'),x=c?c.scrollLeft:0,y=scrollY;render();if($('.chips'))$('.chips').scrollLeft=x;scrollTo(0,y)};
   const fresh=()=>{EN.picked=[];EN.pool=null};
   const on=(sel,fn)=>document.querySelectorAll(sel).forEach(b=>b.onclick=()=>fn(b));
-  on('[data-en]',b=>sayEn(b.dataset.en));
+  on('[data-en]',b=>{
+    sayEn(b.dataset.en);
+    const w=b.dataset.heard;
+    if(w&&!(S.enHeard||{})[w]){(S.enHeard=S.enHeard||{})[w]=1;mark('practice',1);redo()}
+  });
   on('[data-topic]',b=>{EN.topic=+b.dataset.topic;EN.line=0;fresh();redo()});
   on('[data-tile]',b=>{EN.picked.push(+b.dataset.tile);redo()});
   on('#eundo',()=>{EN.picked.pop();redo()});
