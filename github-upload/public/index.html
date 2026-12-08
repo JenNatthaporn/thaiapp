@@ -138,6 +138,7 @@ canvas.pad{width:100%;max-width:100%;height:clamp(170px,30vh,300px);aspect-ratio
 .seg button{min-width:0}.docline{border-bottom:1px solid rgba(128,128,128,.25);padding:8px 0}.docline summary{cursor:pointer;line-height:1.8}.docline summary.th,.docline p.th{font-size:1.15rem}.saywrite p.mine{font-weight:700}.quiz fieldset{border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:6px}.quiz legend{padding:0 0 6px}.quiz button.good{background:var(--mint,#7be08c);color:#111}.quiz button.wrong{background:#ffb4a8;color:#111}
 .seg button small{display:block;font-size:.72rem;font-weight:500;opacity:.75}.why{line-height:1.6}
 .seg button{padding-left:6px;padding-right:6px}.seg button:has(small:nth-child(1)){font-size:.82rem;white-space:nowrap}.seg button small{font-size:.68rem}
+.signhead{display:flex;align-items:center;gap:12px}.signhead>div{flex:1}.sym{font-size:2.2rem;min-width:56px;text-align:center}
 </style>
 </head>
 <body>
@@ -2105,6 +2106,81 @@ AFTER.blends=()=>{
 };
 const homeBeforeBlends=V.home;
 V.home=()=>homeBeforeBlends().replace('<h1>Your path</h1>',()=>`<a class="card writelink" href="#blends"><b>🔤 ควบกล้ำ · อักษรนำ</b><span class="small">ควบแท้ · ไม่แท้ · ทร · รร · ห นำ · อ นำ · การันต์</span></a><h1>Your path</h1>`);
+
+/* ---------- every Thai mark and punctuation sign, when to use it, and practice ---------- */
+// [symbol, Thai name, romanised, when to use, examples 'thai:meaning;…']
+const SIGNS=[
+[
+['◌่','ไม้เอก','mái èek','Tone mark 1. The tone you hear depends on the consonant class: low tone with mid and high letters, falling tone with low letters.','ไก่:chicken;ข่าว:news;พ่อ:father'],
+['◌้','ไม้โท','mái thoo','Tone mark 2. Falling tone with mid and high letters, high tone with low letters.','บ้าน:house;ข้าว:rice;น้ำ:water'],
+['◌๊','ไม้ตรี','mái trii','Tone mark 3. High tone. Normally written only on mid-class letters, often in borrowed words and particles.','โต๊ะ:table;จ๊ะ:friendly particle'],
+['◌๋','ไม้จัตวา','mái jàt-tà-waa','Tone mark 4. Rising tone. Normally written only on mid-class letters.','ตั๋ว:ticket;ก๋วยเตี๋ยว:noodles'],
+['◌ั','ไม้หันอากาศ','mái hǎn-aa-kàat','The short “a” vowel when a final consonant follows. With no final, write ะ instead.','วัน:day;จัด:to arrange;บัญชี:account'],
+['◌็','ไม้ไต่คู้','mái tài-khúu','Makes a vowel short, mostly เ– and แ– before a final. Never on the same letter as a tone mark.','เป็น:to be;เสร็จ:finished;ก็:then, also'],
+['◌์','ทัณฑฆาต','than-thá-khâat','Put it on a letter you write but do not say.','อาจารย์:teacher;เบอร์:phone number;จันทร์:Monday']
+],
+[
+['ๆ','ไม้ยมก','mái yá-mók','Repeat the word before it: to soften, make plural or stress. Not for two different words that only look alike.','ช้าๆ:slowly;เด็กๆ:children;ต่างๆ:various'],
+['ฯ','ไปยาลน้อย','pai-yaan nói','Shortens a long, well-known name. Read the full name aloud.','กรุงเทพฯ:Bangkok;บริษัทฯ:the Company (in contracts)'],
+['ฯลฯ','ไปยาลใหญ่','pai-yaan yài','“and so on”, at the end of a list. Read it as และอื่นๆ.','ปากกา ดินสอ กระดาษ ฯลฯ:pens, pencils, paper, etc.'],
+['.','จุด / มหัพภาค','jùt','Only for abbreviations, decimals and numbering. Thai sentences do not end with a full stop.','พ.ศ.:Buddhist Era;น.:o’clock, after a time;บจก.:company limited'],
+['เว้นวรรค','เว้นวรรค (space)','wén wák','Thai has no spaces between words. A space ends a phrase or sentence, and goes around numbers and English words.','ประชุมเวลา 09.00 น.:meeting at 09.00']
+],
+[
+['( )','นขลิขิต (วงเล็บ)','wong lép','Extra information, a translation or the full name under a signature.','(นายสมชาย ใจดี):printed name under a signature'],
+['“ ”','อัญประกาศ','an-yá-prà-kàat','Quoted words, or a short name defined in a contract.','เรียกว่า “นายจ้าง”:called the “Employer”'],
+[',','จุลภาค','jun-lá-phâak','Thousands in numbers, and lists of English-style names. Normally Thai lists use spaces.','15,000 บาท:15,000 baht'],
+['/','ทับ','tháp','Document numbers and house numbers (say ทับ), or “or”.','เลขที่ 99/5:number 99/5;ชาย/หญิง:male or female'],
+['-','ยัติภังค์ (ขีด)','khìit','A range, or joining parts of a code. For ranges in sentences, ถึง is clearer.','จันทร์-ศุกร์:Monday to Friday'],
+[':','ทวิภาค','thá-wí-phâak','Before a list or a value on forms.','วันที่:date field'],
+['?','ปรัศนี','pràt-sà-nii','Rarely needed: Thai marks questions with words such as ไหม or หรือ. Seen in ads and chat.','ไปไหม:are you going?'],
+['!','อัศเจรีย์','àt-sà-jee-rii','Exclamations and warnings, mostly on signs and in chat. Not in formal letters.','อันตราย!:danger!'],
+['…','ไข่ปลา','khài plaa','A blank to fill in on a form, or words left out.','ข้าพเจ้า……:I, (write your name)']
+],
+[
+['๐–๙','เลขไทย','lêek thai','Thai numerals, used in government and official papers. Business papers usually use 0–9.','๑๒๓:123;พ.ศ. ๒๕๖๙:year 2569'],
+['฿','บาท','bàat','Currency sign before a price. In documents, write บาท after the number.','100 บาท:100 baht;บาทถ้วน:baht exactly'],
+['๏','ฟองมัน','fawng man','Old sign that opens a verse or section. Reading only.',''],
+['๚ ๛','อังคั่น · โคมูตร','ang-khân, khoo-mûut','Old signs that end a chapter or a whole text. Reading only.',''],
+['◌ฺ','พินทุ','phin-thú','A dot under a letter in Pali and Sanskrit writing, as in chants.',''],
+['◌ํ','นิคหิต','ník-khá-hìt','A small circle above, in Pali and Sanskrit writing.',''],
+['◌๎','ยามักการ','yaa-mák-kaan','Old sign for a consonant cluster. No longer used in everyday Thai.','']
+]
+];
+// [question, [right, wrong, wrong], why]
+const SIGN_QUIZ=[
+['Slowly: <span class="th">ช้า___</span>',['ๆ','ฯ','์'],'ๆ repeats the word before it.'],
+['Short for Bangkok: <span class="th">กรุงเทพ___</span>',['ฯ','ๆ','.'],'ฯ shortens a well-known long name.'],
+['Teacher: <span class="th">อาจารย___</span>',['◌์','◌่','◌็'],'The ย is written but silent.'],
+['“to be” (pen): <span class="th">เป___น</span>',['◌็','◌้','◌ั'],'ไม้ไต่คู้ makes the vowel short.'],
+['“day” (wan): <span class="th">ว___น</span>',['◌ั','◌็','◌์'],'Short “a” with a final consonant is ไม้หันอากาศ.'],
+['“house” (bâan): <span class="th">บ___าน</span>',['◌้','◌่','◌๋'],'บ is mid class, so ◌้ gives a falling tone.'],
+['“chicken” (kài): <span class="th">ไก___</span>',['◌่','◌้','◌๊'],'ก is mid class, so ◌่ gives a low tone.'],
+['“ticket” (tǔa): <span class="th">ต___ว</span>',['◌ั๋','◌ั๊','◌ั้'],'◌๋ gives a rising tone on the mid letter ต.'],
+['Meeting at nine: <span class="th">09.00 ___</span>',['น.','ฯ','บาท'],'น. means o’clock and follows the time.'],
+['End of a list, “and so on”:',['ฯลฯ','ๆ','…'],'ฯลฯ is read และอื่นๆ.'],
+['How does a normal Thai sentence end?',['With a space, no full stop','With a full stop','With ฯ'],'Thai uses a space to close a sentence.'],
+['Read <span class="th">99/5</span> aloud: the slash is',['ทับ','จุด','ถึง'],'In addresses and document numbers / is read ทับ.'],
+['<span class="th">๒๕๖๙</span> in 0–9 is',['2569','2659','2596'],'๒=2, ๕=5, ๖=6, ๙=9.'],
+['A formal letter should not use:',['!','( )','“ ”'],'Exclamation marks are for signs and chat.']
+];
+const SQ={list:null};
+function signQuiz(){
+  SQ.list=SQ.list||shuffle(SIGN_QUIZ).slice(0,8);
+  return quizBox(SQ.list,'signs')+'<button type="button" class="full" id="sagain">ข้อชุดใหม่ · New questions</button>';
+}
+const signCards=list=>list.map(([sym,name,roman,use,words])=>`<div class="card stack"><div class="signhead"><b class="sym th">${sym}</b><div><b class="th">${name}</b><p class="small mute">${roman}</p></div><button type="button" data-say="${name.split(' ')[0]}" aria-label="ฟัง ${name}">🔊</button></div>
+  <p class="small why"><b>ใช้ตอนไหน · When:</b> ${use}</p>
+  ${words?words.split(';').map(x=>{const [th,en]=x.split(':');return `<p><button type="button" data-say="${th}" aria-label="ฟัง ${th}">🔊</button> <b class="th">${th}</b> <span class="small mute">${en||''}</span></p>`}).join(''):''}</div>`).join('');
+V.signs=()=>`<div class="top"><a class="back" href="#home" aria-label="Back">‹</a><h1>เครื่องหมาย · Marks</h1></div>
+  <div class="seg">${[['เสียง','Sounds'],['ย่อ ซ้ำ','Short'],['วรรคตอน','Punctuation'],['เลข โบราณ','Others'],['ทดสอบ','Quiz']].map(([th,en],i)=>`<button type="button" data-chip="${i}" aria-pressed="${i===chip}"><span>${th}<small lang="en">${en}</small></span></button>`).join('')}</div>
+  ${chip===4?signQuiz():signCards(SIGNS[chip]||SIGNS[0])}`;
+AFTER.signs=()=>{
+  AFTER.documents();
+  const again=$('#sagain');if(again)again.onclick=()=>{SQ.list=null;render()};
+};
+const homeBeforeSigns=V.home;
+V.home=()=>homeBeforeSigns().replace('<h1>Your path</h1>',()=>`<a class="card writelink" href="#signs"><b>❗ เครื่องหมายทั้งหมด · All marks</b><span class="small">ใช้ตอนไหน · แบบทดสอบ · When to use + quiz</span></a><h1>Your path</h1>`);
 
 /* ---------- show or hide what is typed in password boxes ---------- */
 function eyes(){
