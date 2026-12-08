@@ -248,6 +248,34 @@ p,li{text-wrap:pretty}
 .bk .bk-turn button{width:52px;height:44px;border-radius:999px;font-size:1.4rem}
 .bk-daily{border:1.5px solid var(--line);border-radius:28px;padding:14px;display:flex;flex-direction:column;gap:10px}
 .bk-note{background:#fff1d6;color:#140f1f;border-radius:18px;padding:18px;text-align:center;display:flex;flex-direction:column;gap:2px}.bk-note strong{font-size:1.6rem}
+
+dialog.bk-view{width:100%;max-width:560px;height:100%;max-height:100%;margin:auto;padding:0;border:0;border-radius:0;background:var(--bg);color:var(--ink);overflow-x:hidden}
+dialog.bk-view::backdrop{background:#000a}
+.bk-inner{display:flex;flex-direction:column;gap:12px;padding:16px}
+.bk-head{display:flex;align-items:center;gap:12px}.bk-head b{display:block;font-size:1.3rem}.bk-head small{color:var(--mute)}
+.bk-view [data-bkclose]{width:48px;height:48px;flex:none;border-radius:999px;font-size:1.5rem}
+.bk-view .bk-turn button{width:52px;height:44px;border-radius:999px;font-size:1.4rem}
+#bktoc{display:flex;flex-direction:column;gap:8px}#bktoc h3{margin:8px 0 0}
+#bktoc button{display:flex;justify-content:space-between;align-items:center;gap:12px;border-radius:999px;padding:10px 18px;text-align:left}
+#bktoc button[aria-pressed=true]{background:#0d0c11;border-color:#0d0c11;color:#fff}
+.bk-anim{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;background:var(--bg);overflow:hidden;perspective:1200px;cursor:pointer;transition:opacity .35s,transform .35s}
+.bk-anim.out{opacity:0;transform:scale(1.15);pointer-events:none}
+.bk-3d{position:relative;width:170px;height:230px;transform-style:preserve-3d;animation:bkCome .45s cubic-bezier(.2,1.4,.4,1) both}
+.bk-3d>*{position:absolute;inset:0;border-radius:6px 20px 20px 6px;transform-origin:left center}
+.bk-base{background:#fffaf0;border:8px solid var(--c);border-left-width:2px;display:grid;place-items:center;color:#140f1f;font-weight:800;font-size:1.4rem}
+.bk-leaf{background:linear-gradient(90deg,#0000001f,#fffaf0 24px);box-shadow:2px 0 4px #0002;animation:bkLid .6s ease-in-out both}
+.l1{animation-delay:.85s}.l2{animation-delay:.75s}.l3{animation-delay:.65s}
+.bk-lid{background:linear-gradient(90deg,#0002 0 12px,#fff6 12px 14px,transparent 14px),var(--c);color:#140f1f;display:flex;flex-direction:column;align-items:center;justify-content:center;animation:bkLid .7s ease-in-out .5s both;backface-visibility:hidden}
+.bk-lid b{background:#fff;border-radius:999px;padding:6px 16px}.bk-lid small{margin-top:6px;font-weight:700}
+@keyframes bkCome{from{transform:translateY(80px) scale(.5) rotate(-8deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes bkLid{to{transform:rotateY(-165deg)}}
+.bk-react{display:flex;flex-direction:column;align-items:center;gap:6px;animation:bkHop .6s cubic-bezier(.2,1.6,.4,1) .8s both}
+.bk-react svg{width:110px;height:110px}.bk-say{background:#0d0c11;color:#fff;border-radius:999px;padding:6px 18px;font-weight:800}
+@keyframes bkHop{from{transform:translateY(60px) scale(.3);opacity:0}to{transform:none;opacity:1}}
+.bk-anim em{position:absolute;left:50%;top:40%;font-style:normal;font-size:1.5rem;color:var(--orange);opacity:0;animation:bkStar .8s ease-out calc(.9s + var(--d)) both}
+.bk-anim em:nth-of-type(3n+1){color:var(--peri)}.bk-anim em:nth-of-type(3n+2){color:var(--pink)}
+@keyframes bkStar{0%{opacity:1;transform:rotate(var(--a)) translateY(-20px) scale(.4)}100%{opacity:0;transform:rotate(var(--a)) translateY(-190px) scale(1.3)}}
+.bk .bk-cover:active{transform:scale(.93) rotate(-3deg)}
 </style>
 </head>
 <body>
@@ -2808,14 +2836,38 @@ function bookPage(){
   ${canSave?'':'<p class="card wrong">This browser is blocking storage, so words will be lost when you close the page.</p>'}
   <div class="bk-shelf">${BOOKS.map(([id,th,en,col],i)=>`<button type="button" class="bk-cover" style="--c:${col}" data-book="${id}" aria-pressed="${id===bookOpen}">
     <span class="bk-label"><b>${th}</b><small>${en}</small><span class="bk-face">${buddySvg(BUDDIES[i%BUDDIES.length][0])}</span></span><span class="bk-count">${bookWords(id).length} คำ</span></button>`).join('')}</div>
-  <input id="search" placeholder="ค้นคำในเล่มนี้ · Search" aria-label="Search this book">
-  <div id="list"></div>
+  <p class="small mute bk-hint">แตะหนังสือเพื่อเปิดอ่าน · Tap a book to open it</p>
+  <dialog class="bk-view" aria-label="เนื้อหาในหนังสือ">
+    <div class="bk-inner">
+      <div class="bk-head"><button type="button" data-bkclose aria-label="กลับไปชั้นหนังสือ">‹</button><div id="bktitle"></div></div>
+      <input id="search" placeholder="ค้นคำในเล่มนี้ · Search" aria-label="Search this book">
+      <div id="list"></div>
+      <div id="bktoc"></div>
+    </div>
+  </dialog>
   <div class="bk-daily"><div class="bk-line"><b>คำประจำวัน · Word of the day</b>${bookSay(w.eng?w:{th:w.th})}${w.eng?'':plus(w)}</div>
     <div class="bk-note"><strong>${esc(w.th)}</strong><span>${esc(w.r)}</span><span>${esc(w.en)}</span></div></div>
   <div class="card stack" id="review"><p><b>${due}</b> คำรอทบทวน · <b>${S.words.length-due}</b> คำจำได้แล้ว</p><button class="primary full" id="start" ${due?'':'disabled'}>เปิดแฟลชการ์ด · Flashcards</button></div>
   <details class="card"><summary>＋ เขียนคำเพิ่ม · Add a word</summary><form class="stack" id="add"><input id="nth" placeholder="คำศัพท์ · Word" aria-label="Thai word" required><input id="nr" placeholder="คำอ่าน (ไม่บังคับ) · Pronunciation" aria-label="Pronunciation"><input id="nen" placeholder="ความหมาย · Meaning" aria-label="Meaning" required><button class="primary full">บันทึกคำ · Save word</button></form></details>
   <details class="card"><summary>สำรองหรือย้ายเครื่อง · Back up</summary><div class="stack"><p class="small mute">คัดลอกข้อความนี้เก็บไว้ หรือวางข้อความสำรองแล้วกดกู้คืน</p><textarea id="backup" rows="4" aria-label="Backup text">${esc(JSON.stringify(S.words))}</textarea><div class="row"><button id="copy">คัดลอก</button><button id="restore">กู้คืน</button><span id="bmsg" aria-live="polite"></span></div></div></details>
   </section>`;
+}
+// the cover swings open, the buddy reacts, then the pages show
+function openBook(){
+  const view=document.querySelector('.bk-view'),i=Math.max(0,BOOKS.findIndex(b=>b[0]===bookOpen)),[,th,en,col]=BOOKS[i],n=bookWords(bookOpen).length;
+  $('#bktitle').innerHTML=`<b>${th}</b><small lang="en">${en}</small>`;
+  $('#search').value='';bookAt=0;
+  view.querySelectorAll('.bk-anim').forEach(x=>x.remove());
+  view.showModal();view.scrollTop=0;bookDraw();
+  $('[data-bkclose]').focus();
+  if(typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const a=document.createElement('div');a.className='bk-anim';a.style.setProperty('--c',col);a.setAttribute('aria-hidden','true');
+  a.innerHTML=`<div class="bk-3d"><div class="bk-base"><span>${n?n+' คำ':'เล่มใหม่'}</span></div><i class="bk-leaf l1"></i><i class="bk-leaf l2"></i><i class="bk-leaf l3"></i><div class="bk-lid"><b>${th}</b><small>${en}</small></div></div>
+    <div class="bk-react"><span class="bk-say">${n?'ไปอ่านกัน!':'มาเติมคำกัน!'}</span>${buddySvg(S.buddy||'boy')}</div>
+    ${Array.from({length:10},(_,k)=>`<em style="--a:${k*36}deg;--d:${k%3*.08}s">★</em>`).join('')}`;
+  view.appendChild(a);
+  const done=()=>{if(!a.isConnected||a.classList.contains('out'))return;a.classList.add('out');setTimeout(()=>a.remove(),350)};
+  a.onclick=done;setTimeout(done,1700);
 }
 // the open book: one word to a page
 function bookDraw(turn){
@@ -2831,6 +2883,7 @@ function bookDraw(turn){
       <span class="bk-state">${w.eng?'ฟังแล้ว':w.box>=3?'✓ จำได้แล้ว':'ทบทวนแล้ว '+w.box+'/3'}</span>`:`<p class="bk-empty">${empty}</p>`}
     </div></div>
     <div class="bk-turn"><button type="button" data-turn="-1" ${bookAt>0?'':'disabled'} aria-label="หน้าก่อน">‹</button><span>ปัดหรือกดเพื่อพลิกหน้า</span><button type="button" data-turn="1" ${bookAt<l.length-1?'':'disabled'} aria-label="หน้าถัดไป">›</button></div>`;
+  $('#bktoc').innerHTML=l.length>1?`<h3>สารบัญ · Contents</h3>${l.map((x,k)=>`<button type="button" data-page="${k}" aria-pressed="${k===bookAt}"><b>${esc(x.th)}</b><span>${esc(x.en)}</span></button>`).join('')}`:'';
 }
 const diaryOnly=()=>diaryPage();
 V.notebook=()=>diaryOnly()+bookPage();
@@ -2841,7 +2894,7 @@ AFTER.notebook=()=>{
   document.querySelectorAll('[data-book]').forEach(b=>b.onclick=()=>{
     bookOpen=b.dataset.book;bookAt=0;
     document.querySelectorAll('[data-book]').forEach(x=>x.setAttribute('aria-pressed',x===b));
-    bookDraw('open');
+    openBook();
   });
   const turn=by=>{bookAt+=by;bookDraw(by>0?'next':'prev')};
   let from=null;
@@ -2859,10 +2912,17 @@ AFTER.notebook=()=>{
     if(b.dataset.turn)turn(+b.dataset.turn);
     else if(b.dataset.del){
       if(!b.classList.contains('wrong')){b.classList.add('wrong');b.textContent='🗑';return}
-      S.words=S.words.filter(w=>w.th!==b.dataset.del);save();render();
+      S.words=S.words.filter(w=>w.th!==b.dataset.del);save();bookDraw();
+      document.querySelectorAll('[data-book]').forEach(x=>x.querySelector('.bk-count').textContent=bookWords(x.dataset.book).length+' คำ');
     }
   };
   document.querySelectorAll('.bk-daily [data-add]').forEach(b=>b.addEventListener('click',()=>setTimeout(()=>{const y=scrollY;render();scrollTo(0,y)},0)));
+  $('[data-bkclose]').onclick=()=>document.querySelector('.bk-view').close();
+  $('#bktoc').onclick=e=>{
+    const b=e.target.closest('[data-page]');if(!b)return;
+    const to=+b.dataset.page,way=to<bookAt?'prev':'next';bookAt=to;bookDraw(way);
+    $('#list').scrollIntoView({block:'nearest'});
+  };
   document.querySelectorAll('.bk').forEach(el=>el.addEventListener('click',e=>{const b=e.target.closest('[data-booksay]');if(b)sayEn(b.dataset.booksay)}));
   bookDraw();
 };
