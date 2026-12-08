@@ -187,6 +187,14 @@ canvas.pad{width:100%;max-width:100%;height:clamp(170px,30vh,300px);aspect-ratio
 .dy-day{color:var(--on);border-radius:28px;padding:14px 16px}.dy-day summary span{display:block;font-size:.85rem;}
 .dy-day:nth-of-type(3n+1){background:var(--peri)}.dy-day:nth-of-type(3n+2){background:var(--pink)}.dy-day:nth-of-type(3n){background:var(--lilac)}
 .dy-day .stack{margin-top:10px}.dy .dy-day button{background:#0d0c11;border-color:#0d0c11;color:#fff;border-radius:999px}
+
+button,a.full,h1,h2,h3,label,summary,.dy-tag,.dy-part b,.mute,.ennow span{text-wrap:balance}
+p,li{text-wrap:pretty}
+.bi{display:inline-block;text-align:center;vertical-align:middle}.bi small{display:block;font-size:.8em;font-weight:500;opacity:.8}
+.dy h2 .bi,.dy label .bi,.switch .bi,.enplan .bi,.friends .bi{text-align:left}
+.dy .switch{display:flex;align-items:center;gap:10px}
+.dy-parts{display:grid;grid-template-columns:1fr 1fr;overflow:visible;padding:0}
+.dy-part{align-items:center;text-align:center;min-width:0}.dy-part:last-child:nth-child(odd){grid-column:1/-1}
 </style>
 </head>
 <body>
@@ -2674,6 +2682,22 @@ logPart=(right,total)=>{
   logPartBeforeSteps(right,total);
   if(route()==='english'){enToday().test['t'+Date.now()]=1;save()}
 };
+
+/* ---------- Thai on one line, English under it ---------- */
+const BI_WHERE='button.full,a.full,.primary,.dy h2,.dy label,.dy-go,.switch span,.enplan>b,.friends b';
+function twoLines(){
+  document.querySelectorAll(BI_WHERE).forEach(el=>{
+    [...el.childNodes].forEach(n=>{
+      if(n.nodeType!==3)return;
+      const m=n.textContent.match(/^\s*(.*[\u0E00-\u0E7F].*?)\s+·\s+([^\u0E00-\u0E7F]+?)\s*$/);
+      if(!m)return;
+      const span=document.createElement('span'),en=document.createElement('small');
+      span.className='bi';span.textContent=m[1];en.lang='en';en.textContent=m[2];
+      span.appendChild(en);n.replaceWith(span);
+    });
+  });
+}
+if(typeof MutationObserver==='function'&&document.body)new MutationObserver(twoLines).observe(document.body,{childList:true,subtree:true});
 
 /* ---------- line icons instead of emoji, wherever they appear ---------- */
 const ICONS={
