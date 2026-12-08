@@ -50,3 +50,5 @@ npm start
 ```
 
 เปิด http://localhost:3000
+
+<!-- redeploy 2026-12-08 -->
