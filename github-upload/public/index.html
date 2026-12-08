@@ -276,6 +276,20 @@ dialog.bk-view::backdrop{background:#000a}
 .bk-anim em:nth-of-type(3n+1){color:var(--peri)}.bk-anim em:nth-of-type(3n+2){color:var(--pink)}
 @keyframes bkStar{0%{opacity:1;transform:rotate(var(--a)) translateY(-20px) scale(.4)}100%{opacity:0;transform:rotate(var(--a)) translateY(-190px) scale(1.3)}}
 .bk .bk-cover:active{transform:scale(.93) rotate(-3deg)}
+
+.pal{display:block;overflow:visible}
+.dy-title{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.dy-pals{position:relative;flex:none;width:112px;height:84px}
+.dy-pals .pal{position:absolute;animation:palFloat 3.6s ease-in-out infinite}
+.dy-pals .p1{width:56px;left:0;top:20px}.dy-pals .p2{width:46px;left:52px;top:0;animation-delay:-1.2s}.dy-pals .p3{width:38px;left:70px;top:46px;animation-delay:-2.4s}
+@keyframes palFloat{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-6px) rotate(6deg)}}
+@media (prefers-reduced-motion:reduce){.dy-pals .pal{animation:none}}
+.dy-stats div{position:relative}.tilepal{position:absolute;top:10px;right:10px;width:44px;transform:rotate(10deg)}
+.dy-note{position:relative;margin-top:16px}.notepal{position:absolute;top:-24px;right:14px;width:62px;transform:rotate(12deg)}
+.emptypal{width:56px;margin:0 auto 6px}
+.bk .bk-cover .bk-label{padding:8px 4px}.bk-face .pal{width:68px;height:68px;transform:rotate(-8deg)}
+.bk-cover[aria-pressed=true] .bk-face .pal{transform:rotate(8deg) scale(1.1)}
+.bk-lid .pal{width:90px;margin-bottom:14px}
 </style>
 </head>
 <body>
@@ -2633,6 +2647,7 @@ function diaryPicture(k,withNote){
   text('ไดอารี่การเรียน',90,140,'#140f1f',68,800);
   text('My learning diary · '+(S.name||'Learner'),90,196,'#140f1f',34);
   text(niceDay(k),90,246,'#140f1f',32);
+  palDraw(c,'cloud',730,70,130,-.12);palDraw(c,'star',860,60,110,.18);palDraw(c,'heart',850,170,100,-.08);
   weekOf(k).forEach((d,i)=>{
     const x=140+i*133;
     c.fillStyle=d.done?'#0d0c11':'#e4d6fe';c.beginPath();c.arc(x,340,50,0,Math.PI*2);c.fill();
@@ -2744,21 +2759,21 @@ function dashboard(){
 
 function diaryPage(){
   const today=dayKey(new Date()),f=dayFacts(today),streak=streakDays();
-  const rows=list=>list.length?`<div class="dy-parts">${list.map(([n,v])=>`<div class="dy-part"><span class="dy-ring">${v}%</span><span class="dy-tag">${v>=80?'# เยี่ยม Great':'# ฝึกต่อ Keep going'}</span><b>${esc(n)}</b></div>`).join('')}</div>`:'<p class="dy-empty">ทำแบบทดสอบจบหนึ่งชุด แล้วจะขึ้นที่นี่<br>Finish a quiz and it appears here</p>';
+  const rows=list=>list.length?`<div class="dy-parts">${list.map(([n,v])=>`<div class="dy-part"><span class="dy-ring">${v}%</span><span class="dy-tag">${v>=80?'# เยี่ยม Great':'# ฝึกต่อ Keep going'}</span><b>${esc(n)}</b></div>`).join('')}</div>`:'<p class="dy-empty">'+pal('triangle','emptypal')+'ทำแบบทดสอบจบหนึ่งชุด แล้วจะขึ้นที่นี่<br>Finish a quiz and it appears here</p>';
   const past=[...new Set([...Object.keys(S.diary||{}),...Object.keys(S.log||{})])].filter(k=>k!==today).sort((a,b)=>parseDay(b)-parseDay(a)).slice(0,14);
   return `<section class="dy">
-  <h1 class="two">ไดอารี่การเรียน<small lang="en">My learning diary · ${esc(S.name||'Learner')}</small></h1>
+  <div class="dy-title"><h1 class="two">ไดอารี่การเรียน<small lang="en">My learning diary · ${esc(S.name||'Learner')}</small></h1><span class="dy-pals">${pal('cloud','p1')}${pal('star','p2')}${pal('heart','p3')}</span></div>
   <div class="dy-hero">
     <div class="dy-top"><b>${niceDay(today)}</b>${streak?`<span class="dy-new">ต่อเนื่อง ${streak} วัน</span>`:''}</div>
     <div class="dy-week">${weekOf(today).map(d=>`<span class="${d.done?'on':''}${d.key===today?' now':''}"><i>${d.done?'✓':d.date}</i>${d.name}</span>`).join('')}</div>
     <a class="dy-go" href="#${S.mode==='en'?'english':'home'}">ฝึกต่อ · Let’s practise</a>
   </div>
-  <div class="dy-stats"><div class="grey"><b>${f.mins}<small>นาที</small></b>เวลาเรียนวันนี้<br>Minutes today</div><div class="gold"><b>${f.points}<small>คะแนน</small></b>คะแนนวันนี้<br>Points today</div></div>
+  <div class="dy-stats"><div class="grey">${pal('bubble','tilepal','#fff')}<b>${f.mins}<small>นาที</small></b>เวลาเรียนวันนี้<br>Minutes today</div><div class="gold">${pal('star','tilepal')}<b>${f.points}<small>คะแนน</small></b>คะแนนวันนี้<br>Points today</div></div>
   ${dashboard()}
   <h2>วันนี้ฝึก · Practised</h2>
   ${rows(f.done)}
   <div class="dy-note">
-    <label for="dnote">บันทึกของฉัน · My note</label>
+    ${pal('flower','notepal','#fd76ca')}<label for="dnote">บันทึกของฉัน · My note</label>
     <textarea id="dnote" rows="3" maxlength="200" placeholder="วันนี้ได้เรียนอะไร">${esc(f.note)}</textarea>
     <label class="switch"><input type="checkbox" id="dnote-share"> <span>แนบบันทึกนี้ในรูปที่แชร์ · Include my note</span></label>
     ${shareDayButton(today)}
@@ -2819,6 +2834,37 @@ logPart=(right,total)=>{
   if(route()==='english'){enToday().test['t'+Date.now()]=1;save()}
 };
 
+/* ---------- little shape friends: stickers for the diary and book covers ---------- */
+// body, outline stroke that sits a little off the body, face centre (all in a 100 x 100 box)
+const PALS={
+  cloud:['M28 78C10 80 4 58 18 50C10 30 34 18 46 28C56 10 86 18 82 40C100 44 98 72 78 76C70 84 40 86 28 78Z','M86 62C86 76 74 82 62 82',50,52,'#9aacfc'],
+  heart:['M50 88C28 74 8 56 10 36C12 14 40 10 50 30C60 10 88 14 90 36C92 56 72 74 50 88Z','M93 44C90 62 76 76 58 89',50,46,'#fd76ca'],
+  star:['M50 6L63 34L94 38L71 59L77 90L50 74L23 90L29 59L6 38L37 34Z','M70 31L96 36M80 92L52 77',50,52,'#ffd56b'],
+  flower:['M50 8C62 8 66 18 63 26C73 17 88 28 82 40C96 38 102 58 84 62C95 72 82 90 68 80C70 96 48 100 46 84C36 98 14 86 24 72C6 76 0 52 18 48C4 38 18 18 34 28C30 14 40 8 50 8Z','M88 66C94 80 80 92 70 86',50,52,'#c9adfd'],
+  triangle:['M44 14Q50 6 56 14L92 76Q96 86 84 86H16Q4 86 8 76Z','M94 66Q104 92 78 91H34',50,58,'#ffd56b'],
+  burst:['M50 4L62 22L84 14L80 36L98 48L80 60L90 84L64 78L52 96L40 78L16 86L22 62L2 52L22 40L14 18L40 24Z','M64 19L87 11M92 87L67 81',51,50,'#fa4e2c'],
+  bubble:['M50 10C74 10 92 27 92 49C92 71 74 88 50 88C42 88 35 86 29 83L10 90L17 72C11 66 8 58 8 49C8 27 26 10 50 10Z','M8 94L30 88',52,48,'#fa4e2c']
+};
+function palFace(x,y){
+  return `<ellipse cx="${x-11}" cy="${y-6}" rx="8" ry="11" fill="#fff"/><ellipse cx="${x+11}" cy="${y-6}" rx="8" ry="11" fill="#fff"/><ellipse cx="${x-9}" cy="${y-5}" rx="4.6" ry="7" fill="#140f1f"/><ellipse cx="${x+13}" cy="${y-5}" rx="4.6" ry="7" fill="#140f1f"/><path d="M${x-8} ${y+11}Q${x+1} ${y+20} ${x+10} ${y+10}" fill="none" stroke="#140f1f" stroke-width="3.4" stroke-linecap="round"/>`;
+}
+function pal(kind,cls,color){
+  const [body,line,x,y,c]=PALS[kind];
+  return `<svg class="pal ${cls||''}" viewBox="-4 -4 112 112" aria-hidden="true"><path d="${body}" fill="${color||c}"/><path d="${line}" fill="none" stroke="#140f1f" stroke-width="3.6" stroke-linecap="round"/>${palFace(x,y)}</svg>`;
+}
+// the same friend on the shared picture
+function palDraw(c,kind,left,top,size,turn){
+  if(typeof Path2D!=='function')return;
+  const [body,line,x,y,col]=PALS[kind],oval=(cx,cy,rx,ry,f)=>{c.fillStyle=f;c.beginPath();c.ellipse(cx,cy,rx,ry,0,0,Math.PI*2);c.fill()};
+  c.save();c.translate(left+size/2,top+size/2);c.rotate(turn||0);c.scale(size/100,size/100);c.translate(-50,-50);
+  c.fillStyle=col;c.fill(new Path2D(body));
+  c.strokeStyle='#140f1f';c.lineWidth=3.6;c.lineCap='round';c.stroke(new Path2D(line));
+  oval(x-11,y-6,8,11,'#fff');oval(x+11,y-6,8,11,'#fff');oval(x-9,y-5,4.6,7,'#140f1f');oval(x+13,y-5,4.6,7,'#140f1f');
+  c.stroke(new Path2D(`M${x-8} ${y+11}Q${x+1} ${y+20} ${x+10} ${y+10}`));
+  c.restore();
+}
+const BOOKPAL=[['star'],['cloud','#c9adfd'],['heart'],['flower']];
+
 /* ---------- the word notebook as a shelf of books ---------- */
 const BOOKS=[['all','คำของฉัน','All my words','#c9adfd'],['due','ต้องทบทวน','To review','#fa4e2c'],['known','จำได้แล้ว','Learned','#9aacfc'],['en','คำอังกฤษ','English','#fd76ca']];
 let bookOpen='all',bookAt=0;
@@ -2835,7 +2881,7 @@ function bookPage(){
   <h1 class="two">สมุดคำศัพท์<small lang="en">My word books</small></h1>
   ${canSave?'':'<p class="card wrong">This browser is blocking storage, so words will be lost when you close the page.</p>'}
   <div class="bk-shelf">${BOOKS.map(([id,th,en,col],i)=>`<button type="button" class="bk-cover" style="--c:${col}" data-book="${id}" aria-pressed="${id===bookOpen}">
-    <span class="bk-label"><b>${th}</b><small>${en}</small><span class="bk-face">${buddySvg(BUDDIES[i%BUDDIES.length][0])}</span></span><span class="bk-count">${bookWords(id).length} คำ</span></button>`).join('')}</div>
+    <span class="bk-label"><b>${th}</b><small>${en}</small></span><span class="bk-face">${pal(...[BOOKPAL[i][0],'',BOOKPAL[i][1]])}</span><span class="bk-count">${bookWords(id).length} คำ</span></button>`).join('')}</div>
   <p class="small mute bk-hint">แตะหนังสือเพื่อเปิดอ่าน · Tap a book to open it</p>
   <dialog class="bk-view" aria-label="เนื้อหาในหนังสือ">
     <div class="bk-inner">
@@ -2862,7 +2908,7 @@ function openBook(){
   $('[data-bkclose]').focus();
   if(typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion:reduce)').matches)return;
   const a=document.createElement('div');a.className='bk-anim';a.style.setProperty('--c',col);a.setAttribute('aria-hidden','true');
-  a.innerHTML=`<div class="bk-3d"><div class="bk-base"><span>${n?n+' คำ':'เล่มใหม่'}</span></div><i class="bk-leaf l1"></i><i class="bk-leaf l2"></i><i class="bk-leaf l3"></i><div class="bk-lid"><b>${th}</b><small>${en}</small></div></div>
+  a.innerHTML=`<div class="bk-3d"><div class="bk-base"><span>${n?n+' คำ':'เล่มใหม่'}</span></div><i class="bk-leaf l1"></i><i class="bk-leaf l2"></i><i class="bk-leaf l3"></i><div class="bk-lid">${pal(BOOKPAL[i][0],'',BOOKPAL[i][1])}<b>${th}</b><small>${en}</small></div></div>
     <div class="bk-react"><span class="bk-say">${n?'ไปอ่านกัน!':'มาเติมคำกัน!'}</span>${buddySvg(S.buddy||'boy')}</div>
     ${Array.from({length:10},(_,k)=>`<em style="--a:${k*36}deg;--d:${k%3*.08}s">★</em>`).join('')}`;
   view.appendChild(a);
