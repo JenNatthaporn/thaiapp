@@ -147,6 +147,16 @@ canvas.pad{width:100%;max-width:100%;height:clamp(170px,30vh,300px);aspect-ratio
 .wpath{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px;position:relative}.wpath::before{content:"";position:absolute;left:29px;top:24px;bottom:24px;border-left:4px dashed #9db0ff}
 .wpath li{display:flex;gap:12px;align-items:center;position:relative}.wpath li>button{width:62px;height:62px;min-width:62px;border-radius:50%;padding:0;background:var(--tint);border-color:var(--tint);color:#17122b;font-size:1.35rem}
 .wpath li>div{flex:1;padding:12px 16px;border-radius:20px;background:var(--tint);color:#17122b;line-height:1.7}.wpath li>div>*{display:block}.wpath b{font-size:1.35rem}.wpath .read{font-size:.9rem;opacity:.75}.wpath .mean{font-weight:600}
+.seg:has(small){display:flex;flex-wrap:wrap;gap:8px;background:none;border:0;padding:0;border-radius:0}
+.seg:has(small) button{flex:1 1 28%;min-height:62px;padding:8px 6px;border-radius:18px;border:2px solid transparent;background:var(--tint);color:#17122b;font-size:1rem;white-space:normal;opacity:1}
+.seg:has(small) button:nth-child(4):last-child,.seg:has(small) button:nth-child(4):last-child~button,.seg:has(button:nth-child(4):last-child) button{flex-basis:44%}
+.seg:has(small) button small{font-size:.75rem;opacity:.75}
+.seg:has(small) button:nth-child(1){--tint:#c9adff}.seg:has(small) button:nth-child(2){--tint:#ff9ed2}.seg:has(small) button:nth-child(3){--tint:#9db0ff}.seg:has(small) button:nth-child(4){--tint:#ffd56b}.seg:has(small) button:nth-child(5){--tint:#7fe0a2}
+.seg:has(small) button[aria-pressed=true]{background:#17122b;color:#fff;border-color:var(--tint);box-shadow:0 0 0 3px var(--tint)}
+.chips.topics{flex-wrap:wrap;overflow:visible;gap:8px}
+.chips.topics button{flex:1 1 auto;min-height:44px;padding:6px 14px;font-size:.95rem;border:2px solid var(--tint);background:none;color:inherit}
+.chips.topics button[aria-pressed=true]{background:var(--tint);color:#17122b}
+.chips.topics button .two small{font-size:.75rem}
 </style>
 </head>
 <body>
@@ -2258,7 +2268,7 @@ function chooseLang(){
   g.innerHTML=`<div class="gbox"><h1>คุณจะฝึกภาษาอะไร</h1><p>Which language do you want to practise?</p>${langButtons()}<p class="small mute">เปลี่ยนทีหลังได้ที่รูปโปรไฟล์ · You can change this later in your profile</p></div>`;
   g.querySelectorAll('[data-mode-lang]').forEach(b=>b.onclick=()=>{write('thaiwork_lang',b.dataset.modeLang);gate('hello')});
 }
-const topicChips=()=>`<div class="chips">${ENG.map((t,i)=>`<button type="button" data-topic="${i}" aria-pressed="${i===EN.topic}"><span class="two">${t.th}<small>${t.en}</small></span></button>`).join('')}</div>`;
+const topicChips=()=>`<div class="chips topics">${ENG.map((t,i)=>`<button type="button" data-topic="${i}" aria-pressed="${i===EN.topic}" style="--tint:${TINT[i]}"><span class="two">${t.th}<small>${t.en}</small></span></button>`).join('')}</div>`;
 const TINT=['#c9adff','#ff9ed2','#9db0ff','#ffd56b','#7fe0a2','#ffab91'];
 const heardIn=t=>t.words.split(';').filter(x=>(S.enHeard||{})[x.split(':')[0]]).length;
 function wordGraph(){
