@@ -2182,6 +2182,127 @@ AFTER.signs=()=>{
 const homeBeforeSigns=V.home;
 V.home=()=>homeBeforeSigns().replace('<h1>Your path</h1>',()=>`<a class="card writelink" href="#signs"><b>❗ เครื่องหมายทั้งหมด · All marks</b><span class="small">ใช้ตอนไหน · แบบทดสอบ · When to use + quiz</span></a><h1>Your path</h1>`);
 
+/* ---------- Thai speakers practising English for work ---------- */
+// words: 'english:คำอ่าน:ความหมาย;…'  lines: [english, ภาษาไทย]
+const ENG=[
+{th:'ทักทาย',en:'Greetings',words:'colleague:คอล-ลีก:เพื่อนร่วมงาน;manager:แมน-เน-เจอร์:ผู้จัดการ;department:ดิ-พาร์ท-เมินท์:แผนก;introduce:อิน-โทร-ดิวซ์:แนะนำ;pleasure:เพลฌ-เชอร์:ความยินดี;position:โพ-ซิ-ชัน:ตำแหน่ง',
+ lines:[['Nice to meet you.','ยินดีที่ได้รู้จัก'],['I work in the accounting department.','ฉันทำงานแผนกบัญชี'],['How are you today?','วันนี้เป็นอย่างไรบ้าง'],['Let me introduce my manager.','ขอแนะนำผู้จัดการของฉัน'],['Have a nice weekend.','ขอให้มีวันหยุดสุดสัปดาห์ที่ดี']]},
+{th:'ประชุม',en:'Meetings',words:'meeting:มีท-ทิง:การประชุม;agenda:อะ-เจน-ดา:วาระการประชุม;schedule:สเก็ด-จูล:กำหนดการ;postpone:โพสท์-โพน:เลื่อนออกไป;agree:อะ-กรี:เห็นด้วย;deadline:เดด-ไลน์:กำหนดส่ง',
+ lines:[['What time is the meeting?','ประชุมกี่โมง'],['Could you repeat that, please?','ช่วยพูดอีกครั้งได้ไหม'],['I agree with you.','ฉันเห็นด้วยกับคุณ'],['Can we postpone it to Friday?','เลื่อนไปวันศุกร์ได้ไหม'],['Let us move on to the next item.','ไปหัวข้อถัดไปกัน']]},
+{th:'อีเมลและเอกสาร',en:'Email and documents',words:'attach:อะ-แทช:แนบ;confirm:คอน-เฟิร์ม:ยืนยัน;approve:อะ-พรูฟ:อนุมัติ;quotation:โคว-เท-ชัน:ใบเสนอราคา;invoice:อิน-วอยซ์:ใบแจ้งหนี้;signature:ซิก-เน-เจอร์:ลายเซ็น',
+ lines:[['Please find the file attached.','กรุณาดูไฟล์ที่แนบ'],['Could you confirm the date?','ช่วยยืนยันวันที่ได้ไหม'],['I will send it by tomorrow.','ฉันจะส่งภายในพรุ่งนี้'],['Please approve this quotation.','กรุณาอนุมัติใบเสนอราคานี้'],['Thank you for your quick reply.','ขอบคุณที่ตอบกลับอย่างรวดเร็ว']]},
+{th:'โทรศัพท์',en:'Phone calls',words:'call back:คอล-แบ็ก:โทรกลับ;hold:โฮลด์:ถือสายรอ;message:เมส-เสจ:ข้อความ;available:อะ-เว-ละ-เบิล:ว่าง;transfer:ทรานส์-เฟอร์:โอนสาย;extension:เอ็กซ์-เทน-ชัน:เบอร์ต่อ',
+ lines:[['May I speak to Mr. Smith?','ขอสายคุณสมิธได้ไหม'],['Please hold for a moment.','กรุณาถือสายรอสักครู่'],['Can I take a message?','ฝากข้อความไว้ไหม'],['I will call you back later.','เดี๋ยวฉันโทรกลับ'],['The line is not clear.','สัญญาณไม่ชัด']]},
+{th:'ขอลาและขอช่วย',en:'Leave and help',words:'annual leave:แอน-นวล-ลีฟ:ลาพักร้อน;sick leave:ซิก-ลีฟ:ลาป่วย;request:ริ-เควสท์:คำขอ;overtime:โอ-เวอร์-ไทม์:ล่วงเวลา;assist:อะ-ซิสท์:ช่วยเหลือ;urgent:เออร์-เจินท์:เร่งด่วน',
+ lines:[['I would like to take sick leave today.','วันนี้ฉันขอลาป่วย'],['May I leave early?','ขอกลับก่อนได้ไหม'],['Could you help me with this?','ช่วยฉันเรื่องนี้ได้ไหม'],['This task is urgent.','งานนี้เร่งด่วน'],['I am not sure I understand.','ฉันไม่แน่ใจว่าเข้าใจ']]}
+];
+// [ส่วนของอีเมล, แบบทางการ, แบบกันเอง, ทำไม]
+const EMAIL=[
+['คำขึ้นต้น · Greeting','Dear Ms. Brown,','Hi Anna,','คนที่ยังไม่สนิทใช้ Dear + คำนำหน้า + นามสกุล เพื่อนร่วมทีมใช้ Hi + ชื่อ'],
+['เปิดเรื่อง · Opening','I am writing to request a quotation.','Just a quick one about the quote.','บอกจุดประสงค์ในบรรทัดแรก ผู้อ่านจะรู้ทันทีว่าต้องทำอะไร'],
+['ขอให้ทำ · Request','Could you please send it by Friday?','Can you send it by Friday?','Could you … please สุภาพกว่า Send me ซึ่งฟังเหมือนสั่ง'],
+['แนบไฟล์ · Attachment','Please find the report attached.','I have attached the report.','Please find … attached เป็นสำนวนทางการที่พบบ่อย'],
+['ปิดท้าย · Closing','I look forward to hearing from you.','Thanks, talk soon.','หลัง look forward to ต้องเป็นคำนามหรือ V-ing'],
+['ลงชื่อ · Sign-off','Yours sincerely,','Best,','Yours sincerely ใช้เมื่อขึ้นต้นด้วยชื่อ ถ้าไม่รู้ชื่อใช้ Yours faithfully']
+];
+const ENG_QUIZ=[
+['I ___ in the sales department.',['work','works','working'],'ประธาน I ใช้กริยาไม่เติม s'],
+['She ___ the report every Monday.',['sends','send','sending'],'ประธานเอกพจน์ He She It ใน present simple เติม s'],
+['I ___ you the file yesterday.',['sent','send','will send'],'yesterday คืออดีต ใช้กริยาช่อง 2'],
+['We ___ the meeting tomorrow.',['will have','had','has'],'tomorrow คืออนาคต ใช้ will + กริยาช่อง 1'],
+['Could you ___ me the invoice?',['send','sending','sent'],'หลัง could ใช้กริยาช่อง 1 เสมอ'],
+['I look forward to ___ from you.',['hearing','hear','heard'],'to ในสำนวนนี้เป็นบุพบท ตามด้วย V-ing'],
+['The meeting is ___ 3 p.m.',['at','on','in'],'เวลาใช้ at'],
+['The deadline is ___ Friday.',['on','at','in'],'วันใช้ on'],
+['We will launch it ___ June.',['in','on','at'],'เดือนและปีใช้ in'],
+['I have worked here ___ 2024.',['since','for','from'],'since + จุดเริ่มเวลา, for + ระยะเวลา']
+];
+const EN={topic:0,line:0,picked:[],pool:null,heard:{},words:null,grammar:null};
+function sayEn(t){
+  const sy=window.speechSynthesis;if(!sy)return note('เบราว์เซอร์นี้เล่นเสียงไม่ได้');
+  const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.9;
+  const v=sy.getVoices().find(x=>/^en[-_](US|GB)/i.test(x.lang));if(v)u.voice=v;
+  sy.cancel();sy.speak(u);
+}
+const enWords=t=>t.toLowerCase().replace(/[^a-z0-9' ]/g,' ').split(/\s+/).filter(Boolean);
+// share of the sentence's words that were heard
+function enScore(want,got){
+  const left=enWords(got),need=enWords(want);
+  const hit=need.filter(w=>{const i=left.indexOf(w);if(i<0)return false;left.splice(i,1);return true}).length;
+  return Math.round(hit/need.length*100);
+}
+const langSwitch=en=>`<div class="seg langs" role="group" aria-label="เลือกภาษาที่ฝึก · Choose a language">
+  <button type="button" data-mode-lang="th" aria-pressed="${!en}"><span>ฝึกภาษาไทย<small lang="en">Learn Thai</small></span></button>
+  <button type="button" data-mode-lang="en" aria-pressed="${en}"><span>ฝึกภาษาอังกฤษ<small lang="en">Learn English</small></span></button></div>`;
+const bindLang=()=>document.querySelectorAll('[data-mode-lang]').forEach(b=>b.onclick=()=>{
+  S.mode=b.dataset.modeLang;save();
+  location.hash=S.mode==='en'?'english':'home';
+});
+const topicChips=()=>`<div class="chips">${ENG.map((t,i)=>`<button type="button" data-topic="${i}" aria-pressed="${i===EN.topic}">${t.th} · ${t.en}</button>`).join('')}</div>`;
+const enWordsPage=()=>topicChips()+`<div class="card stack">${ENG[EN.topic].words.split(';').map(x=>{const [w,read,th]=x.split(':');return `<p><button type="button" data-en="${w}" aria-label="ฟัง ${w}">🔊</button> <b lang="en">${w}</b> <span class="small mute">อ่านว่า ${read}</span><br><span>${th}</span></p>`}).join('')}</div>`;
+function enSpeakPage(){
+  const mic=!!(window.SpeechRecognition||window.webkitSpeechRecognition);
+  return topicChips()+(mic?'':'<p class="small mute">เบราว์เซอร์นี้ฟังเสียงพูดไม่ได้ ลองใช้ Chrome · ยังกดฟังแล้วพูดตามได้</p>')+ENG[EN.topic].lines.map(([en,th],i)=>`<div class="card stack"><div><b lang="en">${en}</b><p class="small mute">${th}</p></div>
+    <div class="row"><button type="button" data-en="${en}">🔊 ฟัง</button>${mic?`<button type="button" data-mic="${i}">🎤 พูดตาม</button>`:''}</div>
+    <p class="small" role="status">${EN.heard[EN.topic+':'+i]||''}</p></div>`).join('');
+}
+function enBuildPage(){
+  const lines=ENG[EN.topic].lines,[en,th]=lines[EN.line%lines.length];
+  const words=en.split(' ');
+  EN.pool=EN.pool||shuffle(words.map((w,k)=>({w,k})));
+  const done=EN.picked.length===words.length,right=done&&EN.picked.map(k=>words[k]).join(' ')===en;
+  return topicChips()+`<div class="card stack"><p class="small mute">ข้อ ${EN.line%lines.length+1}/${lines.length} · เรียงเป็นภาษาอังกฤษ</p><h2>${th}</h2>
+    <div class="slot" lang="en" style="font-size:1.2rem;flex-wrap:wrap;gap:6px">${EN.picked.map(k=>words[k]).join(' ')||'…'}</div>
+    <div class="tiles">${EN.pool.filter(x=>!EN.picked.includes(x.k)).map(x=>`<button type="button" data-tile="${x.k}" lang="en">${x.w}</button>`).join('')}</div>
+    <p role="status">${done?(right?'✅ ถูกต้อง':'❌ ยังไม่ถูก คำตอบคือ: '+en):''}</p>
+    <div class="row"><button type="button" id="eundo">ลบคำล่าสุด</button><button type="button" id="ehear" data-en="${en}">🔊 ฟังเฉลย</button><button type="button" class="primary" id="enext">ข้อต่อไป</button></div></div>`;
+}
+const enEmailPage=()=>EMAIL.map(([part,formal,casual,why])=>`<div class="card stack"><b>${part}</b>
+  <p><button type="button" data-en="${formal}" aria-label="ฟังแบบทางการ">🔊</button> <span class="tag">ทางการ</span> <span lang="en">${formal}</span></p>
+  <p><button type="button" data-en="${casual}" aria-label="ฟังแบบกันเอง">🔊</button> <span class="tag">กันเอง</span> <span lang="en">${casual}</span></p>
+  <p class="small why">💡 <b>ทำไม:</b> ${why}</p></div>`).join('');
+function enTestPage(){
+  if(!EN.words){
+    const all=ENG.flatMap(t=>t.words.split(';').map(x=>x.split(':')));
+    EN.words=shuffle(all).slice(0,5).map(([w,read,th])=>[`“<span lang="en">${w}</span>” แปลว่า`,[th,...shuffle(all.filter(x=>x[2]!==th)).slice(0,2).map(x=>x[2])],`${w} อ่านว่า ${read} แปลว่า ${th}`]);
+    EN.grammar=shuffle(ENG_QUIZ).slice(0,5);
+  }
+  return `<h2>คำศัพท์ · Vocabulary</h2>${quizBox(EN.words,'enwords')}<h2>ไวยากรณ์ · Grammar</h2>${quizBox(EN.grammar,'engrammar')}<button type="button" class="full" id="eagain">ข้อชุดใหม่</button>`;
+}
+V.english=()=>`${langSwitch(true)}<h1>อังกฤษในที่ทำงาน · English at work</h1>
+  <div class="seg">${[['คำศัพท์','Words'],['พูด','Speak'],['เรียงคำ','Build'],['อีเมล','Email'],['ทดสอบ','Test']].map(([th,en],i)=>`<button type="button" data-chip="${i}" aria-pressed="${i===chip}"><span>${th}<small lang="en">${en}</small></span></button>`).join('')}</div>
+  ${[enWordsPage,enSpeakPage,enBuildPage,enEmailPage,enTestPage][chip<5?chip:0]()}`;
+AFTER.english=()=>{
+  bindLang();AFTER.documents();
+  const redo=()=>{const c=$('.chips'),x=c?c.scrollLeft:0,y=scrollY;render();if($('.chips'))$('.chips').scrollLeft=x;scrollTo(0,y)};
+  const fresh=()=>{EN.picked=[];EN.pool=null};
+  const on=(sel,fn)=>document.querySelectorAll(sel).forEach(b=>b.onclick=()=>fn(b));
+  on('[data-en]',b=>sayEn(b.dataset.en));
+  on('[data-topic]',b=>{EN.topic=+b.dataset.topic;EN.line=0;fresh();redo()});
+  on('[data-tile]',b=>{EN.picked.push(+b.dataset.tile);redo()});
+  on('#eundo',()=>{EN.picked.pop();redo()});
+  on('#enext',()=>{EN.line++;fresh();redo()});
+  on('#eagain',()=>{EN.words=null;render()});
+  on('[data-mic]',b=>{
+    const Rec=window.SpeechRecognition||window.webkitSpeechRecognition,i=+b.dataset.mic,key=EN.topic+':'+i,out=b.closest('.card').querySelector('[role=status]');
+    const r=new Rec();r.lang='en-US';let got=false;
+    r.onresult=e=>{got=true;const t=e.results[0][0].transcript,n=enScore(ENG[+key.split(':')[0]].lines[i][0],t);
+      out.textContent=EN.heard[key]=`ได้ยินว่า “${t}” · ${n} คะแนน${n>=80?' เยี่ยม':' ลองอีกครั้ง'}`};
+    r.onerror=()=>{got=true;out.textContent='ฟังไม่ได้ ตรวจว่าอนุญาตให้ใช้ไมโครโฟนแล้ว'};
+    r.onend=()=>{if(!got)out.textContent='ไม่ได้ยินเสียง ลองอีกครั้ง'};
+    window.speechSynthesis&&speechSynthesis.cancel();out.textContent='กำลังฟัง… พูดได้เลย';
+    try{r.start()}catch(e){out.textContent='กำลังฟังอยู่แล้ว'}
+  });
+};
+const homeBeforeEnglish=V.home,homeBeforeEnglishAfter=AFTER.home;
+V.home=()=>langSwitch(false)+homeBeforeEnglish();
+// someone who chose English lands there again next time
+AFTER.home=()=>{
+  if(S.mode==='en'){location.hash='english';return}
+  if(homeBeforeEnglishAfter)homeBeforeEnglishAfter();
+  bindLang();
+};
+
 /* ---------- show or hide what is typed in password boxes ---------- */
 function eyes(){
   document.querySelectorAll('input[type=password]:not([data-eye])').forEach(input=>{
