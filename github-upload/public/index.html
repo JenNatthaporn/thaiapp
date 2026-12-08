@@ -116,6 +116,14 @@ form.gbox label{text-align:left;font-weight:700;margin-bottom:-8px}
 .buddy{position:relative;width:250px;height:250px;filter:none}.buddy .petals{position:absolute;inset:0;width:100%;height:100%;fill:var(--petal,#74e08a);transform:none;filter:none}.buddy canvas.toy{background:none;border:0;border-radius:0;margin:0;max-width:none;position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 12px 10px rgba(40,20,20,.22))}
 .buddies img{width:100%;height:100%;display:block;border-radius:50%;background:var(--petal)}
 .buddies{display:flex;justify-content:center;gap:6px;margin:6px 0 2px}.buddies button{width:52px;height:52px;padding:2px;border-radius:50%;background:none;border:2px solid transparent;min-height:0}.buddies button[aria-pressed=true]{border-color:#fa4e2c}.buddies svg{width:100%;height:100%;display:block}
+.writelink{display:flex;flex-direction:column;gap:2px;text-decoration:none;color:inherit;background:var(--peri);border-color:var(--peri);color:var(--on)}
+canvas.pad{width:100%;max-width:100%;height:clamp(170px,30vh,300px);aspect-ratio:auto;align-self:stretch;touch-action:none;cursor:crosshair}
+.wtext{font-size:1.15rem;line-height:1.9}.wtext mark{background:var(--lilac);color:var(--on);border-radius:6px}
+#dbox{width:100%;font:500 1.3rem Sarabun,sans-serif;padding:12px 14px;box-sizing:border-box}
+.spell .th{font-size:1.5rem;line-height:1.9}.spell .miss{color:var(--high);background:var(--badbg);border-radius:4px}
+.kb{display:flex;flex-direction:column;gap:5px;margin:0 -10px;touch-action:manipulation}.kb>div{display:flex;gap:3px;justify-content:center}
+.kb button{flex:1 1 0;min-width:0;max-width:52px;min-height:44px;padding:0;border-radius:8px!important;font:500 1.15rem Sarabun,sans-serif}.kb button.wide{flex:1.5 1 0;max-width:70px}.kb button.space{max-width:320px;font-size:.9rem}.kb button.next{background:var(--orange);color:#fff;border-color:var(--orange)}.kb button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+@media (min-width:760px){.wrap:has(#pad),.wrap:has(#dbox){max-width:760px}.kb button{min-height:52px;max-width:62px;font-size:1.35rem}}
 .bubble{display:inline-block;background:var(--card);border:1.5px solid var(--line);border-radius:999px;padding:6px 16px;margin:4px 0 0;font-weight:700}
 .bento{display:grid;grid-template-columns:1fr 1fr;gap:10px}.bento div{border:1.5px solid var(--line);border-radius:22px;padding:12px 16px}.bento div:nth-child(2){background:var(--peri);color:var(--on);border-color:var(--peri)}.bento div:nth-child(3){background:var(--lilac);color:var(--on);border-color:var(--lilac)}.bento small{display:block}.bento b{font-size:1.9rem}.bento em{font-size:.9rem;font-style:normal}
 .swipe{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}.pcard{flex:0 0 68%;scroll-snap-align:start;display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;border:0;border-radius:26px;padding:20px;color:var(--on);min-height:130px}.pcard b{font-size:1.4rem}.pcard.locked{color:var(--mute);border:1.5px solid var(--line);background:none}
@@ -1623,6 +1631,192 @@ AFTER.home=()=>{
   document.querySelectorAll('[data-buddy]').forEach(b=>{const choose=b.onclick;b.onclick=()=>{choose();showToy()}});
   showToy();
 };
+
+/* ---------- writing practice: trace dotted text, take dictation, check spelling ---------- */
+// "|" splits text into pieces that fit a phone screen
+const TRACE={
+  word:['งาน','ครับ','ค่ะ','ขอบคุณ','สวัสดี','ประชุม','เอกสาร','ลูกค้า','เงินเดือน','พรุ่งนี้','บริษัท','ใบเสนอ|ราคา'],
+  sentence:['ผมทำงาน|ครับ','ขอบคุณ|มากค่ะ','วันนี้มี|ประชุมครับ','ช่วยส่ง|ไฟล์ด้วย|ครับ','พรุ่งนี้ขอ|ลาป่วย|หนึ่งวันค่ะ','งานยัง|ไม่เสร็จ|ครับ'],
+  article:[
+    ['ใบลาป่วย','เรียน|หัวหน้าแผนก|ดิฉันขอ|ลาป่วย|หนึ่งวัน|เนื่องจาก|มีไข้สูง|จึงเรียนมา|เพื่อโปรด|พิจารณาค่ะ'],
+    ['สรุปการประชุม','วันนี้ทีม|ประชุมเรื่อง|ยอดขาย|ทุกคน|เห็นด้วย|ให้ส่งรายงาน|ภายใน|วันศุกร์'],
+    ['รายงานประจำวัน','วันนี้ผม|ติดต่อลูกค้า|สามราย|ส่งใบเสนอ|ราคาแล้ว|พรุ่งนี้จะ|โทรติดตาม|อีกครั้ง|ครับ']
+  ]
+};
+const DICTATE={
+  word:()=>ALL.map(w=>w.th).filter(t=>!/[.…\s\/]/.test(t)),
+  sentence:()=>['ผมทำงานครับ','ขอบคุณมากครับ','วันนี้มีประชุมครับ','ช่วยส่งไฟล์ด้วยครับ','งานยังไม่เสร็จครับ','พรุ่งนี้ขอลาป่วยค่ะ','ส่งใบเสนอราคาแล้วครับ','ช่วยพูดอีกครั้งได้ไหมคะ'],
+  article:()=>TRACE.article.map(a=>a[1].replace(/\|/g,''))
+};
+const LEVELS=[['word','คำ · Words'],['sentence','ประโยค · Sentences'],['article','รายงาน · Reports']];
+const W={trace:'word',ti:0,piece:0,scores:[],type:'word',list:null,di:0,text:'',result:null,keys:true,shift:false,hint:false};
+const clusters=t=>t.replace(/\s+/g,'').match(/[^ัิ-ฺ็-๎][ัิ-ฺ็-๎]*|[ัิ-ฺ็-๎]/g)||[];
+// longest common run of letter groups, so one missing letter does not mark everything after it
+function spellCheck(want,got){
+  const a=clusters(want),b=clusters(got),L=Array.from({length:a.length+1},()=>new Array(b.length+1).fill(0));
+  for(let i=a.length-1;i>=0;i--)for(let j=b.length-1;j>=0;j--)L[i][j]=a[i]===b[j]?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
+  const okA=a.map(()=>false),okB=b.map(()=>false);
+  for(let i=0,j=0;i<a.length&&j<b.length;){if(a[i]===b[j]){okA[i]=okB[j]=true;i++;j++}else if(L[i+1][j]>=L[i][j+1])i++;else j++}
+  return {score:Math.round(100*L[0][0]/Math.max(a.length,b.length,1)),want:a.map((c,i)=>[c,okA[i]]),got:b.map((c,i)=>[c,okB[i]])};
+}
+const writeGrade=n=>n>=90?'สวยมาก · Excellent':n>=70?'ดี · Good':n>=50?'พอใช้ · Keep practising':'ลองใหม่ · Try again';
+function keepScore(key,score){
+  S.writeBest=S.writeBest||{};
+  const old=S.writeBest[key]||0;
+  if(score<=old)return save();
+  S.writeBest[key]=score;
+  if(score>=60)mark('practice',score>=80?2:1);else save();
+}
+const writeSummary=()=>{const v=Object.values(S.writeBest||{});return v.length?`${v.length} แบบฝึก · คะแนนเฉลี่ย ${Math.round(v.reduce((a,b)=>a+b,0)/v.length)}`:'ยังไม่มีคะแนน · No score yet'};
+const levelChips=(name,now)=>`<div class="chips">${LEVELS.map(([k,t])=>`<button type="button" data-${name}="${k}" aria-pressed="${k===now}">${t}</button>`).join('')}</div>`;
+const traceItem=()=>{
+  const item=TRACE[W.trace][W.ti],long=W.trace==='article';
+  return {title:long?item[0]:'',pieces:(long?item[1]:item).split('|')};
+};
+function tracePage(){
+  const {pieces,title}=traceItem(),p=Math.min(W.piece,pieces.length-1);
+  return `${levelChips('tl',W.trace)}
+  <div class="card stack" style="text-align:center">
+    <p class="small mute">${title?esc(title)+' · ':''}แบบฝึก ${W.ti+1}/${TRACE[W.trace].length}${pieces.length>1?` · ท่อน ${p+1}/${pieces.length}`:''}</p>
+    <p class="th wtext">${pieces.map((x,i)=>i===p?`<mark>${esc(x)}</mark>`:esc(x)).join(W.trace==='article'?'':' ')}</p>
+    <button type="button" data-say="${esc(pieces[p])}">🔊 ฟังท่อนนี้</button>
+    <canvas class="pad" id="pad" aria-label="Trace ${esc(pieces[p])}"></canvas>
+    <div class="row2"><button type="button" id="wclear">ลบ · Clear</button><button type="button" class="primary" id="wcheck">ตรวจลายมือ · Check</button></div>
+    <p id="wres" aria-live="polite" class="small mute">เขียนทับเส้นประด้วยนิ้ว ปากกา หรือเมาส์ · Trace over the dotted letters</p>
+    <div class="row2"><button type="button" id="wprev">‹ ก่อนหน้า</button><button type="button" id="wnext">ถัดไป ›</button></div>
+  </div>
+  <p class="small mute">คะแนนวัดว่าเส้นครบและอยู่ในแนวแค่ไหน ไม่ได้ตรวจลำดับการลากเส้น</p>`;
+}
+const KEYS=[['ๅ/-ภถุึคตจขช','ๆไำพะัีรนยบลฃ','ฟหกดเ้่าสวง','ผปแอิืทมใฝ'],['+๑๒๓๔ู฿๕๖๗๘๙','๐"ฎฑธํ๊ณฯญฐ,ฅ','ฤฆฏโฌ็๋ษศซ.','()ฉฮฺ์?ฒฬฦ']];
+const keyFace=c=>/[ัิ-ฺ็-๎]/.test(c)?'◌'+c:esc(c);
+function keyboard(){
+  return `<div class="kb" role="group" aria-label="Thai keyboard (Kedmanee)">${KEYS[+W.shift].map((row,i)=>`<div>${i===3?`<button type="button" class="wide" data-k="shift" aria-pressed="${W.shift}">⇧</button>`:''}${[...row].map(c=>`<button type="button" data-k="${esc(c)}">${keyFace(c)}</button>`).join('')}${i===3?'<button type="button" class="wide" data-k="back" aria-label="Delete">⌫</button>':''}</div>`).join('')}<div><button type="button" class="space" data-k=" ">เว้นวรรค · Space</button></div></div>`;
+}
+function dictationItem(){
+  if(!W.list)W.list=shuffle(DICTATE[W.type]());
+  return W.list[W.di%W.list.length];
+}
+function dictationPage(){
+  const want=dictationItem(),r=W.result;
+  const paint=(list,bad)=>list.map(([c,ok])=>ok?esc(c):`<span class="${bad}">${esc(c)}</span>`).join('');
+  return `${levelChips('dl',W.type)}
+  <div class="card stack">
+    <p class="small mute" style="text-align:center">ข้อ ${W.di%W.list.length+1}/${W.list.length} · ฟังแล้วพิมพ์ตาม</p>
+    <button type="button" class="primary full" data-say="${esc(want)}">🔊 ฟังคำบอก · Listen</button>
+    <textarea id="dbox" lang="th" rows="${W.type==='article'?4:2}" inputmode="${W.keys?'none':'text'}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="พิมพ์ที่นี่">${esc(W.text)}</textarea>
+    <button type="button" class="primary full" id="dcheck">ตรวจคำผิด · Check spelling</button>
+    ${r?`<div class="spell" aria-live="polite"><p><b>${r.score} คะแนน</b> · ${writeGrade(r.score)}</p><p class="small mute">ที่คุณพิมพ์</p><p class="th">${paint(r.got,'miss')||'—'}</p><p class="small mute">คำที่ถูก (แดง = ขาดหรือผิด)</p><p class="th">${paint(r.want,'miss')}</p></div>`:''}
+    <div class="row2"><button type="button" id="dprev">‹ ก่อนหน้า</button><button type="button" id="dnext">ถัดไป ›</button></div>
+    <div class="row2"><button type="button" id="dkeys" aria-pressed="${W.keys}">⌨️ ${W.keys?'ใช้แป้นของเครื่อง':'ใช้แป้นฝึกในแอป'}</button><button type="button" id="dhint" aria-pressed="${W.hint}" ${W.keys?'':'disabled'}>💡 ${W.hint?'ซ่อนตัวช่วย':'บอกปุ่มถัดไป'}</button></div>
+    ${W.keys?keyboard():''}
+  </div>`;
+}
+V.handwriting=()=>`<div class="top"><a class="back" href="#home" aria-label="Back">‹</a><h1>ฝึกเขียนและพิมพ์</h1></div>
+  <p class="small mute">${writeSummary()}</p>
+  <div class="seg">${['✍️ เขียนตามเส้นประ','⌨️ เขียนตามคำบอก'].map((t,i)=>`<button type="button" data-chip="${i}" aria-pressed="${i===chip}">${t}</button>`).join('')}</div>
+  ${chip?dictationPage():tracePage()}`;
+function bindPad(){
+  const c=$('#pad');if(!c||!c.getContext||!c.clientWidth)return;
+  const text=traceItem().pieces[Math.min(W.piece,traceItem().pieces.length-1)];
+  const dpr=window.devicePixelRatio||1,wide=c.clientWidth,high=c.clientHeight;
+  c.width=wide*dpr;c.height=high*dpr;
+  const g=c.getContext('2d');g.scale(dpr,dpr);
+  let size=high*.55;
+  const font=()=>`500 ${size}px Sarabun,sans-serif`;
+  g.font=font();size*=Math.min(1,(wide-28)/g.measureText(text).width);
+  const ink=getComputedStyle(document.documentElement).getPropertyValue('--ink');
+  const strokes=[];let line=null;
+  const write=x=>{x.font=font();x.textAlign='center';x.textBaseline='alphabetic';x.lineJoin=x.lineCap='round'};
+  const path=(x,width)=>{x.lineWidth=width;x.lineCap=x.lineJoin='round';for(const s of strokes){x.beginPath();x.moveTo(...s[0]);for(const p of s.slice(1))x.lineTo(...p);if(s.length===1)x.lineTo(s[0][0]+.1,s[0][1]);x.stroke()}};
+  const cx=wide/2,base=high*.66,pen=Math.max(4,size*.07);
+  const paint=()=>{
+    g.clearRect(0,0,wide,high);write(g);
+    g.globalAlpha=.1;g.fillStyle=ink;g.fillText(text,cx,base);
+    g.globalAlpha=.75;g.strokeStyle=ink;g.lineWidth=1.2;g.setLineDash([3,4]);g.strokeText(text,cx,base);g.setLineDash([]);
+    g.globalAlpha=.25;g.fillRect(8,base+1,wide-16,1);g.globalAlpha=1;
+    g.strokeStyle='#fa4e2c';path(g,pen);
+  };
+  const at=e=>{const r=c.getBoundingClientRect();return[e.clientX-r.left-c.clientLeft,e.clientY-r.top-c.clientTop]};
+  c.onpointerdown=e=>{try{c.setPointerCapture(e.pointerId)}catch(x){}line=[at(e)];strokes.push(line);paint()};
+  c.onpointermove=e=>{if(line){line.push(at(e));paint()}};
+  c.onpointerup=c.onpointercancel=()=>line=null;
+  const layer=draw=>{const o=document.createElement('canvas');o.width=Math.round(wide);o.height=Math.round(high);const x=o.getContext('2d');write(x);draw(x);const d=x.getImageData(0,0,o.width,o.height).data;return i=>d[i*4+3]>100};
+  $('#wclear').onclick=()=>{strokes.length=0;paint();$('#wres').textContent=''};
+  $('#wcheck').onclick=()=>{
+    if(!strokes.length)return $('#wres').textContent='ยังไม่ได้เขียน · Write first';
+    const letters=layer(x=>x.fillText(text,cx,base));
+    const near=layer(x=>{x.fillText(text,cx,base);x.lineWidth=size*.12;x.strokeText(text,cx,base)});
+    const covered=layer(x=>path(x,size*.16)),thin=layer(x=>path(x,2));
+    let all=0,hit=0,drawn=0,inside=0;
+    for(let i=0,n=Math.round(wide)*Math.round(high);i<n;i++){
+      if(letters(i)){all++;if(covered(i))hit++}
+      if(thin(i)){drawn++;if(near(i))inside++}
+    }
+    const cover=hit/(all||1),neat=inside/(drawn||1),score=Math.round(100*Math.min(1,cover/.9)*Math.min(1,neat/.92));
+    const tips=[cover<.75?'ยังเขียนไม่ครบทุกส่วน':'',neat<.75?'เส้นออกนอกแนว ลองเขียนช้าลง':''].filter(Boolean).join(' · ');
+    const {pieces}=traceItem(),key=`trace:${W.trace}:${W.ti}`;
+    W.scores[W.piece]=score;
+    let extra='';
+    if(pieces.every((_,i)=>W.scores[i]!=null)){
+      const avg=Math.round(pieces.reduce((n,_,i)=>n+W.scores[i],0)/pieces.length);
+      keepScore(key,avg);if(pieces.length>1)extra=`<br><b>ครบทั้งบท เฉลี่ย ${avg} คะแนน</b>`;
+    }
+    $('#wres').innerHTML=`<b>${score} คะแนน</b> · ${writeGrade(score)}<br>ครบ ${Math.round(cover*100)}% · อยู่ในเส้น ${Math.round(neat*100)}%${tips?'<br>'+tips:''}${extra}`;
+  };
+  paint();
+  if(document.fonts&&document.fonts.load)document.fonts.load(font(),text).then(()=>{if(c.isConnected)paint()});
+}
+AFTER.handwriting=()=>{
+  const go=(piece,item)=>{W.piece=piece;if(item!=null){W.ti=item;W.scores=[]}render()};
+  document.querySelectorAll('[data-tl]').forEach(b=>b.onclick=()=>{W.trace=b.dataset.tl;go(0,0)});
+  document.querySelectorAll('[data-dl]').forEach(b=>b.onclick=()=>{W.type=b.dataset.dl;W.list=null;W.di=0;W.text='';W.result=null;render()});
+  if(!chip){
+    const count=TRACE[W.trace].length;
+    const next=$('#wnext'),prev=$('#wprev');
+    if(next)next.onclick=()=>W.piece<traceItem().pieces.length-1?go(W.piece+1):go(0,(W.ti+1)%count);
+    if(prev)prev.onclick=()=>W.piece>0?go(W.piece-1):go(0,(W.ti+count-1)%count);
+    return bindPad();
+  }
+  const box=$('#dbox');if(!box)return;
+  const keys=$('.kb');
+  const hint=()=>{
+    if(!keys||!keys.querySelectorAll)return;
+    const want=dictationItem(),typed=box.value;
+    let next=want[typed.length];
+    if(!W.hint||!want.startsWith(typed))next=W.hint&&!want.startsWith(typed)?'back':null;
+    const shifted=next&&next!=='back'&&KEYS[1].join('').includes(next);
+    keys.querySelectorAll('[data-k]').forEach(b=>b.classList.toggle('next',next!=null&&(b.dataset.k===next||b.dataset.k==='shift'&&shifted!==W.shift&&next!=='back'&&next!==' ')));
+  };
+  box.oninput=()=>{W.text=box.value;hint()};
+  const redraw=()=>{const y=window.scrollY;render();scrollTo(0,y)};
+  if(keys)keys.onclick=e=>{
+    const b=e.target.closest('[data-k]');if(!b)return;
+    const k=b.dataset.k;
+    if(k==='shift'){W.shift=!W.shift;keys.outerHTML=keyboard();return AFTER.handwriting()}
+    const from=box.selectionStart,to=box.selectionEnd;
+    if(k==='back')box.setRangeText('',from===to?Math.max(0,from-1):from,to,'end');
+    else box.setRangeText(k,from,to,'end');
+    W.text=box.value;
+    // like a phone keyboard, shift lasts for one letter
+    if(W.shift){W.shift=false;keys.outerHTML=keyboard();return AFTER.handwriting()}
+    hint();
+  };
+  const move=step=>{W.di=(W.di+step+W.list.length)%W.list.length;W.text='';W.result=null;W.shift=false;render();say(dictationItem())};
+  $('#dnext').onclick=()=>move(1);$('#dprev').onclick=()=>move(-1);
+  $('#dkeys').onclick=()=>{W.keys=!W.keys;redraw()};
+  $('#dhint').onclick=()=>{W.hint=!W.hint;redraw()};
+  $('#dcheck').onclick=()=>{
+    if(!box.value.trim())return box.focus();
+    W.text=box.value;W.result=spellCheck(dictationItem(),box.value);
+    keepScore(`dict:${dictationItem()}`,W.result.score);redraw();
+  };
+  hint();
+};
+// canvas size follows the screen, so redraw after a phone is turned
+let padWidth=window.innerWidth;
+addEventListener('resize',()=>{if(window.innerWidth!==padWidth){padWidth=window.innerWidth;if(route()==='handwriting'&&!chip)render()}});
+const homeBeforeWriting=V.home;
+V.home=()=>homeBeforeWriting().replace('<h1>Your path</h1>',()=>`<a class="card writelink" href="#handwriting"><b>✍️ ฝึกเขียนและพิมพ์ · Writing</b><span class="small">เขียนตามเส้นประ · เขียนตามคำบอก · ตรวจคำผิด</span></a><h1>Your path</h1>`);
 
 /* ---------- show or hide what is typed in password boxes ---------- */
 function eyes(){
