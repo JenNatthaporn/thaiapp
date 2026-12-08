@@ -160,6 +160,7 @@ canvas.pad{width:100%;max-width:100%;height:clamp(170px,30vh,300px);aspect-ratio
 .ico{width:1.25em;height:1.25em;vertical-align:-.25em;display:inline-block;fill:none!important;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .seg:has(small) button{border-radius:999px;font-size:.9rem;padding:8px 4px;white-space:nowrap}.seg:has(small) .ico{width:1.1em;height:1.1em;margin-right:-2px}
 .drow{display:flex;justify-content:space-between;gap:12px;border-bottom:2px dashed #9db0ff;padding:6px 0}.dstats{display:flex;gap:8px}.dstats span{flex:1;text-align:center;border-radius:20px;padding:10px 4px;background:#ffd56b;color:#17122b;font-size:.85rem}.dstats span:nth-child(2){background:#9db0ff}.dstats span:nth-child(3){background:#ff9ed2}.dstats b{display:block;font-size:1.8rem}#dnote{width:100%;box-sizing:border-box}.diarylink{display:block;text-align:center;padding:12px;border-radius:999px;border:2px solid #9db0ff;text-decoration:none;color:inherit;font-weight:700}
+.enplan{display:flex;flex-direction:column;gap:8px}.ennow{display:flex;flex-direction:column;gap:4px;padding:14px 18px;border-radius:24px;background:#c9adff;color:#17122b}.quest{display:flex;justify-content:space-between;width:100%;border-radius:999px;border:2px solid #9db0ff;padding:10px 18px}.quest.done{background:#7fe0a2;border-color:#7fe0a2;color:#17122b}.ennow .bar{flex:none;height:10px;border-radius:999px;background:#fff;overflow:hidden}.ennow .bar i{display:block;height:100%;background:#17122b}button.quest:disabled,.seg:has(small) button:disabled{opacity:.45}
 </style>
 </head>
 <body>
@@ -2328,10 +2329,23 @@ AFTER.english=()=>{
   on('[data-en]',b=>{
     sayEn(b.dataset.en);
     const w=b.dataset.heard;
-    if(w&&!(S.enHeard||{})[w]){(S.enHeard=S.enHeard||{})[w]=1;mark('practice',1);redo()}
+    if(w){
+      const fresh=!(S.enHeard||{})[w],today=!enToday().words[w];
+      if(fresh)(S.enHeard=S.enHeard||{})[w]=1;
+      if(today){enToday().words[w]=1;save()}
+      if(fresh)mark('practice',1);
+      if(fresh||today)redo();
+    }
   });
   on('[data-topic]',b=>{EN.topic=+b.dataset.topic;EN.line=0;fresh();redo()});
-  on('[data-tile]',b=>{EN.picked.push(+b.dataset.tile);redo()});
+  on('[data-tile]',b=>{
+    EN.picked.push(+b.dataset.tile);
+    const lines=ENG[EN.topic].lines,n=EN.line%lines.length,words=lines[n][0].split(' ');
+    if(EN.picked.length===words.length&&EN.picked.map(k=>words[k]).join(' ')===lines[n][0]){enDone('enBuilt','build',EN.topic+':'+n);mark('practice',2)}
+    redo();
+  });
+  on('#eread',()=>{enDone('enMail','mail','all');mark('practice',3);redo()});
+  on('#eskip',()=>{S.enSkipSpeak=1;save();redo()});
   on('#eundo',()=>{EN.picked.pop();redo()});
   on('#enext',()=>{EN.line++;fresh();redo();if(EN.line%ENG[EN.topic].lines.length===0)partDone()});
   on('#eagain',()=>{EN.words=null;render()});
@@ -2339,7 +2353,8 @@ AFTER.english=()=>{
     const Rec=window.SpeechRecognition||window.webkitSpeechRecognition,i=+b.dataset.mic,key=EN.topic+':'+i,out=b.closest('.card').querySelector('[role=status]');
     const r=new Rec();r.lang='en-US';let got=false;
     r.onresult=e=>{got=true;const t=e.results[0][0].transcript,n=enScore(ENG[+key.split(':')[0]].lines[i][0],t);
-      out.textContent=EN.heard[key]=`ได้ยินว่า “${t}” · ${n} คะแนน${n>=80?' เยี่ยม':' ลองอีกครั้ง'}`};
+      out.textContent=EN.heard[key]=`ได้ยินว่า “${t}” · ${n} คะแนน${n>=60?' ผ่าน':' ลองอีกครั้ง'}`;
+      if(n>=60){enDone('enSpoken','speak',key);mark('practice',2);redo()}};
     r.onerror=()=>{got=true;out.textContent='ฟังไม่ได้ ตรวจว่าอนุญาตให้ใช้ไมโครโฟนแล้ว'};
     r.onend=()=>{if(!got)out.textContent='ไม่ได้ยินเสียง ลองอีกครั้ง'};
     window.speechSynthesis&&speechSynthesis.cancel();out.textContent='กำลังฟัง… พูดได้เลย';
@@ -2558,6 +2573,51 @@ V.notebook=()=>diaryPage()+notebookBeforeDiary();
 AFTER.notebook=()=>{
   if(notebookBeforeDiaryAfter)notebookBeforeDiaryAfter();
   $('#dnote').oninput=e=>{diaryDay(dayKey(new Date())).note=e.target.value;save()};
+};
+
+/* ---------- English: steps in order, and quests for the day ---------- */
+function enToday(){
+  const k=dayKey(new Date());S.enDaily=S.enDaily||{};
+  return S.enDaily[k]||(S.enDaily[k]={words:{},speak:{},build:{},mail:{},test:{}});
+}
+function enDone(store,quest,key){(S[store]=S[store]||{})[key]=1;enToday()[quest][key]=1;save()}
+const enKeys=o=>Object.keys(o||{}).length;
+// [name, English, what to do, done so far, needed]
+const enSteps=()=>[
+  ['คำศัพท์','Words','กดฟังคำศัพท์ให้ครบ 24 คำ',enKeys(S.enHeard),24],
+  ['พูด','Speak','พูดตามให้ผ่าน 8 ประโยค',S.enSkipSpeak?8:enKeys(S.enSpoken),8],
+  ['เรียงคำ','Build','เรียงประโยคให้ถูก 8 ข้อ',enKeys(S.enBuilt),8],
+  ['อีเมล','Email','อ่านแบบอีเมลแล้วกดยืนยัน',enKeys(S.enMail),1],
+  ['ทดสอบ','Test','ไวยากรณ์ให้ได้ 80 คะแนน',(S.docBest||{}).engrammar||0,80]
+];
+const enPassed=i=>{const x=enSteps()[i];return x[3]>=x[4]};
+const enOpen=i=>!!S.free||i===0||enSteps().slice(0,i).every((_,k)=>enPassed(k));
+const enNext=()=>{const i=enSteps().findIndex((_,k)=>!enPassed(k));return i<0?4:i};
+const EN_QUESTS=[['words','ฟังคำศัพท์ 5 คำ',5,0],['speak','พูดตาม 3 ประโยค',3,1],['build','เรียงประโยค 3 ข้อ',3,2],['test','ทำแบบทดสอบ 1 ชุด',1,4]];
+function enPlan(){
+  const d=enToday(),i=enNext(),x=enSteps()[i];
+  // a quest whose step is still locked is shown as locked
+  const quests=EN_QUESTS.map(([k,t,need,step])=>{const n=Math.min(need,enKeys(d[k])),open=enOpen(step);
+    return `<button type="button" class="quest${n>=need?' done':''}" data-chip="${step}" ${open?'':'disabled'}><span>${n>=need?'✓ ':open?'':'🔒 '}${t}</span><b>${n}/${need}</b></button>`}).join('');
+  return `<div class="enplan"><div class="ennow"><b>ด่าน ${i+1}/5 · ${x[0]}</b><span>${enSteps().every((_,k)=>enPassed(k))?'ครบทุกด่านแล้ว เก่งมาก':x[2]+' ('+Math.min(x[3],x[4])+'/'+x[4]+')'}</span>${bar(Math.min(100,x[3]/x[4]*100))}</div>
+    <b>เควสวันนี้ · Today’s quests</b>${quests}</div>`;
+}
+const englishBeforeSteps=V.english,englishBeforeStepsAfter=AFTER.english;
+V.english=()=>{
+  if(chip>4||!enOpen(chip))chip=enNext();
+  let html=englishBeforeSteps().replace('<div class="seg">',()=>enPlan()+'<div class="seg">');
+  enSteps().forEach(([th],i)=>{
+    html=html.replace(new RegExp('(<button type="button" )(data-chip="'+i+'" aria-pressed="[a-z]+"><span>)'),(m,a,b)=>a+(enOpen(i)?'':'disabled ')+b+(enOpen(i)?(enPassed(i)?'✓ ':''):'🔒 '));
+  });
+  const extra=chip===3?`<button type="button" class="primary full" id="eread">${enPassed(3)?'✓ อ่านแล้ว':'อ่านเข้าใจแล้ว · I have read these'}</button>`
+    :chip===1&&!enPassed(1)?'<button type="button" class="full" id="eskip">ใช้ไมค์ไม่ได้ ข้ามด่านนี้ · Skip speaking</button>':'';
+  return extra?html.replace('<div class="card stack friends">',()=>extra+'<div class="card stack friends">'):html;
+};
+AFTER.english=()=>{englishBeforeStepsAfter()};
+const logPartBeforeSteps=logPart;
+logPart=(right,total)=>{
+  logPartBeforeSteps(right,total);
+  if(route()==='english'){enToday().test['t'+Date.now()]=1;save()}
 };
 
 /* ---------- line icons instead of emoji, wherever they appear ---------- */
