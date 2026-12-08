@@ -290,6 +290,9 @@ dialog.bk-view::backdrop{background:#000a}
 .bk .bk-cover .bk-label{padding:8px 4px}.bk-face .pal{width:68px;height:68px;transform:rotate(-8deg)}
 .bk-cover[aria-pressed=true] .bk-face .pal{transform:rotate(8deg) scale(1.1)}
 .bk-lid .pal{width:90px;margin-bottom:14px}
+
+.arrowbtn{display:inline-flex!important;align-items:center;justify-content:center;padding:0!important;line-height:0;flex:none;min-width:44px;min-height:44px}
+.arrowbtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 </style>
 </head>
 <body>
@@ -2988,6 +2991,18 @@ function twoLines(){
   });
 }
 if(typeof MutationObserver==='function'&&document.body)new MutationObserver(twoLines).observe(document.body,{childList:true,subtree:true});
+
+/* ---------- arrow buttons: drawn, so they sit exactly in the middle ---------- */
+const ARROWS={'‹':'M15 5l-7 7 7 7','›':'M9 5l7 7-7 7','→':'M4 12h16M13 5l7 7-7 7'};
+function drawArrows(){
+  document.querySelectorAll('button,a,.db-next em').forEach(el=>{
+    const d=el.childElementCount?'':ARROWS[el.textContent.trim()];
+    if(!d)return;
+    el.classList.add('arrowbtn');
+    el.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>';
+  });
+}
+if(typeof MutationObserver==='function'&&document.body){new MutationObserver(drawArrows).observe(document.body,{childList:true,subtree:true});drawArrows()}
 
 /* ---------- line icons instead of emoji, wherever they appear ---------- */
 const ICONS={
