@@ -137,6 +137,7 @@ canvas.pad{width:100%;max-width:100%;height:clamp(170px,30vh,300px);aspect-ratio
 .gender .row{display:flex;gap:8px}.gender .row button{flex:1;min-height:48px}.gender.ask{border:3px solid currentColor}.gender.saved{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .seg button{min-width:0}.docline{border-bottom:1px solid rgba(128,128,128,.25);padding:8px 0}.docline summary{cursor:pointer;line-height:1.8}.docline summary.th,.docline p.th{font-size:1.15rem}.saywrite p.mine{font-weight:700}.quiz fieldset{border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:6px}.quiz legend{padding:0 0 6px}.quiz button.good{background:var(--mint,#7be08c);color:#111}.quiz button.wrong{background:#ffb4a8;color:#111}
 .seg button small{display:block;font-size:.72rem;font-weight:500;opacity:.75}.why{line-height:1.6}
+.seg button{padding-left:6px;padding-right:6px}.seg button:has(small:nth-child(1)){font-size:.82rem;white-space:nowrap}.seg button small{font-size:.68rem}
 </style>
 </head>
 <body>
@@ -2066,6 +2067,21 @@ const BLENDS=[
 ['อักษรนำออกเสียง · Leading consonant you do hear','Read the first letter with a short “a”; the second syllable takes the tone class of the first letter.','สนุก:sà-nùk:fun;ตลาด:tà-làat:market;ขนม:khà-nǒm:snack;ถนน:thà-nǒn:road;สมัคร:sà-màk:to apply;ผลิต:phà-lìt:to produce','Thai slips a short “a” between two consonants that cannot cluster. The second letter has no class twin, so it follows the leader’s class.']
 ]
 ];
+// silent letters (การันต์)
+const KARAN=[
+['การันต์ · One silent letter','The mark ◌์ (ไม้ทัณฑฆาต) sits on a letter you do not say. That silent letter is called การันต์.','อาจารย์:aa-chaan:teacher;เบอร์:boe:phone number;สัปดาห์:sàp-daa:week;วันเสาร์:wan sǎo:Saturday;รถยนต์:rót-yon:car','Borrowed words keep the spelling of the original language, so readers can see where they came from. The mark says “write it, do not say it”.'],
+['ไม่ออกเสียงหลายตัว · More than one','One ◌์ can silence the letters right before it too.','จันทร์:chan:Monday, moon;ศาสตร์:sàat:field of study;สิทธิ์:sìt:right, entitlement;กษัตริย์:kà-sàt:king','The original word ended in a group of sounds that Thai cannot say at the end of a syllable, so the whole tail is kept in writing only.'],
+['การันต์กลางคำ · In the middle','Mostly in English words: the silent letter is inside the word.','ฟาร์ม:faam:farm;คอร์ส:kháwt:course;ชอล์ก:cháwk:chalk','The English spelling has an r or l that Thai does not pronounce there.'],
+['ไม่มี ◌์ แต่ไม่ออกเสียง · Silent without the mark','No sign warns you. Learn these as whole words.','บัตร:bàt:card;สมัคร:sà-màk:to apply;สามารถ:sǎa-mâat:to be able;เหตุ:hèet:cause;ชาติ:châat:nation','These are old, very common spellings from Pali and Sanskrit that were never given the mark.']
+];
+// [question, [right, wrong, wrong], why]
+const KARAN_QUIZ=[
+['In <span class="th">อาจารย์</span>, which letter is silent?',['ย','ร','จ'],'ย carries ◌์. ร is the final and sounds like “n”.'],
+['How do you say <span class="th">จันทร์</span>?',['chan','chan-thá','chan-thon'],'◌์ silences both ท and ร.'],
+['Which word has a silent letter but no ◌์?',['บัตร','เบอร์','ฟาร์ม'],'In บัตร the ร is silent and nothing marks it.'],
+['What does ◌์ tell you?',['Do not say this letter','Say it with a high tone','Say it twice'],'It is the silencing mark, not a tone mark. ๆ is the one that repeats.'],
+['Which is the correct spelling of “week”?',['สัปดาห์','สัปดา','สับดาห'],'The silent ห์ is part of the spelling even though you never hear it.']
+];
 const BKIND=['ควบแท้ · True cluster','ควบไม่แท้ · Silent ร','ทร = ซ · ทร sounds “s”','ห นำ · Silent ห','อ นำ · Silent อ','อักษรนำ · Leading letter you hear'];
 const BWHY=['you hear both consonants together in one beat.','the ร is written but not said; you only hear the first consonant.','in this word ทร is read as one “s” sound.','ห is silent and only changes the tone.','อ is silent; it is one of the four อย words.','you say the first letter with a short “a”, then the second syllable.'];
 // [word, index of its kind]
@@ -2081,14 +2097,14 @@ function blendQuiz(){
 const blendCards=list=>list.map(([title,how,words,why])=>`<div class="card stack"><div><b>${title}</b>${how?`<p class="small mute">${how}</p>`:''}${why?`<p class="small why">💡 <b>ทำไม · Why:</b> ${why}</p>`:''}</div>
   ${words?words.split(';').map(x=>{const [th,r,en]=x.split(':');return `<p><button type="button" data-say="${th}" aria-label="ฟัง ${th}">🔊</button> <b class="th">${th}</b> <span class="small mute">${r} · ${en}</span></p>`}).join(''):''}</div>`).join('');
 V.blends=()=>`<div class="top"><a class="back" href="#home" aria-label="Back">‹</a><h1>ควบกล้ำ · Clusters</h1></div>
-  <div class="seg">${[['ควบแท้','Clusters'],['ไม่แท้ ทร','Silent ร'],['ห อ นำ','Leading'],['ทดสอบ','Quiz']].map(([th,en],i)=>`<button type="button" data-chip="${i}" aria-pressed="${i===chip}"><span>${th}<small lang="en">${en}</small></span></button>`).join('')}</div>
-  ${chip===3?blendQuiz():blendCards(BLENDS[chip]||BLENDS[0])}`;
+  <div class="seg">${[['ควบแท้','Clusters'],['ไม่แท้ ทร','Silent ร'],['ห อ นำ','Leading'],['การันต์','Silent'],['ทดสอบ','Quiz']].map(([th,en],i)=>`<button type="button" data-chip="${i}" aria-pressed="${i===chip}"><span>${th}<small lang="en">${en}</small></span></button>`).join('')}</div>
+  ${chip===4?blendQuiz():chip===3?blendCards(KARAN)+quizBox(KARAN_QUIZ,'karan'):blendCards(BLENDS[chip]||BLENDS[0])}`;
 AFTER.blends=()=>{
   AFTER.documents();
   const again=$('#bagain');if(again)again.onclick=()=>{BQ.list=null;render()};
 };
 const homeBeforeBlends=V.home;
-V.home=()=>homeBeforeBlends().replace('<h1>Your path</h1>',()=>`<a class="card writelink" href="#blends"><b>🔤 ควบกล้ำ · อักษรนำ</b><span class="small">ควบแท้ · ไม่แท้ · ทร · รร · ห นำ · อ นำ</span></a><h1>Your path</h1>`);
+V.home=()=>homeBeforeBlends().replace('<h1>Your path</h1>',()=>`<a class="card writelink" href="#blends"><b>🔤 ควบกล้ำ · อักษรนำ</b><span class="small">ควบแท้ · ไม่แท้ · ทร · รร · ห นำ · อ นำ · การันต์</span></a><h1>Your path</h1>`);
 
 /* ---------- show or hide what is typed in password boxes ---------- */
 function eyes(){
