@@ -301,6 +301,7 @@ dialog.bk-view::backdrop{background:#000a}
 .remind-time{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:700}
 .remind-time input{width:auto;border:0;border-radius:999px;padding:8px 14px;background:#fff;color:#140f1f;font:inherit}
 .remind button{border-radius:999px;background:#fff;color:#140f1f;border-color:#fff}.remind button.primary{background:#0d0c11;border-color:#0d0c11;color:#fff}
+.langhint{border-radius:999px;padding:8px 16px}
 </style>
 </head>
 <body>
@@ -603,14 +604,17 @@ notebook(){
   <details class="card"><summary>Back up or move to another phone</summary><div class="stack"><p class="small mute">Words stay on this device. Copy this text to keep a backup. To restore, paste a backup and press Restore.</p><textarea id="backup" rows="4" aria-label="Backup text">${esc(JSON.stringify(S.words))}</textarea><div class="row"><button id="copy">Copy</button><button id="restore">Restore</button><span id="bmsg" aria-live="polite"></span></div></div></details>`}
 };
 
-/* ---------- page behaviour ---------- */
-const AFTER={
-home(){
-  $('#me').onclick=window.openProfile=()=>{const d=$('#dlg');
+// opens from any page, so it cannot depend on the home page having been drawn
+function openProfile(){const d=$('#dlg');
     d.innerHTML=`<form class="stack" id="pf"><div class="item"><div><h2>Your profile</h2></div><button type="button" class="say" data-close aria-label="Close">✕</button></div><div class="idcard small">Account ID<br><b>${esc(read('thaiwork_session',''))}</b></div><button type="button" id="cpid">Copy ID</button><label for="pn">Your name</label><input id="pn" maxlength="20" value="${esc(S.name||'')}"><label for="pp">Photo (optional, stays on this device)</label><input id="pp" type="file" accept="image/*"><button class="primary full">Save</button><button type="button" class="full" id="out">Log out</button></form>`;
     addLangChoice(d);d.showModal();let photo=S.photo;$('#out').onclick=logout;$('#cpid').onclick=e=>copyText(e.target,read('thaiwork_session',''));
     $('#pp').onchange=e=>{const f=e.target.files[0];if(!f)return;const img=new Image();img.onload=()=>{const c=document.createElement('canvas'),s=Math.min(img.width,img.height);c.width=c.height=128;c.getContext('2d').drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,128,128);photo=c.toDataURL('image/jpeg',.85);URL.revokeObjectURL(img.src)};img.src=URL.createObjectURL(f)};
-    $('#pf').onsubmit=e=>{e.preventDefault();S.name=$('#pn').value.trim();S.photo=photo;save();d.close();render()}};
+    $('#pf').onsubmit=e=>{e.preventDefault();S.name=$('#pn').value.trim();S.photo=photo;save();d.close();render()}}
+
+/* ---------- page behaviour ---------- */
+const AFTER={
+home(){
+  $('#me').onclick=openProfile;
   $('#theme').onclick=()=>{const r=document.documentElement,dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;r.dataset.theme=S.theme=dark?'light':'dark';save()};
   $('#find').onclick=()=>{const d=$('#dlg');
     d.innerHTML=`<div class="stack"><div class="item"><div><input id="fq" placeholder="Search Thai or English" aria-label="Search words"></div><button class="say" data-close aria-label="Close">✕</button></div><div class="stack" id="fr" style="min-height:50vh"></div></div>`;
@@ -2402,7 +2406,7 @@ function setLang(l){
   if(route()===to){chip=0;render()}else location.hash=to;
 }
 function addLangChoice(d){
-  d.firstElementChild.insertAdjacentHTML('afterbegin',`<div class="stack"><b>ภาษาที่ฝึก · I am practising</b>${langButtons(S.mode||'th')}</div>`);
+  d.querySelector('#pf .item').insertAdjacentHTML('afterend',`<div class="stack"><b>ภาษาที่ฝึก · I am practising</b>${langButtons(S.mode||'th')}</div>`);
   d.querySelectorAll('[data-mode-lang]').forEach(b=>b.onclick=()=>setLang(b.dataset.modeLang));
 }
 // first screen on a new device
@@ -2458,7 +2462,7 @@ function enTestPage(){
   }
   return `<h2>คำศัพท์ · Vocabulary</h2>${quizBox(EN.words,'enwords')}<h2>ไวยากรณ์ · Grammar</h2>${quizBox(EN.grammar,'engrammar')}<button type="button" class="full" id="eagain">ข้อชุดใหม่</button>`;
 }
-V.english=()=>`<div class="topbar"><button class="round avatar" id="me" aria-label="โปรไฟล์และเปลี่ยนภาษา · Profile">${S.photo?`<img src="${esc(S.photo)}" alt="">`:esc((S.name||'ก')[0])}</button><span class="small mute">แตะรูปเพื่อเปลี่ยนภาษา</span></div><h1 class="two">อังกฤษในที่ทำงาน<small lang="en">English at work</small></h1>
+V.english=()=>`<div class="topbar"><button class="round avatar" id="me" aria-label="โปรไฟล์และเปลี่ยนภาษา · Profile">${S.photo?`<img src="${esc(S.photo)}" alt="">`:esc((S.name||'ก')[0])}</button><button type="button" class="small langhint" onclick="openProfile()">แตะเพื่อเปลี่ยนภาษา</button></div><h1 class="two">อังกฤษในที่ทำงาน<small lang="en">English at work</small></h1>
   <div class="seg">${[['คำศัพท์','Words'],['พูด','Speak'],['เรียงคำ','Build'],['อีเมล','Email'],['ทดสอบ','Test']].map(([th,en],i)=>`<button type="button" data-chip="${i}" aria-pressed="${i===chip}"><span>${th}<small lang="en">${en}</small></span></button>`).join('')}</div>
   ${[enWordsPage,enSpeakPage,enBuildPage,enEmailPage,enTestPage][chip<5?chip:0]()}`;
 AFTER.english=()=>{
@@ -2610,7 +2614,7 @@ function bindFriends(root){
 const addLangBeforeChat=addLangChoice;
 addLangChoice=d=>{
   addLangBeforeChat(d);
-  d.firstElementChild.insertAdjacentHTML('afterbegin',`<div class="stack"><label class="switch"><input type="checkbox" id="cauto" ${S.chatOff?'':'checked'}> <span>แชทฝึกเด้งอัตโนมัติ · Automatic practice chats</span></label>${friendCard()}</div>`);
+  d.querySelector('#out').insertAdjacentHTML('beforebegin',`<div class="stack"><label class="switch"><input type="checkbox" id="cauto" ${S.chatOff?'':'checked'}> <span>แชทฝึกเด้งอัตโนมัติ · Automatic practice chats</span></label>${friendCard()}</div>`);
   d.querySelector('#cauto').onchange=e=>{S.chatOff=!e.target.checked;save()};
   bindFriends(d);
 };
