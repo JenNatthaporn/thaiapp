@@ -1482,17 +1482,20 @@ const thaiVoices=()=>window.speechSynthesis?speechSynthesis.getVoices().filter(v
 // neural and enhanced voices sound far more like a person than the basic ones
 const voiceScore=v=>[/natural|neural/i,/premium|enhanced|siri/i,/premwadee|niwat|achara/i,/google/i,/kanya|narisa/i].reduce((n,re,i)=>n+(re.test(v.name+' '+(v.voiceURI||''))?[100,80,40,30,10][i]:0),0);
 // AI voice from our own server, when it has one: same Thai accent on every phone
-let TTS=false,aiAudio=null;
+let TTS=false,aiAudio=null,REC={};
+// recorded files for common words; anything not listed uses the AI or device voice
+if(window.fetch)fetch('audio/list.json').then(r=>r.ok?r.json():{}).then(j=>{REC=j||{}}).catch(()=>{});
 const aiName=()=>read('thaiwork_ai','m')==='f'?'f':'m';
 function stopAI(){if(!aiAudio)return;aiAudio.onended=aiAudio.onerror=null;aiAudio.pause()}
 function speakOut(u){
   const device=()=>window.speechSynthesis.speak(u);
-  if(!TTS||u.lang!=='th-TH'||u.text.length>300)return device();
+  const file=u.lang==='th-TH'&&REC[u.text.trim()];
+  if(!file&&(!TTS||u.lang!=='th-TH'||u.text.length>300))return device();
   stopAI();aiAudio=aiAudio||new Audio();
   let failed=false;
   const fail=()=>{if(failed)return;failed=true;device()};
   aiAudio.onended=()=>u.onend&&u.onend();aiAudio.onerror=fail;
-  aiAudio.src='api/tts?v='+aiName()+'&t='+encodeURIComponent(u.text);
+  aiAudio.src=file?'audio/'+file:'api/tts?v='+aiName()+'&t='+encodeURIComponent(u.text);
   aiAudio.defaultPlaybackRate=aiAudio.playbackRate=thaiRate()/.9;
   const p=aiAudio.play();if(p)p.catch(e=>{if(e.name!=='AbortError')fail()});
 }
@@ -1504,7 +1507,7 @@ if(window.speechSynthesis){
 function thaiVoice(){
   if(TTS)return{ai:true,name:'AI'};
   const list=thaiVoices();
-  return list.find(v=>v.name===read('thaiwork_voice',''))||list.sort((a,b)=>voiceScore(b)-voiceScore(a))[0];
+  return list.find(v=>v.name===read('thaiwork_voice',''))||list.sort((a,b)=>voiceScore(b)-voiceScore(a))[0]||(Object.keys(REC).length?{ai:true,name:'REC'}:undefined);
 }
 const thaiRate=()=>+read('thaiwork_rate',.9)||.9;
 function voiceDialog(){

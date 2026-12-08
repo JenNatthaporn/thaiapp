@@ -288,6 +288,26 @@ function createApp(pool) {
       res.writeHead(405, { Allow: 'GET, HEAD' });
       return res.end();
     }
+    // recorded voice files; the strict name pattern keeps requests inside this folder
+    const rec = /^\/audio\/(\d{3}\.wav|list\.json)$/.exec(url);
+    if (rec) {
+      return fs.readFile(path.join(__dirname, 'public', 'audio', rec[1]), (err, file) => {
+        if (err) { res.writeHead(404); return res.end(); }
+        const head = {
+          'Content-Type': rec[1].endsWith('.wav') ? 'audio/wav' : 'application/json; charset=utf-8',
+          'Cache-Control': 'no-cache', 'Accept-Ranges': 'bytes', 'X-Content-Type-Options': 'nosniff'
+        };
+        const range = /^bytes=(\d+)-(\d*)$/.exec(req.headers.range || '');
+        if (range && +range[1] < file.length) {
+          const from = +range[1];
+          const to = Math.min(range[2] ? +range[2] : file.length - 1, file.length - 1);
+          res.writeHead(206, { ...head, 'Content-Range': `bytes ${from}-${to}/${file.length}`, 'Content-Length': to - from + 1 });
+          return res.end(file.subarray(from, to + 1));
+        }
+        res.writeHead(200, { ...head, 'Content-Length': file.length });
+        res.end(req.method === 'HEAD' ? undefined : file);
+      });
+    }
     if (url !== '/' && url !== '/index.html') {
       res.writeHead(404, { 'Content-Type': 'text/plain' });
       return res.end('Not found');
