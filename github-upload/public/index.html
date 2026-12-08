@@ -159,6 +159,7 @@ canvas.pad{width:100%;max-width:100%;height:clamp(170px,30vh,300px);aspect-ratio
 .chips.topics button .two small{font-size:.75rem}
 .ico{width:1.25em;height:1.25em;vertical-align:-.25em;display:inline-block;fill:none!important;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .seg:has(small) button{border-radius:999px;font-size:.9rem;padding:8px 4px;white-space:nowrap}.seg:has(small) .ico{width:1.1em;height:1.1em;margin-right:-2px}
+.drow{display:flex;justify-content:space-between;gap:12px;border-bottom:2px dashed #9db0ff;padding:6px 0}.dstats{display:flex;gap:8px}.dstats span{flex:1;text-align:center;border-radius:20px;padding:10px 4px;background:#ffd56b;color:#17122b;font-size:.85rem}.dstats span:nth-child(2){background:#9db0ff}.dstats span:nth-child(3){background:#ff9ed2}.dstats b{display:block;font-size:1.8rem}#dnote{width:100%;box-sizing:border-box}.diarylink{display:block;text-align:center;padding:12px;border-radius:999px;border:2px solid #9db0ff;text-decoration:none;color:inherit;font-weight:700}
 </style>
 </head>
 <body>
@@ -382,7 +383,7 @@ function quiz(id,make){
     if(n===items.length){
       S.best[id]=Math.max(S.best[id]||0,Math.round(right/n*100));mark(id==='daily'?'daily':'quiz',right*diff()[3]);
       box.innerHTML=`<div class="stack"><div class="huge">${right}/${n}</div><p>${right/n>=.8?'Great. You are ready for the next step.':'Aim for 8 out of 10, then move on.'}</p><button class="primary full" id="again">Practise again</button><a href="#home">${right/n>=.8&&stepNo(route())>=0?'Open the next step on my path':'Back to my path'}</a></div>`;
-      $('#again').onclick=()=>quiz(id,make);return}
+      logPart(right,n);$('#again').insertAdjacentHTML('afterend',shareDayButton(dayKey(new Date())));$('#again').onclick=()=>quiz(id,make);return}
     const it=items[n];
     box.innerHTML=`<div class="stack"><div class="row">${bar(n/items.length*100)}<span class="small mute">${n+1}/${items.length}</span></div><div class="huge">${esc(it.q)}</div><div class="item"><div>${esc(it.ask)}</div>${it.speak?sp(it.speak):''}</div><div class="options" id="opts">${it.options.map(o=>`<button>${esc(o)}</button>`).join('')}</div><div id="after" class="stack" aria-live="polite"></div></div>`;
     $('#opts').onclick=e=>{const b=e.target.closest('button');if(!b)return;
@@ -2053,7 +2054,7 @@ AFTER.documents=()=>{
       if(!ok)b.classList.add('wrong');
       if(done===sets.length){
         const score=Math.round(right/sets.length*100),key=box.dataset.quiz;
-        S.docBest=S.docBest||{};S.docBest[key]=Math.max(S.docBest[key]||0,score);save();partDone();
+        S.docBest=S.docBest||{};S.docBest[key]=Math.max(S.docBest[key]||0,score);save();logPart(right,sets.length);if(!box.querySelector('[data-diaryshare]'))box.insertAdjacentHTML('beforeend',shareDayButton(dayKey(new Date())));partDone();
         box.querySelector('[role=status]').textContent=`ได้ ${right}/${sets.length} · Score ${score}`;
       }
     }));
@@ -2446,7 +2447,7 @@ async function shareProgress(button){
   catch(e){done(APP_URL)}
 }
 const friendCard=()=>`<div class="card stack friends"><button type="button" class="full" data-share>📤 แชร์ให้เพื่อน · Share with a friend</button>
-  <button type="button" class="full" data-chatnow>💬 ลองแชทฝึก · Try a practice chat</button></div>`;
+  <a class="full diarylink" href="#notebook">📖 ไดอารี่การเรียน · My diary</a><button type="button" class="full" data-chatnow>💬 ลองแชทฝึก · Try a practice chat</button></div>`;
 function bindFriends(root){
   root.querySelectorAll('[data-share]').forEach(b=>b.onclick=()=>shareProgress(b));
   root.querySelectorAll('[data-chatnow]').forEach(b=>b.onclick=startChat);
@@ -2463,6 +2464,101 @@ V.home=()=>homeBeforeChat().replace('<h1>Your path</h1>',()=>friendCard()+'<h1>Y
 AFTER.home=()=>{homeBeforeChatAfter();bindFriends($('#main'))};
 V.english=()=>englishBeforeChat()+friendCard();
 AFTER.english=()=>{englishBeforeChatAfter();bindFriends($('#main'))};
+
+/* ---------- learning diary: what was done each day, a note, and a picture to share ---------- */
+const diaryDay=k=>{S.diary=S.diary||{};return S.diary[k]||(S.diary[k]={done:[],note:''})};
+function partName(){
+  const h=$('#main h1');
+  return (h&&h.childNodes[0]&&h.childNodes[0].textContent.trim())||route();
+}
+// one line per part per day, keeping the best score
+function logPart(right,total){
+  const d=diaryDay(dayKey(new Date())),name=partName(),score=Math.round(right/total*100);
+  const old=d.done.find(x=>x[0]===name);
+  if(old)old[1]=Math.max(old[1],score);else d.done.push([name,score]);
+  S.days=S.days||{};S.days[dayKey(new Date())]=1;save();
+}
+function dayFacts(k){
+  const d=(S.diary||{})[k]||{done:[],note:''};
+  return {done:d.done,note:d.note,points:((S.log||{})[k]||{}).pts||0,mins:Math.round(sum((S.time||{})[k])/60)};
+}
+const niceDay=k=>parseDay(k).toLocaleDateString('th-TH',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+const shareDayButton=(k,label)=>`<button type="button" class="primary full" data-diaryshare="${k}">📤 ${label||'แชร์ไดอารี่วันนี้ · Share today'}</button>`;
+function wrapLines(c,text,width){
+  const parts=typeof Intl.Segmenter==='function'?[...new Intl.Segmenter('th',{granularity:'word'}).segment(text)].map(x=>x.segment):[...text];
+  const lines=[''];
+  for(const p of parts){
+    if(c.measureText(lines[lines.length-1]+p).width>width&&lines[lines.length-1])lines.push('');
+    lines[lines.length-1]+=p;
+  }
+  return lines;
+}
+function diaryPicture(k,withNote){
+  const f=dayFacts(k),cv=document.createElement('canvas');cv.width=1080;cv.height=1350;
+  const c=cv.getContext('2d'),font=(px,w)=>c.font=`${w||600} ${px}px Sarabun, sans-serif`;
+  const box=(x,y,w,h,col)=>{c.fillStyle=col;c.beginPath();if(c.roundRect)c.roundRect(x,y,w,h,44);else c.rect(x,y,w,h);c.fill()};
+  c.fillStyle='#fff';c.fillRect(0,0,1080,1350);
+  box(40,40,1000,250,'#c9adff');
+  c.fillStyle='#17122b';font(62,800);c.fillText('ไดอารี่การเรียน',90,135);
+  font(34);c.fillText('My learning diary · '+(S.name||'Learner'),90,192);c.fillText(niceDay(k),90,248);
+  [[f.points,'คะแนน · points','#ffd56b'],[f.mins,'นาที · minutes','#9db0ff'],[streakDays(),'วันต่อเนื่อง · streak','#ff9ed2']].forEach(([v,t,col],i)=>{
+    const x=40+i*340;box(x,320,320,220,col);
+    c.fillStyle='#17122b';c.textAlign='center';font(100,800);c.fillText(String(v),x+160,440);font(28);c.fillText(t,x+160,500);c.textAlign='left';
+  });
+  c.fillStyle='#17122b';font(44,800);c.fillText('วันนี้ฝึก · Practised',70,630);
+  let y=700;
+  if(!f.done.length){font(34);c.fillStyle='#666';c.fillText('ยังไม่มีแบบทดสอบที่ทำจบ',70,y);y+=60}
+  f.done.slice(-6).forEach(([name,score])=>{
+    c.strokeStyle='#9db0ff';c.lineWidth=3;c.beginPath();c.moveTo(70,y+20);c.lineTo(1010,y+20);c.stroke();
+    c.fillStyle='#17122b';font(36);c.fillText(wrapLines(c,name,720)[0],70,y);
+    c.textAlign='right';font(36,800);c.fillText(score+'%',1010,y);c.textAlign='left';y+=70;
+  });
+  if(withNote&&f.note){
+    font(34);const lines=wrapLines(c,f.note.replace(/\s+/g,' '),880).slice(0,4);
+    box(40,y,1000,70+lines.length*52,'#d9f5e3');c.fillStyle='#17122b';
+    lines.forEach((l,i)=>c.fillText(l,90,y+70+i*52));
+  }
+  c.fillStyle='#17122b';font(34,800);c.fillText('Thai for Work',70,1260);font(30);c.fillText(APP_URL,70,1305);
+  return cv;
+}
+async function shareDay(k,button){
+  const tick=$('#dnote-share'),withNote=!!(tick&&tick.checked),f=dayFacts(k);
+  const text=`ไดอารี่การเรียน ${niceDay(k)}: ${f.points} คะแนน ${f.mins} นาที · My Thai for Work diary`;
+  const cv=diaryPicture(k,withNote);
+  const blob=await new Promise(done=>cv.toBlob(done,'image/png'));
+  const file=new File([blob],'learning-diary-'+k+'.png',{type:'image/png'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+    try{await navigator.share({files:[file],text:text+' '+APP_URL})}catch(e){}
+    return;
+  }
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file.name;
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+  button.textContent='✓ บันทึกรูปแล้ว ส่งรูปนี้ให้เพื่อนได้ · Picture saved';
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest&&e.target.closest('[data-diaryshare]');
+  if(b)shareDay(b.dataset.diaryshare,b);
+});
+function diaryPage(){
+  const today=dayKey(new Date()),f=dayFacts(today);
+  const rows=list=>list.length?list.map(([n,s])=>`<p class="drow"><span>${esc(n)}</span><b>${s}%</b></p>`).join(''):'<p class="small mute">ทำแบบทดสอบจบหนึ่งชุด แล้วจะขึ้นที่นี่ · Finish a quiz and it appears here</p>';
+  const past=[...new Set([...Object.keys(S.diary||{}),...Object.keys(S.log||{})])].filter(k=>k!==today).sort((a,b)=>parseDay(b)-parseDay(a)).slice(0,14);
+  return `<h1 class="two">ไดอารี่การเรียน<small lang="en">My learning diary</small></h1>
+  <div class="card stack diary"><b>${niceDay(today)}</b>
+    <div class="dstats"><span><b>${f.points}</b>คะแนน</span><span><b>${f.mins}</b>นาที</span><span><b>${streakDays()}</b>วันต่อเนื่อง</span></div>
+    ${rows(f.done)}
+    <label for="dnote">บันทึกของฉัน · My note</label>
+    <textarea id="dnote" rows="3" maxlength="200" placeholder="วันนี้ได้เรียนอะไร">${esc(f.note)}</textarea>
+    <label class="switch"><input type="checkbox" id="dnote-share"> <span>แนบบันทึกนี้ในรูปที่แชร์ · Include my note</span></label>
+    ${shareDayButton(today)}</div>
+  ${past.length?`<h2>วันก่อนๆ · Earlier days</h2>${past.map(k=>{const d=dayFacts(k);return `<details class="card"><summary><b>${niceDay(k)}</b><br><span class="small mute">${d.points} คะแนน · ${d.mins} นาที</span></summary><div class="stack">${rows(d.done)}${d.note?`<p>${esc(d.note)}</p>`:''}${shareDayButton(k,'แชร์วันนี้ให้เพื่อน · Share this day')}</div></details>`}).join('')}`:''}`;
+}
+const notebookBeforeDiary=V.notebook,notebookBeforeDiaryAfter=AFTER.notebook;
+V.notebook=()=>diaryPage()+notebookBeforeDiary();
+AFTER.notebook=()=>{
+  if(notebookBeforeDiaryAfter)notebookBeforeDiaryAfter();
+  $('#dnote').oninput=e=>{diaryDay(dayKey(new Date())).note=e.target.value;save()};
+};
 
 /* ---------- line icons instead of emoji, wherever they appear ---------- */
 const ICONS={
