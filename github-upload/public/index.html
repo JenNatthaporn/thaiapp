@@ -136,6 +136,7 @@ canvas.pad{width:100%;max-width:100%;height:clamp(170px,30vh,300px);aspect-ratio
 .readbtn{align-self:center;margin:4px auto;display:block;min-height:44px;font-size:.95rem}
 .gender .row{display:flex;gap:8px}.gender .row button{flex:1;min-height:48px}.gender.ask{border:3px solid currentColor}.gender.saved{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .seg button{min-width:0}.docline{border-bottom:1px solid rgba(128,128,128,.25);padding:8px 0}.docline summary{cursor:pointer;line-height:1.8}.docline summary.th,.docline p.th{font-size:1.15rem}.saywrite p.mine{font-weight:700}.quiz fieldset{border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:6px}.quiz legend{padding:0 0 6px}.quiz button.good{background:var(--mint,#7be08c);color:#111}.quiz button.wrong{background:#ffb4a8;color:#111}
+.seg button small{display:block;font-size:.72rem;font-weight:500;opacity:.75}.why{line-height:1.6}
 </style>
 </head>
 <body>
@@ -1713,9 +1714,9 @@ function dictationPage(){
     ${W.keys?keyboard():''}
   </div>`;
 }
-V.handwriting=()=>`<div class="top"><a class="back" href="#home" aria-label="Back">‹</a><h1>ฝึกเขียนและพิมพ์</h1></div>
+V.handwriting=()=>`<div class="top"><a class="back" href="#home" aria-label="Back">‹</a><h1>ฝึกเขียนและพิมพ์ · Writing</h1></div>
   <p class="small mute">${writeSummary()}</p>
-  <div class="seg">${['✍️ เขียนตามเส้นประ','⌨️ เขียนตามคำบอก'].map((t,i)=>`<button type="button" data-chip="${i}" aria-pressed="${i===chip}">${t}</button>`).join('')}</div>
+  <div class="seg">${[['✍️ เขียนตามเส้นประ','Trace'],['⌨️ เขียนตามคำบอก','Dictation']].map(([th,en],i)=>`<button type="button" data-chip="${i}" aria-pressed="${i===chip}"><span>${th}<small lang="en">${en}</small></span></button>`).join('')}</div>
   ${chip?dictationPage():tracePage()}`;
 function bindPad(){
   const c=$('#pad');if(!c||!c.getContext||!c.clientWidth)return;
@@ -1916,11 +1917,11 @@ const LAYOUT=[
 ['ขอแสดงความนับถือ','Yours sincerely, then signature, (full name) and position','คำลงท้าย']
 ];
 const PATTERN_QUIZ=[
-['Which phrase opens with a reason?',['เนื่องด้วย…','จึงเรียนมา…','ขอแสดงความนับถือ']],
-['Your manager already told you something, and you refer back to it:',['ตามที่ท่านได้แจ้ง… นั้น','เรียน ท่านที่แจ้ง','ด้วยความเคารพครับผม']],
-['You only want the reader to know, not to approve:',['จึงเรียนมาเพื่อโปรดทราบ','จึงเรียนมาเพื่อโปรดอนุมัติ','จึงเรียนมาเพื่อโปรดลงนาม']],
-['The year 2026 in a Thai document is:',['พ.ศ. 2569','พ.ศ. 2026','พ.ศ. 2543']],
-['A neutral word for “I” in a form or contract, for any gender:',['ข้าพเจ้า','กู','หนู']]
+['Which phrase opens with a reason?',['เนื่องด้วย…','จึงเรียนมา…','ขอแสดงความนับถือ'],'เนื่องด้วย means “because of”, so it starts the reason. จึง means “therefore” and comes after the reason.'],
+['Your manager already told you something, and you refer back to it:',['ตามที่ท่านได้แจ้ง… นั้น','เรียน ท่านที่แจ้ง','ด้วยความเคารพครับผม'],'ตามที่ … นั้น means “as you …”. It points back to something both sides already know.'],
+['You only want the reader to know, not to approve:',['จึงเรียนมาเพื่อโปรดทราบ','จึงเรียนมาเพื่อโปรดอนุมัติ','จึงเรียนมาเพื่อโปรดลงนาม'],'ทราบ = to know. อนุมัติ asks for approval and ลงนาม asks for a signature.'],
+['The year 2026 in a Thai document is:',['พ.ศ. 2569','พ.ศ. 2026','พ.ศ. 2543'],'The Buddhist Era is 543 years ahead: 2026 + 543 = 2569.'],
+['A neutral word for “I” in a form or contract, for any gender:',['ข้าพเจ้า','กู','หนู'],'ข้าพเจ้า is formal and used by any gender. กู is rude and หนู is a young person speaking to an adult.']
 ];
 // lines: [Thai, English]; words: [Thai, meaning]; quiz: [question, [right, wrong, wrong]]
 const PAPERS=[
@@ -1991,30 +1992,30 @@ const D={paper:0};
 function quizBox(list,key){
   const best=(S.docBest||{})[key];
   return `<div class="card stack quiz" data-quiz="${key}"><h2>ทดสอบความเข้าใจ · Check yourself</h2>
-  ${list.map(([q,opts],i)=>`<fieldset data-q="${i}"><legend>${i+1}. ${q}</legend>${shuffle(opts.map((o,k)=>({o,k}))).map(({o,k})=>`<button type="button" data-ok="${k===0?1:0}">${o}</button>`).join('')}</fieldset>`).join('')}
+  ${list.map(([q,opts,why],i)=>`<fieldset data-q="${i}"><legend>${i+1}. ${q}</legend>${shuffle(opts.map((o,k)=>({o,k}))).map(({o,k})=>`<button type="button" data-ok="${k===0?1:0}">${o}</button>`).join('')}${why?`<p class="why small" hidden>💡 <b>ทำไม · Why:</b> ${why}</p>`:''}</fieldset>`).join('')}
   <p class="small" role="status">${best==null?'':'คะแนนดีที่สุด · Best: '+best}</p></div>`;
 }
 function genderPage(){
   const mine=g=>S.gender===g?' class="mine"':'';
-  return `<div class="card stack"><b>พูดต่างกันตามเพศ แต่เอกสารเกือบเหมือนกัน</b><p class="small mute">Speech changes with the speaker. Formal documents drop ครับ / ค่ะ and often use ข้าพเจ้า (any gender). In an email or chat you may keep the particle; ผม / ดิฉัน are also fine in a letter.</p></div>
+  return `<div class="card stack"><b>พูดต่างกันตามเพศ แต่เอกสารเกือบเหมือนกัน · Speech differs by gender, documents hardly do</b><p class="small mute">Speech changes with the speaker. Formal documents drop ครับ / ค่ะ and often use ข้าพเจ้า (any gender). In an email or chat you may keep the particle; ผม / ดิฉัน are also fine in a letter.</p></div>
   ${SAYWRITE.map(([t,m,f,doc,en])=>`<div class="card stack saywrite"><b>${t}</b><p class="small mute">${en}</p>
-    <p${mine('m')}>👨 พูด <button type="button" data-say="${m}">🔊</button> <span class="th">${m}</span></p>
-    <p${mine('f')}>👩 พูด <button type="button" data-say="${f}">🔊</button> <span class="th">${f}</span></p>
-    <p>📄 เขียน <button type="button" data-say="${doc}">🔊</button> <span class="th">${doc}</span></p></div>`).join('')}`;
+    <p${mine('m')}>👨 พูด says <button type="button" data-say="${m}">🔊</button> <span class="th">${m}</span></p>
+    <p${mine('f')}>👩 พูด says <button type="button" data-say="${f}">🔊</button> <span class="th">${f}</span></p>
+    <p>📄 เขียน writes <button type="button" data-say="${doc}">🔊</button> <span class="th">${doc}</span></p></div>`).join('')}`;
 }
 const layoutPage=()=>`<div class="card stack"><b>โครงหนังสือราชการและบันทึกข้อความ · Top to bottom</b>
   ${LAYOUT.map(([th,en,part])=>`<div class="docline"><span class="tag">${part}</span><p class="th">${th}</p><p class="small mute">${en}</p></div>`).join('')}</div>${quizBox(PATTERN_QUIZ,'pattern')}`;
 function paperPage(){
   const p=PAPERS[D.paper];
-  return `<div class="chips">${PAPERS.map((x,i)=>`<button type="button" data-paper="${i}" aria-pressed="${i===D.paper}">${x.name.split(' · ')[0]}${(S.docBest||{})['p'+i]===100?' ✓':''}</button>`).join('')}</div>
+  return `<div class="chips">${PAPERS.map((x,i)=>`<button type="button" data-paper="${i}" aria-pressed="${i===D.paper}">${x.name}${(S.docBest||{})['p'+i]===100?' ✓':''}</button>`).join('')}</div>
   <div class="card stack"><div><h2>${p.name}</h2><p class="small mute">${p.why} แตะบรรทัดเพื่อดูคำแปล · Tap a line to see the English.</p></div>
   ${p.lines.map(([th,en])=>`<details class="docline"><summary class="th">${th}</summary><p class="small mute">${en}</p><button type="button" data-say="${th}">🔊 ฟัง · Listen</button></details>`).join('')}
   <div><b>คำสำคัญ · Key words</b>${p.words.map(([th,en])=>`<p><span class="th">${th}</span> — ${en}</p>`).join('')}</div></div>
   ${quizBox(p.quiz,'p'+D.paper)}
   <p class="small mute">ตัวอย่างเพื่อฝึกอ่าน ก่อนเซ็นเอกสารจริงให้ฝ่ายบุคคลหรือผู้รู้กฎหมายช่วยตรวจ · Practice samples only; have HR or a lawyer check real papers before you sign.</p>`;
 }
-V.documents=()=>`<div class="top"><a class="back" href="#home" aria-label="Back">‹</a><h1>เอกสารไทย</h1></div>
-  <div class="seg">${['👫 พูด/เขียน','🧩 โครงเอกสาร','📄 อ่านเอกสาร'].map((t,i)=>`<button type="button" data-chip="${i}" aria-pressed="${i===chip}">${t}</button>`).join('')}</div>
+V.documents=()=>`<div class="top"><a class="back" href="#home" aria-label="Back">‹</a><h1>เอกสารไทย · Documents</h1></div>
+  <div class="seg">${[['👫 พูด/เขียน','Say / Write'],['🧩 โครงเอกสาร','Layout'],['📄 อ่านเอกสาร','Read']].map(([th,en],i)=>`<button type="button" data-chip="${i}" aria-pressed="${i===chip}"><span>${th}<small lang="en">${en}</small></span></button>`).join('')}</div>
   ${chip===1?layoutPage():chip===2?paperPage():genderPage()}`;
 AFTER.documents=()=>{
   document.querySelectorAll('[data-paper]').forEach(b=>b.onclick=()=>{
@@ -2024,13 +2025,14 @@ AFTER.documents=()=>{
     sets.forEach(set=>set.querySelectorAll('button').forEach(b=>b.onclick=()=>{
       if(set.dataset.done)return;
       set.dataset.done=1;done++;
+      const why=set.querySelector('.why');if(why)why.hidden=false;
       const ok=b.dataset.ok==='1';if(ok)right++;
       set.querySelector('[data-ok="1"]').classList.add('good');
       if(!ok)b.classList.add('wrong');
       if(done===sets.length){
         const score=Math.round(right/sets.length*100),key=box.dataset.quiz;
         S.docBest=S.docBest||{};S.docBest[key]=Math.max(S.docBest[key]||0,score);save();
-        box.querySelector('[role=status]').textContent=`ได้ ${right}/${sets.length} · ${score} คะแนน`;
+        box.querySelector('[role=status]').textContent=`ได้ ${right}/${sets.length} · Score ${score}`;
       }
     }));
   });
@@ -2042,43 +2044,44 @@ V.home=()=>homeBeforeDocs().replace('<h1>Your path</h1>',()=>`<a class="card wri
 // [title, how it works, 'thai:sound:meaning;…']
 const BLENDS=[
 [
-['ควบกล้ำแท้ · True clusters','Two consonants said together in one beat. The second is ร, ล or ว. The tone follows the class of the first letter.',''],
+['ควบกล้ำแท้ · True clusters','Two consonants said together in one beat. The second is ร, ล or ว. The tone follows the class of the first letter.','','ร, ล and ว are sounds the tongue and lips can slide into straight away, so no vowel is needed in between. The first letter starts the syllable, so its class decides the tone.'],
 ['กร กล กว','','กราบ:kràap:to bow;กลาง:klaang:middle;กว้าง:kwâang:wide'],
 ['ขร ขล ขว','','ขรุขระ:khrù-khrà:bumpy;เขลา:khlǎo:foolish;ขวา:khwǎa:right side'],
 ['คร คล คว','','ครับ:khráp:polite ending;คลอง:khlawng:canal;ความ:khwaam:matter'],
 ['ตร ปร ปล','','ตรวจ:trùat:to check;ประชุม:prà-chum:meeting;ปลา:plaa:fish'],
 ['พร พล ผล','','พร้อม:phráwm:ready;พลาด:phlâat:to miss;แผล:phlǎe:wound'],
-['คำยืม · Borrowed clusters','These appear only in words from other languages.','ฟรี:frii:free;ดราฟต์:dráap:draft;เบรก:brèk:break;บล็อก:blók:block']
+['คำยืม · Borrowed clusters','These appear only in words from other languages.','ฟรี:frii:free;ดราฟต์:dráap:draft;เบรก:brèk:break;บล็อก:blók:block','Old Thai had no บร, ฟร or ดร. They arrived with foreign words and kept their foreign sound.']
 ],
 [
-['ควบกล้ำไม่แท้ · The ร is silent','It looks like a cluster but you only hear the first consonant.','จริง:jing:true;สร้าง:sâang:to build;สระ:sà:pool, vowel;เศร้า:sâo:sad;เสร็จ:sèt:finished'],
-['ทร = ซ · ทร sounds like “s”','In these words ทร is read as ซ.','ทราบ:sâap:to know (formal);ทราย:saai:sand;ทรง:song:shape;ทรัพย์สิน:sáp-sǐn:property;กระทรวง:krà-suang:ministry'],
-['ทร ที่ไม่ใช่ ซ · Exceptions','Not every ทร is “s”. Learn these as whole words.','โทรศัพท์:thoo-rá-sàp:telephone;ทรมาน:thaw-rá-maan:to suffer'],
-['รร · ร หัน','รร with no final sounds “an”. With a final consonant, รร is just the short “a”.','บรรจุ:ban-jù:to hire, to pack;บรรยาย:ban-yaai:to lecture;กรรมการ:kam-má-kaan:committee;ธรรมดา:tham-má-daa:ordinary'],
-['ฤ','Read as “rue”, “ri” or “roe” depending on the word.','ฤดู:rúe-duu:season;อังกฤษ:ang-krìt:English;ฤกษ์:rôek:lucky time']
+['ควบกล้ำไม่แท้ · The ร is silent','It looks like a cluster but you only hear the first consonant.','จริง:jing:true;สร้าง:sâang:to build;สระ:sà:pool, vowel;เศร้า:sâo:sad;เสร็จ:sèt:finished','The spelling is old (many words came through Khmer or Sanskrit). People stopped saying the ร, but the written form stayed.'],
+['ทร = ซ · ทร sounds like “s”','In these words ทร is read as ซ.','ทราบ:sâap:to know (formal);ทราย:saai:sand;ทรง:song:shape;ทรัพย์สิน:sáp-sǐn:property;กระทรวง:krà-suang:ministry','In many old words, a lot of them from Khmer, ทร gradually came to be said as ซ. Only the sound changed, not the spelling.'],
+['ทร ที่ไม่ใช่ ซ · Exceptions','Not every ทร is “s”. Learn these as whole words.','โทรศัพท์:thoo-rá-sàp:telephone;ทรมาน:thaw-rá-maan:to suffer','These come from Pali or Sanskrit word-building, where ท and ร keep their own sounds.'],
+['รร · ร หัน','รร with no final sounds “an”. With a final consonant, รร is just the short “a”.','บรรจุ:ban-jù:to hire, to pack;บรรยาย:ban-yaai:to lecture;กรรมการ:kam-má-kaan:committee;ธรรมดา:tham-má-daa:ordinary','It copies a Sanskrit “r” before a consonant, as in dharma → ธรรม. Thai drops the r sound and keeps a short “a”.'],
+['ฤ','Read as “rue”, “ri” or “roe” depending on the word.','ฤดู:rúe-duu:season;อังกฤษ:ang-krìt:English;ฤกษ์:rôek:lucky time','ฤ is a vowel letter borrowed from Sanskrit. Thai has no single native sound for it, so each word is learned.']
 ],
 [
-['ห นำ · Silent ห','ห is not heard. It lets ง ญ น ม ย ร ล ว use the tone rules of a high-class letter.','หนา:nǎa:thick;หมา:mǎa:dog;หญิง:yǐng:female;หยุด:yùt:to stop;หรือ:rǔe:or;หลาย:lǎai:many;หวาน:wǎan:sweet;ใหม่:mài:new'],
-['เทียบเสียง · Compare','Same sound, different tone.','นา:naa:rice field;หนา:nǎa:thick;มา:maa:to come;หมา:mǎa:dog'],
-['อ นำ ย · Only four words','อ is silent and ย takes mid-class tone rules. Memorise all four.','อย่า:yàa:do not;อยู่:yùu:to be at;อย่าง:yàang:kind, like;อยาก:yàak:to want'],
-['อักษรนำออกเสียง · Leading consonant you do hear','Read the first letter with a short “a”; the second syllable takes the tone class of the first letter.','สนุก:sà-nùk:fun;ตลาด:tà-làat:market;ขนม:khà-nǒm:snack;ถนน:thà-nǒn:road;สมัคร:sà-màk:to apply;ผลิต:phà-lìt:to produce']
+['ห นำ · Silent ห','ห is not heard. It lets ง ญ น ม ย ร ล ว use the tone rules of a high-class letter.','หนา:nǎa:thick;หมา:mǎa:dog;หญิง:yǐng:female;หยุด:yùt:to stop;หรือ:rǔe:or;หลาย:lǎai:many;หวาน:wǎan:sweet;ใหม่:mài:new','ง ญ น ม ย ร ล ว are low class and have no high-class twin, so alone they cannot make every tone easily. A silent ห lends them its high class.'],
+['เทียบเสียง · Compare','Same sound, different tone.','นา:naa:rice field;หนา:nǎa:thick;มา:maa:to come;หมา:mǎa:dog','A different tone is a different word, so the silent ห changes the meaning.'],
+['อ นำ ย · Only four words','อ is silent and ย takes mid-class tone rules. Memorise all four.','อย่า:yàa:do not;อยู่:yùu:to be at;อย่าง:yàang:kind, like;อยาก:yàak:to want','อ is mid class. It lends mid-class tone rules to ย. This spelling survives in only these four everyday words.'],
+['อักษรนำออกเสียง · Leading consonant you do hear','Read the first letter with a short “a”; the second syllable takes the tone class of the first letter.','สนุก:sà-nùk:fun;ตลาด:tà-làat:market;ขนม:khà-nǒm:snack;ถนน:thà-nǒn:road;สมัคร:sà-màk:to apply;ผลิต:phà-lìt:to produce','Thai slips a short “a” between two consonants that cannot cluster. The second letter has no class twin, so it follows the leader’s class.']
 ]
 ];
-const BKIND=['ควบแท้','ควบไม่แท้ (ร ไม่ออกเสียง)','ทร อ่านเป็น ซ','ห นำ','อ นำ','อักษรนำออกเสียง'];
+const BKIND=['ควบแท้ · True cluster','ควบไม่แท้ · Silent ร','ทร = ซ · ทร sounds “s”','ห นำ · Silent ห','อ นำ · Silent อ','อักษรนำ · Leading letter you hear'];
+const BWHY=['you hear both consonants together in one beat.','the ร is written but not said; you only hear the first consonant.','in this word ทร is read as one “s” sound.','ห is silent and only changes the tone.','อ is silent; it is one of the four อย words.','you say the first letter with a short “a”, then the second syllable.'];
 // [word, index of its kind]
 const BWORDS=[['ปลา',0],['กว้าง',0],['พร้อม',0],['จริง',1],['สร้าง',1],['เศร้า',1],['ทราบ',2],['ทราย',2],['หมอ',3],['หลัง',3],['อยาก',4],['อย่า',4],['ตลาด',5],['สนุก',5]];
 const BQ={list:null};
 function blendQuiz(){
   BQ.list=BQ.list||shuffle(BWORDS).slice(0,6).map(([w,k])=>{
     const others=shuffle(BKIND.filter((_,i)=>i!==k)).slice(0,2);
-    return [`<span class="th">${w}</span> เป็นแบบไหน?`,[BKIND[k],...others]];
+    return [`<span class="th">${w}</span> เป็นแบบไหน? · Which kind?`,[BKIND[k],...others],`<span class="th">${w}</span> is ${BKIND[k].split(' · ')[0]}: ${BWHY[k]}`];
   });
   return quizBox(BQ.list,'blend')+'<button type="button" class="full" id="bagain">ชุดคำใหม่ · New words</button>';
 }
-const blendCards=list=>list.map(([title,how,words])=>`<div class="card stack"><div><b>${title}</b>${how?`<p class="small mute">${how}</p>`:''}</div>
+const blendCards=list=>list.map(([title,how,words,why])=>`<div class="card stack"><div><b>${title}</b>${how?`<p class="small mute">${how}</p>`:''}${why?`<p class="small why">💡 <b>ทำไม · Why:</b> ${why}</p>`:''}</div>
   ${words?words.split(';').map(x=>{const [th,r,en]=x.split(':');return `<p><button type="button" data-say="${th}" aria-label="ฟัง ${th}">🔊</button> <b class="th">${th}</b> <span class="small mute">${r} · ${en}</span></p>`}).join(''):''}</div>`).join('');
-V.blends=()=>`<div class="top"><a class="back" href="#home" aria-label="Back">‹</a><h1>ควบกล้ำ · อักษรนำ</h1></div>
-  <div class="seg">${['ควบแท้','ไม่แท้ · ทร','ห นำ · อ นำ','ทดสอบ'].map((t,i)=>`<button type="button" data-chip="${i}" aria-pressed="${i===chip}">${t}</button>`).join('')}</div>
+V.blends=()=>`<div class="top"><a class="back" href="#home" aria-label="Back">‹</a><h1>ควบกล้ำ · Clusters</h1></div>
+  <div class="seg">${[['ควบแท้','Clusters'],['ไม่แท้ ทร','Silent ร'],['ห อ นำ','Leading'],['ทดสอบ','Quiz']].map(([th,en],i)=>`<button type="button" data-chip="${i}" aria-pressed="${i===chip}"><span>${th}<small lang="en">${en}</small></span></button>`).join('')}</div>
   ${chip===3?blendQuiz():blendCards(BLENDS[chip]||BLENDS[0])}`;
 AFTER.blends=()=>{
   AFTER.documents();
