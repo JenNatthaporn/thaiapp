@@ -52,3 +52,7 @@ npm start
 เปิด http://localhost:3000
 
 <!-- redeploy 2026-12-08 -->
+
+## Thai AI voice (optional)
+
+Set AZURE_SPEECH_KEY and AZURE_SPEECH_REGION (for example southeastasia) on the app service to use the Azure voices th-TH-Niwat and th-TH-Premwadee. Without them the app uses the device's own voice.

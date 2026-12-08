@@ -86,7 +86,71 @@ function checkPassword(p) {
   if (p.length < 6 || p.length > 200) throw new Fail(400, 'Password needs at least 6 characters.');
 }
 
+// Thai AI voice (Azure Speech). Off until both variables are set; the key never leaves the server.
+const TTS_VOICES = { f: 'th-TH-PremwadeeNeural', m: 'th-TH-NiwatNeural' };
+function speech() {
+  const key = process.env.AZURE_SPEECH_KEY;
+  const region = (process.env.AZURE_SPEECH_REGION || '').trim().toLowerCase();
+  const on = !!key && /^[a-z0-9]+$/.test(region);
+  const cache = new Map();
+  const perIp = limiter(200, 10);
+  const everyone = limiter(3000, 60 * 24);
+
+  async function audio(voice, words, ip) {
+    const id = voice + words;
+    if (cache.has(id)) return cache.get(id);
+    perIp(ip);
+    everyone('all');
+    const safe = words.replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+    const r = await fetch(`https://${region}.tts.speech.microsoft.com/cognitiveservices/v1`, {
+      method: 'POST',
+      headers: {
+        'Ocp-Apim-Subscription-Key': key.trim(),
+        'Content-Type': 'application/ssml+xml',
+        'X-Microsoft-OutputFormat': 'audio-24khz-48kbitrate-mono-mp3',
+        'User-Agent': 'app'
+      },
+      body: `<speak version="1.0" xml:lang="th-TH"><voice name="${TTS_VOICES[voice]}">${safe}</voice></speak>`,
+      signal: AbortSignal.timeout(10000)
+    });
+    if (!r.ok) throw new Error('Speech service answered ' + r.status);
+    const mp3 = Buffer.from(await r.arrayBuffer());
+    if (cache.size >= 1500) cache.delete(cache.keys().next().value);
+    cache.set(id, mp3);
+    return mp3;
+  }
+
+  async function serve(req, res) {
+    const q = new URL(req.url, 'http://x').searchParams;
+    const words = (q.get('t') || '').trim();
+    if (!on || words.length > 300 || !/[ก-๛]/.test(words)) {
+      res.writeHead(on ? 400 : 404);
+      return res.end();
+    }
+    try {
+      const mp3 = await audio(q.get('v') === 'f' ? 'f' : 'm', words, String(req.headers['x-real-ip'] || req.socket.remoteAddress));
+      const head = { 'Content-Type': 'audio/mpeg', 'Cache-Control': 'public, max-age=604800', 'Accept-Ranges': 'bytes', 'X-Content-Type-Options': 'nosniff' };
+      // iPhones ask for audio in pieces
+      const range = /^bytes=(\d+)-(\d*)$/.exec(req.headers.range || '');
+      if (range && +range[1] < mp3.length) {
+        const from = +range[1];
+        const to = Math.min(range[2] ? +range[2] : mp3.length - 1, mp3.length - 1);
+        res.writeHead(206, { ...head, 'Content-Range': `bytes ${from}-${to}/${mp3.length}`, 'Content-Length': to - from + 1 });
+        return res.end(mp3.subarray(from, to + 1));
+      }
+      res.writeHead(200, { ...head, 'Content-Length': mp3.length });
+      res.end(mp3);
+    } catch (e) {
+      if (!(e instanceof Fail)) console.error(e.message);
+      res.writeHead(e.status || 502);
+      res.end();
+    }
+  }
+  return { on, serve };
+}
+
 function createApp(pool) {
+  const tts = speech();
   const page = fs.readFileSync(path.join(__dirname, 'public', 'index.html'));
   const packed = zlib.gzipSync(page);
   const perIp = limiter(60, 10);
@@ -118,7 +182,7 @@ function createApp(pool) {
   const routes = {
     'GET /api/health': async () => {
       await query('SELECT 1 AS ok');
-      return { db: true };
+      return { db: true, tts: tts.on };
     },
 
     'POST /api/signup': async (req, ip) => {
@@ -203,10 +267,12 @@ function createApp(pool) {
   return async (req, res) => {
     const url = req.url.split('?')[0];
 
+    if (url === '/api/tts' && req.method === 'GET') return tts.serve(req, res);
+
     if (url.startsWith('/api/')) {
       const route = routes[req.method + ' ' + url];
       if (!route) return send(res, 404, { error: 'Not found' });
-      if (!pool) return send(res, 200, { db: false });
+      if (!pool) return send(res, 200, { db: false, tts: tts.on });
       try {
         const ip = String(req.headers['x-real-ip'] || req.socket.remoteAddress);
         const out = await route(req, ip);

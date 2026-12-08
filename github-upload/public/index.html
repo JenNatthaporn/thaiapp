@@ -143,7 +143,7 @@ function say(t){
   const v=sy&&thaiVoice();
   if(!sy)return note('This browser cannot play speech.');
   if(!v&&sy.getVoices().length)return note('No Thai voice on this device. Add Thai text-to-speech in your system language settings, or try Chrome or Edge.');
-  sy.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='th-TH';if(v)u.voice=v;u.rate=thaiRate();sy.speak(u);
+  sy.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='th-TH';useVoice(u,v);u.rate=thaiRate();speakOut(u);
 }
 function note(msg){const d=$('#dlg');d.innerHTML=`<div class="stack"><p>${esc(msg)}</p><button data-close>Close</button></div>`;d.open||d.showModal()}
 
@@ -895,8 +895,8 @@ function logout(){save();signedIn=false;write('thaiwork_session','');$('#dlg').c
 function greet(){
   const sy=window.speechSynthesis;if(!sy)return;
   const u=new SpeechSynthesisUtterance('สวัสดีครับ ยินดีต้อนรับ');u.lang='th-TH';u.rate=thaiRate();
-  const v=thaiVoice();if(v)u.voice=v;else if(sy.getVoices().length)return;
-  sy.cancel();sy.speak(u);
+  const v=thaiVoice();if(v)useVoice(u,v);else if(sy.getVoices().length)return;
+  sy.cancel();speakOut(u);
 }
 function showId(id){
   $('#gate').innerHTML=`<div class="gbox"><h1>Account created</h1><p>This is your Account ID. Keep it: you can always log in with it, even if someone has the same username.</p><div class="idcard">${id}</div><button class="full" id="cp">Copy ID</button><button class="primary full" id="go">Start learning</button></div>`;
@@ -1276,8 +1276,8 @@ function bindKara(){
       if(run!==K.run||!$('#kplay'))return;
       light(i);if(i>=line.words.length)return;
       if(!voice)return setTimeout(()=>step(i+1),900);
-      const u=new SpeechSynthesisUtterance(line.words[i].th);u.lang='th-TH';u.voice=voice;u.rate=thaiRate();
-      u.onend=u.onerror=()=>step(i+1);sy.speak(u);
+      const u=new SpeechSynthesisUtterance(line.words[i].th);u.lang='th-TH';useVoice(u,voice);u.rate=thaiRate();
+      u.onend=u.onerror=()=>step(i+1);speakOut(u);
     };
     step(0);
   };
@@ -1444,7 +1444,7 @@ function readAloud(button,box){
   const sy=window.speechSynthesis;
   if(!sy)return note('This browser cannot read aloud.');
   let list=pieces(plainText(box));
-  const voices=sy.getVoices(),noThai=voices.length&&!voices.some(v=>v.lang.toLowerCase().startsWith('th'));
+  const voices=sy.getVoices(),noThai=!TTS&&voices.length&&!voices.some(v=>v.lang.toLowerCase().startsWith('th'));
   if(noThai&&list.some(x=>x.lang==='th-TH')){
     list=list.filter(x=>x.lang!=='th-TH');
     if(!box.querySelector('.novoice'))button.insertAdjacentHTML('afterend','<p class="small mute novoice">เครื่องนี้ไม่มีเสียงภาษาไทย จึงอ่านเฉพาะภาษาอังกฤษ · No Thai voice here: add Thai text-to-speech in your phone settings.</p>');
@@ -1454,8 +1454,8 @@ function readAloud(button,box){
     if(reading!==button)return;
     if(i>=list.length||!button.isConnected)return stopReading();
     const u=new SpeechSynthesisUtterance(list[i].t);u.lang=list[i].lang;u.rate=list[i].lang==='th-TH'?thaiRate():.9;
-    const v=list[i].lang==='th-TH'?thaiVoice():voices.find(v=>v.lang.toLowerCase().startsWith('en'));if(v)u.voice=v;
-    u.onend=()=>next(i+1);u.onerror=()=>next(i+1);sy.speak(u);
+    const v=list[i].lang==='th-TH'?thaiVoice():voices.find(v=>v.lang.toLowerCase().startsWith('en'));useVoice(u,v);
+    u.onend=()=>next(i+1);u.onerror=()=>next(i+1);speakOut(u);
   };
   next(0);
 }
@@ -1481,21 +1481,42 @@ document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[da
 const thaiVoices=()=>window.speechSynthesis?speechSynthesis.getVoices().filter(v=>v.lang.toLowerCase().startsWith('th')):[];
 // neural and enhanced voices sound far more like a person than the basic ones
 const voiceScore=v=>[/natural|neural/i,/premium|enhanced|siri/i,/premwadee|niwat|achara/i,/google/i,/kanya|narisa/i].reduce((n,re,i)=>n+(re.test(v.name+' '+(v.voiceURI||''))?[100,80,40,30,10][i]:0),0);
+// AI voice from our own server, when it has one: same Thai accent on every phone
+let TTS=false,aiAudio=null;
+const aiName=()=>read('thaiwork_ai','m')==='f'?'f':'m';
+function stopAI(){if(!aiAudio)return;aiAudio.onended=aiAudio.onerror=null;aiAudio.pause()}
+function speakOut(u){
+  const device=()=>window.speechSynthesis.speak(u);
+  if(!TTS||u.lang!=='th-TH'||u.text.length>300)return device();
+  stopAI();aiAudio=aiAudio||new Audio();
+  let failed=false;
+  const fail=()=>{if(failed)return;failed=true;device()};
+  aiAudio.onended=()=>u.onend&&u.onend();aiAudio.onerror=fail;
+  aiAudio.src='api/tts?v='+aiName()+'&t='+encodeURIComponent(u.text);
+  aiAudio.defaultPlaybackRate=aiAudio.playbackRate=thaiRate()/.9;
+  const p=aiAudio.play();if(p)p.catch(e=>{if(e.name!=='AbortError')fail()});
+}
+const useVoice=(u,v)=>{if(v&&!v.ai)u.voice=v};
+if(window.speechSynthesis){
+  const quiet=speechSynthesis.cancel.bind(speechSynthesis);
+  speechSynthesis.cancel=()=>{stopAI();quiet()};
+}
 function thaiVoice(){
+  if(TTS)return{ai:true,name:'AI'};
   const list=thaiVoices();
   return list.find(v=>v.name===read('thaiwork_voice',''))||list.sort((a,b)=>voiceScore(b)-voiceScore(a))[0];
 }
 const thaiRate=()=>+read('thaiwork_rate',.9)||.9;
 function voiceDialog(){
-  const list=thaiVoices(),now=thaiVoice(),d=$('#dlg');
+  const list=TTS?[{id:'m',name:'นิวัฒน์ (ชาย) · AI male'},{id:'f',name:'เปรมวดี (หญิง) · AI female'}]:thaiVoices(),now=TTS?list.find(v=>v.id===aiName()):thaiVoice(),d=$('#dlg');
   d.innerHTML=`<div class="stack"><h2>เสียงภาษาไทย · Thai voice</h2>
-    ${list.length?`<label for="vsel">เสียง · Voice</label><select id="vsel">${list.map(v=>`<option ${v===now?'selected':''}>${esc(v.name)}</option>`).join('')}</select>
+    ${list.length?`<label for="vsel">เสียง · Voice</label><select id="vsel">${list.map(v=>`<option value="${esc(v.id||v.name)}" ${v===now?'selected':''}>${esc(v.name)}</option>`).join('')}</select>
     <label for="vrate">ความเร็ว · Speed</label><select id="vrate">${[[.75,'ช้า · Slow'],[.9,'ปกติ · Normal'],[1,'เร็ว · Natural pace']].map(([r,t])=>`<option value="${r}" ${r===thaiRate()?'selected':''}>${t}</option>`).join('')}</select>
     <button type="button" class="primary" id="vtry">▶ ลองฟัง · Test</button>`:'<p>เครื่องนี้ยังไม่มีเสียงภาษาไทย · No Thai voice on this device yet.</p>'}
-    <p class="small mute">เสียงมาจากเครื่องของคุณ ถ้ายังไม่เป็นธรรมชาติ:<br>• คอมพิวเตอร์: เปิดด้วย Microsoft Edge แล้วเลือกเสียงที่มีคำว่า Natural<br>• iPhone: การตั้งค่า › การช่วยการเข้าถึง › เนื้อหาที่อ่านออกเสียง › เสียง › ไทย แล้วดาวน์โหลดแบบคุณภาพสูง<br>• Android: ติดตั้งหรืออัปเดต Speech Services by Google แล้วดาวน์โหลดเสียงภาษาไทย</p>
+    <p class="small mute" ${TTS?'hidden':''}>เสียงมาจากเครื่องของคุณ ถ้ายังไม่เป็นธรรมชาติ:<br>• คอมพิวเตอร์: เปิดด้วย Microsoft Edge แล้วเลือกเสียงที่มีคำว่า Natural<br>• iPhone: การตั้งค่า › การช่วยการเข้าถึง › เนื้อหาที่อ่านออกเสียง › เสียง › ไทย แล้วดาวน์โหลดแบบคุณภาพสูง<br>• Android: ติดตั้งหรืออัปเดต Speech Services by Google แล้วดาวน์โหลดเสียงภาษาไทย</p>
     <button data-close>Close</button></div>`;
   if(list.length){
-    $('#vsel').onchange=e=>write('thaiwork_voice',e.target.value);
+    $('#vsel').onchange=e=>write(TTS?'thaiwork_ai':'thaiwork_voice',e.target.value);
     $('#vrate').onchange=e=>write('thaiwork_rate',+e.target.value);
     $('#vtry').onclick=()=>say('สวัสดีครับ วันนี้มีประชุมกี่โมงครับ');
   }
@@ -1510,7 +1531,7 @@ AFTER.home=()=>{
 
 /* ---------- online accounts (only when the server has a database) ---------- */
 let CLOUD=false,version=0,pushTimer=null,pushing=null;
-const ready=fetch('api/health',{cache:'no-store'}).then(r=>r.ok?r.json():{}).then(j=>{CLOUD=j.db===true}).catch(()=>{});
+const ready=fetch('api/health',{cache:'no-store'}).then(r=>r.ok?r.json():{}).then(j=>{CLOUD=j.db===true;TTS=j.tts===true}).catch(()=>{});
 const token=()=>read('thaiwork_token','');
 async function api(method,url,body,keepalive){
   const r=await fetch(url,{method,keepalive,headers:{...(body&&{'Content-Type':'application/json'}),...(token()&&{Authorization:'Bearer '+token()})},body:body&&JSON.stringify(body)});
