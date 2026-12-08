@@ -2038,6 +2038,55 @@ AFTER.documents=()=>{
 const homeBeforeDocs=V.home;
 V.home=()=>homeBeforeDocs().replace('<h1>Your path</h1>',()=>`<a class="card writelink doclink" href="#documents"><b>📄 เอกสารไทยในที่ทำงาน · Documents</b><span class="small">พูดกับเขียนต่างกันยังไง · โครงหนังสือ · อ่านเอกสารสำคัญ</span></a><h1>Your path</h1>`);
 
+/* ---------- clusters, silent letters and leading consonants ---------- */
+// [title, how it works, 'thai:sound:meaning;…']
+const BLENDS=[
+[
+['ควบกล้ำแท้ · True clusters','Two consonants said together in one beat. The second is ร, ล or ว. The tone follows the class of the first letter.',''],
+['กร กล กว','','กราบ:kràap:to bow;กลาง:klaang:middle;กว้าง:kwâang:wide'],
+['ขร ขล ขว','','ขรุขระ:khrù-khrà:bumpy;เขลา:khlǎo:foolish;ขวา:khwǎa:right side'],
+['คร คล คว','','ครับ:khráp:polite ending;คลอง:khlawng:canal;ความ:khwaam:matter'],
+['ตร ปร ปล','','ตรวจ:trùat:to check;ประชุม:prà-chum:meeting;ปลา:plaa:fish'],
+['พร พล ผล','','พร้อม:phráwm:ready;พลาด:phlâat:to miss;แผล:phlǎe:wound'],
+['คำยืม · Borrowed clusters','These appear only in words from other languages.','ฟรี:frii:free;ดราฟต์:dráap:draft;เบรก:brèk:break;บล็อก:blók:block']
+],
+[
+['ควบกล้ำไม่แท้ · The ร is silent','It looks like a cluster but you only hear the first consonant.','จริง:jing:true;สร้าง:sâang:to build;สระ:sà:pool, vowel;เศร้า:sâo:sad;เสร็จ:sèt:finished'],
+['ทร = ซ · ทร sounds like “s”','In these words ทร is read as ซ.','ทราบ:sâap:to know (formal);ทราย:saai:sand;ทรง:song:shape;ทรัพย์สิน:sáp-sǐn:property;กระทรวง:krà-suang:ministry'],
+['ทร ที่ไม่ใช่ ซ · Exceptions','Not every ทร is “s”. Learn these as whole words.','โทรศัพท์:thoo-rá-sàp:telephone;ทรมาน:thaw-rá-maan:to suffer'],
+['รร · ร หัน','รร with no final sounds “an”. With a final consonant, รร is just the short “a”.','บรรจุ:ban-jù:to hire, to pack;บรรยาย:ban-yaai:to lecture;กรรมการ:kam-má-kaan:committee;ธรรมดา:tham-má-daa:ordinary'],
+['ฤ','Read as “rue”, “ri” or “roe” depending on the word.','ฤดู:rúe-duu:season;อังกฤษ:ang-krìt:English;ฤกษ์:rôek:lucky time']
+],
+[
+['ห นำ · Silent ห','ห is not heard. It lets ง ญ น ม ย ร ล ว use the tone rules of a high-class letter.','หนา:nǎa:thick;หมา:mǎa:dog;หญิง:yǐng:female;หยุด:yùt:to stop;หรือ:rǔe:or;หลาย:lǎai:many;หวาน:wǎan:sweet;ใหม่:mài:new'],
+['เทียบเสียง · Compare','Same sound, different tone.','นา:naa:rice field;หนา:nǎa:thick;มา:maa:to come;หมา:mǎa:dog'],
+['อ นำ ย · Only four words','อ is silent and ย takes mid-class tone rules. Memorise all four.','อย่า:yàa:do not;อยู่:yùu:to be at;อย่าง:yàang:kind, like;อยาก:yàak:to want'],
+['อักษรนำออกเสียง · Leading consonant you do hear','Read the first letter with a short “a”; the second syllable takes the tone class of the first letter.','สนุก:sà-nùk:fun;ตลาด:tà-làat:market;ขนม:khà-nǒm:snack;ถนน:thà-nǒn:road;สมัคร:sà-màk:to apply;ผลิต:phà-lìt:to produce']
+]
+];
+const BKIND=['ควบแท้','ควบไม่แท้ (ร ไม่ออกเสียง)','ทร อ่านเป็น ซ','ห นำ','อ นำ','อักษรนำออกเสียง'];
+// [word, index of its kind]
+const BWORDS=[['ปลา',0],['กว้าง',0],['พร้อม',0],['จริง',1],['สร้าง',1],['เศร้า',1],['ทราบ',2],['ทราย',2],['หมอ',3],['หลัง',3],['อยาก',4],['อย่า',4],['ตลาด',5],['สนุก',5]];
+const BQ={list:null};
+function blendQuiz(){
+  BQ.list=BQ.list||shuffle(BWORDS).slice(0,6).map(([w,k])=>{
+    const others=shuffle(BKIND.filter((_,i)=>i!==k)).slice(0,2);
+    return [`<span class="th">${w}</span> เป็นแบบไหน?`,[BKIND[k],...others]];
+  });
+  return quizBox(BQ.list,'blend')+'<button type="button" class="full" id="bagain">ชุดคำใหม่ · New words</button>';
+}
+const blendCards=list=>list.map(([title,how,words])=>`<div class="card stack"><div><b>${title}</b>${how?`<p class="small mute">${how}</p>`:''}</div>
+  ${words?words.split(';').map(x=>{const [th,r,en]=x.split(':');return `<p><button type="button" data-say="${th}" aria-label="ฟัง ${th}">🔊</button> <b class="th">${th}</b> <span class="small mute">${r} · ${en}</span></p>`}).join(''):''}</div>`).join('');
+V.blends=()=>`<div class="top"><a class="back" href="#home" aria-label="Back">‹</a><h1>ควบกล้ำ · อักษรนำ</h1></div>
+  <div class="seg">${['ควบแท้','ไม่แท้ · ทร','ห นำ · อ นำ','ทดสอบ'].map((t,i)=>`<button type="button" data-chip="${i}" aria-pressed="${i===chip}">${t}</button>`).join('')}</div>
+  ${chip===3?blendQuiz():blendCards(BLENDS[chip]||BLENDS[0])}`;
+AFTER.blends=()=>{
+  AFTER.documents();
+  const again=$('#bagain');if(again)again.onclick=()=>{BQ.list=null;render()};
+};
+const homeBeforeBlends=V.home;
+V.home=()=>homeBeforeBlends().replace('<h1>Your path</h1>',()=>`<a class="card writelink" href="#blends"><b>🔤 ควบกล้ำ · อักษรนำ</b><span class="small">ควบแท้ · ไม่แท้ · ทร · รร · ห นำ · อ นำ</span></a><h1>Your path</h1>`);
+
 /* ---------- show or hide what is typed in password boxes ---------- */
 function eyes(){
   document.querySelectorAll('input[type=password]:not([data-eye])').forEach(input=>{
