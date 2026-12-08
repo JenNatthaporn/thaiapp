@@ -306,6 +306,12 @@ dialog.bk-view::backdrop{background:#000a}
 .switch,.dy .switch{align-items:flex-start;line-height:1.5}
 .switch input{flex:none;width:20px;height:20px;min-height:0;padding:0;margin:2px 0 0;border-radius:6px!important;accent-color:#0d0c11}
 .switch .bi{vertical-align:top}
+/* sheets stay inside the part of the screen the phone really shows; the close button stays in reach */
+dialog:not(.bk-view){max-height:calc(100vh - 110px);max-height:calc(100dvh - 56px - env(safe-area-inset-top));overscroll-behavior:contain}
+dialog:not(.bk-view) .item:has(>[data-close]),dialog .chathead{position:sticky;top:-16px;z-index:3;background:var(--card);margin:-16px -16px 0;padding:14px 16px 10px;border-bottom:1.5px solid var(--line)}
+dialog [data-close],dialog #cclose{width:48px;height:48px;flex:none;padding:0;border-radius:999px}
+dialog.bk-view{height:100vh;height:100dvh;max-height:100dvh}
+.bk-head{position:sticky;top:0;z-index:3;background:var(--bg);margin:-16px -16px 0;padding:calc(12px + env(safe-area-inset-top)) 16px 10px}
 </style>
 </head>
 <body>
@@ -3110,6 +3116,14 @@ V.plan=()=>planBeforeRemind().replace('<h2>Today’s quests</h2>',()=>remindCard
 V.home=()=>homeBeforeRemind().replace('<h1>Your path</h1>',()=>remindCard()+'<h1>Your path</h1>');
 V.english=()=>englishBeforeRemind().replace('<div class="card stack friends">',()=>remindCard()+'<div class="card stack friends">');
 
+// tapping the dark area around a sheet closes it
+function closeOnOutside(e){
+  const d=e.target;
+  if(!d||d.tagName!=='DIALOG'||!d.open)return;
+  const r=d.getBoundingClientRect();
+  if(e.clientY<r.top||e.clientX<r.left||e.clientX>r.right)d.close();
+}
+document.addEventListener('click',closeOnOutside);
 /* ---------- Thai on one line, English under it ---------- */
 const BI_WHERE='button.full,a.full,.primary,.dy h2,.dy label,.dy-go,.switch span,.enplan>b,.friends b,.bk-line>b,.bk summary';
 function twoLines(){
