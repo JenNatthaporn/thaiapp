@@ -75,7 +75,7 @@ input,textarea{width:100%}
 .good{border-color:var(--mid)!important;background:var(--okbg)!important;opacity:1!important}
 .wrong{border-color:var(--high)!important;background:var(--badbg)!important;opacity:1!important}
 .zone{min-height:84px;border:2px dashed var(--line);border-radius:14px;padding:10px;align-content:center}
-.tiles{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.tiles button{font-size:1.35rem;min-width:52px;min-height:52px}.slot{min-height:76px;display:flex;align-items:center;justify-content:center;font-size:2.6rem;border:2px dashed var(--line);border-radius:20px;padding:6px}.row2{display:flex;gap:8px}.row2>button{flex:1}
+.tiles{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.tiles button{font-size:1.35rem;min-width:52px;min-height:52px}.slot{min-height:76px;display:flex;align-items:center;justify-content:center;font-size:2.6rem;border:2px dashed var(--line);border-radius:20px;padding:6px}.kline{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}.kw{display:flex;flex-direction:column;padding:6px 10px;border:2px solid var(--line);border-radius:16px;transition:transform .15s}.kw b{font-size:1.5rem}.kw.now{border-color:var(--orange);transform:scale(1.08)}.row2{display:flex;gap:8px}.row2>button{flex:1}
 .keys{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
 .keys button{padding:0;min-width:0;font-size:1.25rem}
 summary{font-weight:700;cursor:pointer;min-height:32px}
@@ -107,6 +107,18 @@ form.gbox label{text-align:left;font-weight:700;margin-bottom:-8px}
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes bow{50%{transform:translateY(18px) rotate(-6deg) scale(1.1)}}
 @media (prefers-reduced-motion:reduce){#gate *{animation:none!important}}
+.shout{font-size:2.6rem;font-weight:900;text-transform:uppercase;letter-spacing:-.04em;line-height:1.05;margin:0;overflow-wrap:anywhere}
+.buddy{background:none;border:0;padding:0;width:170px;height:170px;margin:6px auto 0;display:block;animation:float 4s ease-in-out infinite}.buddy svg{width:100%;height:100%}.buddy .blob{fill:#74e08a}.buddy .eyes{transform-box:fill-box;transform-origin:center;animation:blink 4.5s infinite}.buddy.hop{animation:hop .6s ease}
+.bubble{display:inline-block;background:var(--card);border:1.5px solid var(--line);border-radius:999px;padding:6px 16px;margin:4px 0 0;font-weight:700}
+.bento{display:grid;grid-template-columns:1fr 1fr;gap:10px}.bento div{border:1.5px solid var(--line);border-radius:22px;padding:12px 16px}.bento div:nth-child(2){background:var(--peri);color:var(--on);border-color:var(--peri)}.bento div:nth-child(3){background:var(--lilac);color:var(--on);border-color:var(--lilac)}.bento small{display:block}.bento b{font-size:1.9rem}.bento em{font-size:.9rem;font-style:normal}
+.swipe{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}.pcard{flex:0 0 68%;scroll-snap-align:start;display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;border:0;border-radius:26px;padding:20px;color:var(--on);min-height:130px}.pcard b{font-size:1.4rem}.pcard.locked{color:var(--mute);border:1.5px solid var(--line);background:none}
+.legend{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}.legend span{display:flex;align-items:center;gap:6px;border:1.5px solid var(--line);border-radius:999px;padding:4px 12px}.legend i{width:14px;height:14px}
+.jar{display:flex;flex-wrap:wrap-reverse;justify-content:center;align-content:flex-start;gap:4px;min-height:110px}.ball{width:34px;height:34px;min-height:0;min-width:0;padding:0;border:0;border-radius:50%;display:inline-block;animation:drop .5s var(--d,0ms) both}.ball.new{background:#fa4e2c}.ball.mid{background:#9aacfc}.ball.got{background:#74e08a}.legend .ball{width:14px;height:14px;animation:none}.jar.shaking .ball{animation:rattle .6s var(--d,0ms)}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}.confetti i{position:absolute;top:-14px;width:9px;height:14px;border-radius:3px;animation:fall 1.4s ease-in forwards}
+@keyframes float{50%{transform:translateY(-8px)}}@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}@keyframes hop{30%{transform:translateY(-22px) rotate(-8deg)}60%{transform:translateY(0) rotate(6deg)}}@keyframes drop{from{transform:translateY(-60px);opacity:0}}@keyframes rattle{20%{transform:translate(8px,-26px)}50%{transform:translate(-10px,-8px)}75%{transform:translate(4px,-14px)}}@keyframes fall{to{transform:translateY(105vh) rotate(540deg)}}
+@media (prefers-reduced-motion:reduce){.buddy,.buddy .eyes,.ball,.jar.shaking .ball{animation:none}}
+.eye{align-self:flex-end;background:none;border:0;padding:4px 8px;min-height:44px;font-size:.95rem;text-decoration:underline}
+.readbtn{align-self:center;margin:4px auto;display:block;min-height:44px;font-size:.95rem}
 </style>
 </head>
 <body>
@@ -883,7 +895,7 @@ function logout(){save();signedIn=false;write('thaiwork_session','');$('#dlg').c
 function greet(){
   const sy=window.speechSynthesis;if(!sy)return;
   const u=new SpeechSynthesisUtterance('สวัสดีครับ ยินดีต้อนรับ');u.lang='th-TH';u.rate=.85;
-  const v=sy.getVoices().find(v=>v.lang.toLowerCase().startsWith('th'));if(v)u.voice=v;
+  const v=sy.getVoices().find(v=>v.lang.toLowerCase().startsWith('th'));if(v)u.voice=v;else if(sy.getVoices().length)return;
   sy.cancel();sy.speak(u);
 }
 function showId(id){
@@ -1168,6 +1180,303 @@ function bindGame(){
   });
 }
 
+/* ---------- karaoke: say a whole sentence, see which words went wrong ---------- */
+const KARA=[
+['Hello.','สวัสดี:sà-wàt-dii:hello;ครับ:khráp:polite ending'],
+['Thank you very much.','ขอบคุณ:khàwp-khun:thank you;มาก:mâak:very much;ครับ:khráp:polite ending'],
+['I have arrived.','ผม:phǒm:I (male);มา:maa:come;แล้ว:láew:already;ครับ:khráp:polite ending'],
+['Please send the file.','ช่วย:chûay:please help;ส่ง:sòng:send;ไฟล์:faai:file;ด้วย:dûay:please;ครับ:khráp:polite ending'],
+['There is a meeting today.','วันนี้:wan-níi:today;มี:mii:there is;ประชุม:prà-chum:meeting;ครับ:khráp:polite ending'],
+['The work is not finished yet.','งาน:ngaan:work;ยัง:yang:yet;ไม่:mâi:not;เสร็จ:sèt:finished;ครับ:khráp:polite ending'],
+['Is the office near here?','ออฟฟิศ:áwf-fít:office;อยู่:yùu:is at;ใกล้:klâi:near;ไหม:mǎi:question word;ครับ:khráp:polite ending'],
+['I will come tomorrow morning.','พรุ่งนี้:phrûng-níi:tomorrow;เช้า:cháao:morning;ผม:phǒm:I (male);จะ:jà:will;มา:maa:come;ครับ:khráp:polite ending'],
+['Could you speak slowly, please?','ช่วย:chûay:please help;พูด:phûut:speak;ช้าๆ:cháa-cháa:slowly;หน่อย:nòi:a little;ได้ไหม:dâi-mǎi:can you;ครับ:khráp:polite ending']
+].map(([en,w])=>({en,words:rows(w)}));
+// what a slightly wrong sound turns the word into
+const MIXUP={'มา':'ม้า:horse;หมา:dog','ใกล้':'ไกล:far','ส่ง':'สอง:two;ทรง:shape','ข้าว':'ขาว:white;ข่าว:news','ไม่':'ใหม่:new;ไหม้:burnt','ช่วย':'ซวย:unlucky;สวย:pretty','เสร็จ':'เศษ:scrap','เช้า':'เช่า:to rent','พูด':'ผุด:pop up','งาน':'งาม:beautiful','ช้าๆ':'ชา:tea, numb','มี':'หมี:bear','ยัง':'ย่าง:grill','อยู่':'ยู:you'};
+const BANDS=[[90,'Very clear · ชัดมาก','good'],[70,'Understandable · เข้าใจได้','good'],[50,'Needs practice · ต้องฝึกอีก','wrong'],[0,'Try again · ลองใหม่','wrong']];
+const K={i:0,result:null,fix:{},busy:false,at:-1,run:0};
+const kline=()=>KARA[K.i%KARA.length];
+const thai=s=>s.replace(/[^ก-๛]/g,'').replace(/ๆ/g,'');
+function compare(heard,words){
+  const h=thai(heard);let from=0;
+  const marks=words.map(w=>{
+    const t=thai(w.th),at=h.indexOf(t,from);
+    // ๆ may come back written out twice, or dropped
+    if(at>=0){from=at+t.length;if(w.th.endsWith('ๆ')&&h.startsWith(t,from))from+=t.length;return{ok:true}}
+    const wrong=rows(MIXUP[w.th]||'x:x').map(x=>({th:x.th,en:x.r})).find(x=>x.th!=='x'&&h.indexOf(x.th,from)>=0);
+    return{ok:false,wrong};
+  });
+  return{heard,marks,score:Math.round(marks.filter(m=>m.ok).length/words.length*100)};
+}
+function karaResult(heard){
+  const line=kline();
+  if(!thai(heard))return false;
+  K.result=compare(heard,line.words);K.fix={};
+  const key='k'+(K.i%KARA.length);S.kara=S.kara||{};S.kara[key]=Math.max(S.kara[key]||0,K.result.score);
+  if(K.result.score>=90){(S.spoken=S.spoken||{})[line.words.map(w=>w.th).join('')]=1;mark('practice',3)}else save();
+  return true;
+}
+function karaoke(){
+  const line=kline(),r=K.result,full=line.words.map(w=>w.th).join('');
+  const strip=line.words.map((w,i)=>{
+    const cls=r?(r.marks[i].ok||K.fix[i]?.said?'good':'wrong'):'';
+    return `<span class="kw ${cls}" data-k="${i}"><b>${w.th}</b><small>${w.r}</small></span>`}).join('');
+  let out='';
+  if(r){
+    const band=BANDS.find(b=>r.score>=b[0]),best=(S.kara||{})['k'+(K.i%KARA.length)]||0;
+    out=`<div class="card ${band[2]} stack" style="text-align:center"><div class="huge" style="font-size:3rem">${r.score}</div><b>${band[1]}</b>${bar(r.score)}<p class="small">0–49 try again · 50–69 practise · 70–89 understandable · 90–100 very clear<br>Best for this sentence: ${best}</p><p class="small">I heard: ${esc(r.heard)}</p></div>`
+    +line.words.map((w,i)=>{
+      const m=r.marks[i];if(m.ok)return'';
+      const f=K.fix[i]=K.fix[i]||{tiles:shuffle([...w.th]),used:[],said:false};
+      const typed=f.used.map(n=>f.tiles[n]).join(''),spelt=typed===w.th;
+      return `<div class="card stack" style="text-align:center"><div class="th">${w.th} ${f.said?'✓':''}</div><p>${w.r} · ${w.en}</p>
+      ${m.wrong?`<p class="wrong card">It sounded like <b>${m.wrong.th}</b> = “${m.wrong.en}”. That changes the meaning.</p>`:'<p class="small mute">This word did not come through clearly.</p>'}
+      <p class="small mute">1. Spell it again</p><div class="slot">${typed}</div>
+      <div class="tiles">${f.tiles.map((c,n)=>`<button data-ft="${i}:${n}" ${f.used.includes(n)||spelt?'disabled':''}>${tileText(c)}</button>`).join('')}</div>
+      <p role="status">${spelt?'✓ Spelt correctly':typed.length>=w.th.length?'Not quite. Tap Clear and try again.':''}</p>
+      <div class="row2"><button data-fc="${i}">Clear</button><button data-say="${w.th}">🔊 Listen</button></div>
+      <p class="small mute">2. Say just this word</p><button class="primary full" data-fs="${i}">🎤 Say “${w.th}”</button></div>`}).join('');
+  }
+  return `<div class="card stack" style="text-align:center"><p class="small mute">Sentence ${K.i%KARA.length+1} of ${KARA.length}</p><h2>${line.en}</h2><div class="kline">${strip}</div>
+  <button class="full" id="kplay">▶ 1. Listen and follow</button>
+  ${dict||Recog?`<button class="primary full" id="ktalk">🎤 2. Say the whole sentence</button>`:'<p class="card">This browser cannot recognise speech. Open the app in Chrome.</p>'}
+  <p id="kmsg" role="status"></p></div>${out}
+  <button class="full" id="knext">Next sentence ›</button>
+  <p class="small mute">The app compares the words your phone understood. It cannot grade every tone, so also use the Tones tab.</p>`;
+}
+function bindKara(){
+  const line=kline(),redo=()=>{const y=scrollY;render();scrollTo(0,y)};
+  const msg=t=>{const m=$('#kmsg');if(m)m.textContent=t};
+  const light=i=>document.querySelectorAll('.kw').forEach((e,n)=>e.classList.toggle('now',n===i));
+  const all=(sel,fn)=>document.querySelectorAll(sel).forEach(b=>b.onclick=()=>fn(b));
+  // listen once, with whichever recogniser the browser has
+  const listen=(button,done)=>{
+    const label=button.textContent,fail=()=>{button.textContent=label;msg('Speech recognition did not start. Allow the microphone, or open the app in Chrome.');light(-1)};
+    const end=text=>{button.textContent=label;light(-1);if(button.isConnected)done(text)};
+    if(dict){
+      if(dict.active()){dict.stop().catch(()=>{});return}
+      let text='';const offs=[dict.onFinal(e=>text+=e.text),dict.onState(e=>{if(e.state==='idle'){offs.forEach(f=>f());e.reason==='stopped'||e.reason==='viewer_stopped'?end(text):fail()}})];
+      dict.start({language:'th'}).then(()=>{button.textContent='■ Done speaking';msg('Speak now, then tap Done.')},()=>{offs.forEach(f=>f());fail()});
+    }else{
+      if(K.busy)return;
+      const rc=new Recog();rc.lang='th-TH';let got=false;
+      rc.onresult=e=>{got=true;end(e.results[0][0].transcript)};
+      rc.onerror=()=>{got=true;K.busy=false;fail()};
+      rc.onend=()=>{K.busy=false;if(!got)end('')};
+      try{rc.start();K.busy=true;msg('Speak now.')}catch(e){fail()}
+    }
+  };
+  $('#kplay').onclick=()=>{
+    const run=++K.run,sy=window.speechSynthesis;
+    const voice=sy&&sy.getVoices().find(v=>v.lang.toLowerCase().startsWith('th'));
+    if(sy)sy.cancel();
+    if(!voice)msg('No Thai voice on this device. Follow the highlight and read along.');
+    const step=i=>{
+      if(run!==K.run||!$('#kplay'))return;
+      light(i);if(i>=line.words.length)return;
+      if(!voice)return setTimeout(()=>step(i+1),900);
+      const u=new SpeechSynthesisUtterance(line.words[i].th);u.lang='th-TH';u.voice=voice;u.rate=.75;
+      u.onend=u.onerror=()=>step(i+1);sy.speak(u);
+    };
+    step(0);
+  };
+  if($('#ktalk'))$('#ktalk').onclick=()=>{
+    K.run++;
+    listen($('#ktalk'),text=>karaResult(text)?redo():msg('Nothing was heard. Tap and speak a little louder.'));
+  };
+  $('#knext').onclick=()=>{K.run++;K.i++;K.result=null;K.fix={};render();scrollTo(0,0)};
+  all('[data-ft]',b=>{const [i,n]=b.dataset.ft.split(':').map(Number);K.fix[i].used.push(n);redo()});
+  all('[data-fc]',b=>{K.fix[+b.dataset.fc].used=[];redo()});
+  all('[data-fs]',b=>listen(b,text=>{
+    const i=+b.dataset.fs;
+    if(compare(text,[line.words[i]]).score===100){K.fix[i].said=true;redo()}
+    else msg(thai(text)?`I heard “${text}”. Listen and try that word again.`:'Nothing was heard. Try again.');
+    if(!K.fix[i].said)b.textContent=`🎤 Try “${line.words[i].th}” again`;
+  }));
+}
+const speakBase=V.speak,speakAfter=AFTER.speak;
+const speakTabs=()=>`<div class="seg">${['Tones','Work phrases','Karaoke'].map((t,i)=>`<button data-chip="${i}" aria-pressed="${chip===i}">${t}</button>`).join('')}</div>`;
+V.speak=()=>chip===2
+  ?`<div class="top"><a class="back" href="#home" aria-label="Back">‹</a><h1>Say it</h1></div>${speakTabs()}${karaoke()}`
+  :speakBase().replace(/<div class="seg">[\s\S]*?<\/div>/,speakTabs);
+AFTER.speak=()=>chip===2?bindKara():speakAfter();
+
+/* ---------- playful home: mascot, stat tiles, swipe cards, word jar, confetti ---------- */
+const MASCOT=`<svg viewBox="-70 -70 140 140" aria-hidden="true"><path class="blob" d="M0-62C16-62 20-46 34-46C52-46 50-28 56-18C66-6 66 8 56 18C48 28 52 46 34 48C22 48 16 62 0 62S-22 48-34 48C-52 46-48 28-56 18C-66 8-66-6-56-18C-50-28-52-46-34-46C-20-46-16-62 0-62Z"/><circle r="36" fill="#ffd2bd"/><path d="M-36-6C-34-44 30-48 37-8C20-14 6-20-2-28C-10-16-22-10-36-6Z" fill="#3a2620"/><g class="eyes"><ellipse cx="-13" cy="2" rx="7" ry="9" fill="#fff"/><ellipse cx="13" cy="2" rx="7" ry="9" fill="#fff"/><circle cx="-12" cy="4" r="4" fill="#140f1f"/><circle cx="12" cy="4" r="4" fill="#140f1f"/></g><path d="M-10 19Q0 29 10 19" fill="none" stroke="#140f1f" stroke-width="3.5" stroke-linecap="round"/><circle cx="-23" cy="15" r="5" fill="#fa4e2c" opacity=".35"/><circle cx="23" cy="15" r="5" fill="#fa4e2c" opacity=".35"/></svg>`;
+const CHEERS=['สวัสดีครับ','สู้ๆ นะครับ','เก่งมากครับ','มาฝึกกันครับ'];
+let cheer=0;
+const streakDays=()=>{let n=0;const d=new Date();if(!(S.days||{})[dayKey(d)])d.setDate(d.getDate()-1);while((S.days||{})[dayKey(d)]){n++;d.setDate(d.getDate()-1)}return n};
+// swipe cards open a game only when its step is unlocked, so the order still holds
+const PLAY=[['speak',2,'Karaoke','Say a whole sentence','lilac'],['spelling',5,'Word game','Spell it from parts','peri'],['spelling',4,'Build a word','Mix letters and vowels','pink']];
+const playCards=()=>`<h2>Play</h2><div class="swipe">${PLAY.map(([id,c,t,d,col])=>{const i=STEPS.findIndex(s=>s[0]===id),open=unlocked(i);return `<button class="pcard ${open?col:'locked'}" data-play="${id}:${c}" ${open?'':'disabled'}><small>${open?'Let’s play':'🔒 Step '+(i+1)}</small><b>${t}</b><span class="small">${d}</span></button>`}).join('')}</div>`;
+const JAR=[['new','New',w=>!w.box],['mid','Learning',w=>w.box>0&&w.box<3],['got','Remembered',w=>w.box>=3]];
+const jarKind=w=>JAR.find(j=>j[2](w))[0];
+function jar(){
+  const list=S.words.slice(-40);
+  return `<div class="card stack jar-card" style="text-align:center"><h2 class="shout">MY JAR</h2><p class="small mute">${S.words.length} word${S.words.length===1?'':'s'} collected</p>
+  <div class="legend">${JAR.map(([k,t,f])=>`<span><i class="ball ${k}"></i>${t} <b>${S.words.filter(f).length}</b></span>`).join('')}</div>
+  <button id="shake" ${list.length?'':'disabled'}>Shake the jar</button>
+  <p id="jarword" aria-live="polite">${list.length?'<span class="small mute">Tap a ball to see its word.</span>':'<span class="small mute">Save a word with ＋ and it drops in here.</span>'}</p>
+  <div class="jar">${list.map((w,i)=>`<button class="ball ${jarKind(w)}" style="--d:${i%9*40}ms" data-ball="${S.words.length-list.length+i}" aria-label="${esc(w.th)}"></button>`).join('')}</div></div>`;
+}
+function party(){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches||document.querySelector('.confetti'))return;
+  const box=document.createElement('div');box.className='confetti';box.setAttribute('aria-hidden','true');
+  box.innerHTML=Array.from({length:28},(_,i)=>`<i style="left:${Math.random()*100}%;background:${['#fa4e2c','#9aacfc','#c9adfd','#fd76ca','#74e08a'][i%5]};animation-delay:${Math.random()*.25}s"></i>`).join('');
+  document.body.appendChild(box);setTimeout(()=>box.remove(),1800);
+}
+const markPlain=mark;
+mark=(kind,pts)=>{markPlain(kind,pts);if(pts>0)party()};
+const homePlain=V.home,homeAfter=AFTER.home;
+V.home=()=>{
+  const stats=`<div class="bento"><div><small>points</small><b>${total()}</b></div><div><small>today</small><b>${todaySecs()/60|0}<em> min</em></b></div><div><small>streak</small><b>${streakDays()}<em> days</em></b></div><div><small>words</small><b>${S.words.length}</b></div></div>`;
+  return homePlain()
+    .replace(/<div class="greet">[\s\S]*?<\/div>/,()=>`<div class="greet"><h1 class="shout">${esc(S.name||'Learner')}</h1><p class="small mute">สวัสดี · how are you?</p><button class="buddy" id="mascot" aria-label="Say hello">${MASCOT}</button><p class="bubble" id="bubble" aria-live="polite">Tap me!</p></div>${stats}`)
+    .replace('<h1>Your path</h1>',()=>playCards()+'<h1>Your path</h1>')+jar();
+};
+AFTER.home=()=>{
+  if(homeAfter)homeAfter();
+  const m=$('#mascot');
+  if(m)m.onclick=()=>{const t=CHEERS[cheer++%CHEERS.length];$('#bubble').textContent=t;say(t);m.classList.remove('hop');void m.offsetWidth;m.classList.add('hop')};
+  document.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>{
+    const [id,c]=b.dataset.play.split(':');
+    // the route change resets the tab, so choose it afterwards
+    addEventListener('hashchange',()=>{tab='study';chip=+c;render()},{once:true});
+    location.hash=id;
+  });
+  document.querySelectorAll('[data-ball]').forEach(b=>b.onclick=()=>{const w=S.words[+b.dataset.ball];$('#jarword').innerHTML=`<span class="th">${esc(w.th)}</span> ${sp(w.th)}<br><span class="small">${esc(w.r)} · ${esc(w.en)}</span>`});
+  const s=$('#shake');
+  if(s)s.onclick=()=>{const j=$('.jar');[...j.children].sort(()=>Math.random()-.5).forEach(x=>j.appendChild(x));j.classList.remove('shaking');void j.offsetWidth;j.classList.add('shaking')};
+};
+
+/* ---------- show or hide what is typed in password boxes ---------- */
+function eyes(){
+  document.querySelectorAll('input[type=password]:not([data-eye])').forEach(input=>{
+    input.dataset.eye=1;
+    const b=document.createElement('button');b.type='button';b.className='eye';
+    const set=show=>{input.type=show?'text':'password';b.textContent=show?'🙈 Hide password':'👁 Show password';b.setAttribute('aria-pressed',show)};
+    set(false);b.onclick=()=>set(input.type==='password');
+    input.autocapitalize='off';input.spellcheck=false;
+    input.after(b);
+  });
+}
+if(window.MutationObserver)new MutationObserver(eyes).observe(document.body,{childList:true,subtree:true});
+/* ---------- first-visit guide: what to learn first, and why ---------- */
+const WHY={
+  consonants:['ตัวอักษร 44 ตัว','Every Thai word starts from these letters. The letter group also decides the tone.'],
+  vowels:['สระ','Join a vowel to a letter and you can make your first sounds.'],
+  tones:['วรรณยุกต์','The same sound with another tone is another word.'],
+  spelling:['การสะกดคำ','How letters, vowels and finals combine into written words.'],
+  words:['คำศัพท์งาน','Now you can read them: words you hear at work every day.'],
+  speak:['ฝึกพูด','Say the words aloud and see what to fix.'],
+  sentences:['แต่งประโยค','Put the words in order and write your own.'],
+  levels:['ระดับภาษา','Choose polite or casual words for the person you talk to.']
+};
+const roadmap=()=>STEPS.map((s,i)=>`<div class="item"><span class="num">${passed(i)?'✓':i+1}</span><div style="flex:1;text-align:left"><b>${s[2]}</b> <span class="small mute">${WHY[s[0]][0]}</span><br><span class="small">${WHY[s[0]][1]}</span></div></div>`).join('');
+function guidePage(n){
+  const c=STEPS[current()];
+  return [
+    `<h2>ภาษาไทยมีอะไรบ้าง?<br>What makes a Thai word?</h2><p>One word is built from parts. Take <b>บ้าน</b> (house):</p>
+     <div class="huge">บ้าน</div>
+     <div class="bento" style="text-align:center"><div><small>พยัญชนะต้น · first letter</small><b>บ</b></div><div><small>สระ · vowel</small><b>–า</b></div><div><small>ตัวสะกด · final</small><b>น</b></div><div><small>วรรณยุกต์ · tone mark</small><b>◌้</b></div></div>
+     <p style="text-align:left"><b>พยัญชนะ 44 ตัว</b>: letters, in 3 groups (high, middle, low).<br><b>สระ 21 รูป 32 เสียง</b>: written before, after, above or below the letter.<br><b>ตัวสะกด 8 เสียง</b>: the sound that closes a word.<br><b>วรรณยุกต์ 5 เสียง 4 รูป</b>: the pitch changes the meaning.</p>
+     <p>Words then make <b>sentences</b> (ประโยค), and you choose the right <b>politeness level</b> (ครับ / ค่ะ).</p>`,
+    `<h2>เรียนภาษาไทย เริ่มตรงไหน?<br>Where do I start?</h2><p>Learn in this order. Each step builds on the one before.</p>${roadmap()}`,
+    `<h2>วิธีใช้แอพ · How to use it</h2>
+     <p><b>1. My path</b> (bottom left): your steps and today’s quests.</p>
+     <p><b>2. Inside a step</b>: tap <b>Learn</b> first, then <b>Quiz</b>.</p>
+     <p><b>3. Score 80% or more</b> to open the next step 🔒.</p>
+     <p><b>4. Plan &amp; time</b>: set minutes per day and your goal, then tap Save.</p>
+     <p><b>5. Notebook</b>: words you save with ＋, ready to review.</p>`,
+    `<h2>วันละนิด · Every day</h2><p>About 10 minutes is enough:</p><p>① Daily Challenge, 5 words<br>② Your current step<br>③ Say it aloud</p><p>Your next step now is <b>${current()+1}. ${c[2]}</b>.</p>`
+  ][n];
+}
+function showGuide(n=0){
+  const d=$('#dlg'),last=n===3;
+  d.innerHTML=`<div class="stack" style="text-align:center"><p class="small mute">คู่มือ ${n+1} / 4</p>${guidePage(n)}
+  <button class="primary full" id="gnx">${last?`Start step ${current()+1} ›`:'Next ›'}</button>
+  <div class="row2">${n?'<button id="gbk">‹ Back</button>':''}<button id="gsk">${last?'Close':'Skip'}</button></div></div>`;
+  if(!d.open)d.showModal();d.scrollTop=0;
+  const done=()=>{S.guided=1;save();d.close()};
+  d.oncancel=()=>{S.guided=1;save()};
+  $('#gnx').onclick=()=>{if(!last)return showGuide(n+1);done();location.hash=STEPS[current()][0]};
+  $('#gsk').onclick=done;
+  if($('#gbk'))$('#gbk').onclick=()=>showGuide(n-1);
+}
+const homeGuided=V.home,homeGuidedAfter=AFTER.home;
+V.home=()=>homeGuided().replace('<div class="greet">',()=>`<button class="full" id="guide">📖 คู่มือ · Where do I start?</button><div class="greet">`);
+AFTER.home=()=>{
+  homeGuidedAfter();
+  if($('#guide'))$('#guide').onclick=()=>showGuide();
+  if(signedIn&&!S.guided&&$('#gate').hidden&&!$('#dlg').open)showGuide();
+};
+/* ---------- read explanations aloud ---------- */
+// cut into short Thai and English pieces so each gets the right voice
+function pieces(text){
+  const clean=text.replace(/◌[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]*/g,' ').replace(/[◌①-⓿‹›＋✓★]|\p{Extended_Pictographic}|️/gu,' ').replace(/–(?=[ก-๛])|(?<=[ก-๛])–/g,'');
+  const out=[];
+  for(const part of clean.split(/([ก-๛]+(?:[ \/\d]+[ก-๛]+)*)/)){
+    const th=/[ก-๛]/.test(part);
+    for(const s of part.split(/(?<=[.?!:])\s+|\n+/)){
+      const t=s.replace(/\s+/g,' ').trim();
+      if(/[A-Za-z0-9ก-๛]/.test(t))out.push({t,lang:th?'th-TH':'en-US'});
+    }
+  }
+  return out;
+}
+let reading=null;
+function stopReading(){
+  if(!reading)return;
+  const b=reading;reading=null;
+  b.textContent='🔈 อ่านให้ฟัง · Read to me';
+  if(window.speechSynthesis)speechSynthesis.cancel();
+}
+function plainText(box){
+  const c=box.cloneNode(true);
+  c.querySelectorAll('button,select,input,textarea,.num').forEach(x=>x.remove());
+  c.querySelectorAll('p,div,h1,h2,h3,li,br,summary').forEach(x=>x.append('\n'));
+  return c.textContent;
+}
+function readAloud(button,box){
+  const was=reading;stopReading();
+  if(was===button)return;
+  const sy=window.speechSynthesis;
+  if(!sy)return note('This browser cannot read aloud.');
+  let list=pieces(plainText(box));
+  const voices=sy.getVoices(),noThai=voices.length&&!voices.some(v=>v.lang.toLowerCase().startsWith('th'));
+  if(noThai&&list.some(x=>x.lang==='th-TH')){
+    list=list.filter(x=>x.lang!=='th-TH');
+    if(!box.querySelector('.novoice'))button.insertAdjacentHTML('afterend','<p class="small mute novoice">เครื่องนี้ไม่มีเสียงภาษาไทย จึงอ่านเฉพาะภาษาอังกฤษ · No Thai voice here: add Thai text-to-speech in your phone settings.</p>');
+  }
+  reading=button;button.textContent='■ หยุดอ่าน · Stop';
+  const next=i=>{
+    if(reading!==button)return;
+    if(i>=list.length||!button.isConnected)return stopReading();
+    const u=new SpeechSynthesisUtterance(list[i].t);u.lang=list[i].lang;u.rate=.9;
+    const v=voices.find(v=>v.lang.toLowerCase().startsWith(list[i].lang.slice(0,2)));if(v)u.voice=v;
+    u.onend=()=>next(i+1);u.onerror=()=>next(i+1);sy.speak(u);
+  };
+  next(0);
+}
+// guide pages, "How it works" boxes and any card that explains something
+function readers(){
+  const long=box=>[...box.querySelectorAll('p')].reduce((n,p)=>n+p.textContent.length,0)>90;
+  document.querySelectorAll('#main details, #main .card, #dlg > .stack').forEach(box=>{
+    if(box.dataset.read||box.querySelector('.readbtn')||box.parentElement.closest('details,.card'))return;
+    const guide=box.parentElement.id==='dlg'&&box.querySelector('#gnx');
+    if(!guide&&box.tagName!=='DETAILS'&&!(box.classList.contains('card')&&long(box)))return;
+    box.dataset.read=1;
+    const b=document.createElement('button');b.type='button';b.className='readbtn';b.textContent='🔈 อ่านให้ฟัง · Read to me';
+    b.onclick=()=>readAloud(b,box);
+    if(box.tagName==='DETAILS')box.querySelector('summary').after(b);else box.prepend(b);
+  });
+}
+if(window.MutationObserver)new MutationObserver(()=>{if(reading&&!reading.isConnected)stopReading();readers()}).observe(document.body,{childList:true,subtree:true});
+addEventListener('hashchange',stopReading);
+document.addEventListener('close',stopReading,true);
+// tapping a word to hear it takes over the voice
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-say]'))stopReading()},true);
 /* ---------- online accounts (only when the server has a database) ---------- */
 let CLOUD=false,version=0,pushTimer=null,pushing=null;
 const ready=fetch('api/health',{cache:'no-store'}).then(r=>r.ok?r.json():{}).then(j=>{CLOUD=j.db===true}).catch(()=>{});
