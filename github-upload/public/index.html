@@ -113,6 +113,8 @@ form.gbox label{text-align:left;font-weight:700;margin-bottom:-8px}
 .buddy svg{overflow:visible;filter:drop-shadow(0 14px 14px rgba(40,20,60,.22));transform:perspective(520px) rotateY(calc(var(--x)*20deg)) rotateX(calc(var(--y)*-16deg));transition:transform .15s ease-out}
 .buddy g[class^=d],.buddy .pupil,.buddy .shade{transition:transform .15s ease-out}
 .buddy .d1{transform:translate(calc(var(--x)*-4px),calc(var(--y)*-3px))}.buddy .d2{transform:translate(calc(var(--x)*2px),calc(var(--y)*2px))}.buddy .d3{transform:translate(calc(var(--x)*7px),calc(var(--y)*6px))}.buddy .d4{transform:translate(calc(var(--x)*4px),calc(var(--y)*3px))}.buddy .pupil{transform:translate(calc(var(--x)*3.5px),calc(var(--y)*3.5px))}.buddy .shade{transform:translate(calc(var(--x)*-6px),0)}
+.buddy{position:relative;width:250px;height:250px;filter:none}.buddy .petals{position:absolute;inset:0;width:100%;height:100%;fill:var(--petal,#74e08a);transform:none;filter:none}.buddy canvas.toy{background:none;border:0;border-radius:0;margin:0;max-width:none;position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 12px 10px rgba(40,20,20,.22))}
+.buddies img{width:100%;height:100%;display:block;border-radius:50%;background:var(--petal)}
 .buddies{display:flex;justify-content:center;gap:6px;margin:6px 0 2px}.buddies button{width:52px;height:52px;padding:2px;border-radius:50%;background:none;border:2px solid transparent;min-height:0}.buddies button[aria-pressed=true]{border-color:#fa4e2c}.buddies svg{width:100%;height:100%;display:block}
 .bubble{display:inline-block;background:var(--card);border:1.5px solid var(--line);border-radius:999px;padding:6px 16px;margin:4px 0 0;font-weight:700}
 .bento{display:grid;grid-template-columns:1fr 1fr;gap:10px}.bento div{border:1.5px solid var(--line);border-radius:22px;padding:12px 16px}.bento div:nth-child(2){background:var(--peri);color:var(--on);border-color:var(--peri)}.bento div:nth-child(3){background:var(--lilac);color:var(--on);border-color:var(--lilac)}.bento small{display:block}.bento b{font-size:1.9rem}.bento em{font-size:.9rem;font-style:normal}
@@ -1400,12 +1402,6 @@ function lookAt(x,y){
   const r=m.getBoundingClientRect(),c=v=>Math.max(-1,Math.min(1,v/160));
   m.style.setProperty('--x',c(x-r.left-r.width/2).toFixed(2));m.style.setProperty('--y',c(y-r.top-r.height/2).toFixed(2));
 }
-if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
-  addEventListener('pointermove',e=>lookAt(e.clientX,e.clientY),{passive:true});
-  addEventListener('pointerdown',e=>lookAt(e.clientX,e.clientY),{passive:true});
-  // keeps following a finger while the page is scrolling
-  addEventListener('touchmove',e=>lookAt(e.touches[0].clientX,e.touches[0].clientY),{passive:true});
-}
 const buddyPicker=()=>`<div class="buddies" role="group" aria-label="เลือกตัวละคร · Choose your buddy">${BUDDIES.map(([k,name])=>`<button type="button" data-buddy="${k}" aria-pressed="${k===(S.buddy||'boy')}" aria-label="${name}" title="${name}">${buddySvg(k)}</button>`).join('')}</div>`;
 const homeBeforeBuddy=AFTER.home;
 AFTER.home=()=>{
@@ -1415,6 +1411,217 @@ AFTER.home=()=>{
     $('#mascot').innerHTML=buddySvg(S.buddy);
     document.querySelectorAll('[data-buddy]').forEach(x=>x.setAttribute('aria-pressed',x===b));
   });
+};
+
+/* ---------- real 3D buddy: a clay-toy head ray-traced on the graphics chip, no library ---------- */
+const FLOWER_BG=`<svg class="petals" viewBox="-70 -70 140 140" aria-hidden="true"><path d="M0-62C16-62 20-46 34-46C52-46 50-28 56-18C66-6 66 8 56 18C48 28 52 46 34 48C22 48 16 62 0 62S-22 48-34 48C-52 46-48 28-56 18C-66 8-66-6-56-18C-50-28-52-46-34-46C-20-46-16-62 0-62Z"/></svg>`;
+const SHADER=`precision highp float;
+uniform vec2 size,look;uniform int kind;
+float ell(vec3 p,vec3 r){float a=length(p/r),b=length(p/(r*r));return a*(a-1.)/max(b,1e-4);}
+float cap(vec3 p,vec3 a,vec3 b,float r){vec3 pa=p-a,ba=b-a;return length(pa-ba*clamp(dot(pa,ba)/dot(ba,ba),0.,1.))-r;}
+float cone(vec3 p,vec3 a,vec3 b,float r1,float r2){vec3 pa=p-a,ba=b-a;float h=clamp(dot(pa,ba)/dot(ba,ba),0.,1.);return (length(pa-ba*h)-mix(r1,r2,h))*.85;}
+float box(vec3 p,vec3 b,float r){vec3 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,max(q.y,q.z)),0.)-r;}
+float smin(float a,float b,float k){float h=clamp(.5+.5*(b-a)/k,0.,1.);return mix(b,a,h)-k*h*(1.-h);}
+vec2 U(vec2 a,vec2 b){return a.x<b.x?a:b;}
+// x: distance, y: material
+vec2 map(vec3 p){
+  vec3 m=vec3(abs(p.x),p.y,p.z);
+  vec2 r=vec2(1e3,0.);
+  if(kind<=1){
+    float head=ell(p-vec3(0.,-.08,0.),vec3(.98,.92,.92));
+    head=smin(head,ell(p-vec3(0.,-.42,.12),vec3(.8,.55,.78)),.25);
+    r=vec2(head,1.);
+    vec3 e=m-vec3(1.05,-.08,-.08);
+    float ear=smin(ell(e,vec3(.3,.4,.17)),ell(e-vec3(-.16,0.,0.),vec3(.2,.24,.12)),.08);
+    ear=max(ear,-ell(e-vec3(.06,0.,.17),vec3(.15,.24,.11)));
+    r=U(r,vec2(ear,1.));
+    float line=mix(-.45,.4,smoothstep(-.35,.45,p.z))-.1*p.x*smoothstep(0.,.6,p.z);
+    if(kind==1)line=mix(-.8,.42,smoothstep(.1,.6,p.z));
+    float hair=ell(p-vec3(0.,.12,-.08),vec3(1.09,.95,1.06));
+    hair=smin(hair,ell(p-vec3(.22,.78,.42),vec3(.68,.34,.52)),.2);
+    hair+=.016*sin(17.*(p.x*.8+p.z*.7+p.y*.3));
+    hair=max(hair,(line-p.y)*.8);
+    r=U(r,vec2(hair*.9,2.));
+    if(kind==1){
+      r=U(r,vec2(length(m-vec3(.82,.88,-.15))-.38,2.));
+      r=U(r,vec2(min(ell(p-vec3(.52,.95,.62),vec3(.16,.11,.09)),ell(p-vec3(.78,.86,.55),vec3(.16,.11,.09))),4.));
+    }
+    r=U(r,vec2(length(p-vec3(0.,-.2,.97))-.14,4.));
+    r=U(r,vec2(length(m-vec3(.3,.02,.8))-.165,3.));
+    r=U(r,vec2(cap(m,vec3(.18,.27,.96),vec3(.45,.25,.87),.035),2.));
+  }else if(kind==2){
+    float head=ell(p-vec3(0.,-.1,0.),vec3(1.1,.9,.92));
+    r=vec2(head,1.);
+    float ear=cone(m,vec3(.6,.45,-.05),vec3(.95,1.3,-.1),.38,.05);
+    r=U(r,vec2(max(ear,-cone(m,vec3(.66,.6,.28),vec3(.9,1.15,.12),.17,.02)),1.));
+    r=U(r,vec2(cone(m,vec3(.66,.58,.1),vec3(.89,1.12,.02),.15,.02),5.));
+    r=U(r,vec2(smin(ell(m-vec3(.17,-.38,.82),vec3(.27,.2,.2)),ell(p-vec3(0.,-.56,.72),vec3(.2,.14,.18)),.06),6.));
+    r=U(r,vec2(ell(p-vec3(0.,-.24,1.02),vec3(.11,.08,.08)),5.));
+    r=U(r,vec2(length(m-vec3(.38,.07,.76))-.19,3.));
+  }else if(kind==3){
+    float head=ell(p-vec3(0.,.05,0.),vec3(.9,.92,.85));
+    float trunk=cone(p,vec3(0.,-.15,.7),vec3(0.,-.72,1.1),.27,.18);
+    trunk=smin(trunk,cone(p,vec3(0.,-.72,1.1),vec3(.2,-1.1,1.05),.18,.14),.06);
+    trunk=smin(trunk,cone(p,vec3(.2,-1.1,1.05),vec3(.47,-1.02,1.1),.14,.12),.05);
+    r=vec2(smin(head,trunk,.14),1.);
+    vec3 e=m-vec3(1.14,.08,-.22);
+    r=U(r,vec2(max(ell(e,vec3(.56,.72,.14)),-ell(e-vec3(.03,0.,.16),vec3(.36,.5,.09))),1.));
+    r=U(r,vec2(ell(e-vec3(.03,0.,.03),vec3(.36,.5,.06)),5.));
+    r=U(r,vec2(length(m-vec3(.38,.14,.7))-.16,3.));
+  }else{
+    r=vec2(box(p-vec3(0.,-.05,0.),vec3(.96,.88,.8),.4),1.);
+    r=U(r,vec2(box(p-vec3(0.,-.08,.74),vec3(.7,.55,.1),.09),7.));
+    r=U(r,vec2(box(m-vec3(1.04,-.05,0.),vec3(.14,.3,.24),.12),4.));
+    r=U(r,vec2(cap(p,vec3(0.,.8,0.),vec3(0.,1.18,0.),.06),7.));
+    r=U(r,vec2(length(p-vec3(0.,1.28,0.))-.17,4.));
+    r=U(r,vec2(ell(m-vec3(.3,.04,.84),vec3(.14,.17,.06)),8.));
+  }
+  return r;
+}
+vec3 normal(vec3 p){vec2 e=vec2(.0025,-.0025);return normalize(e.xyy*map(p+e.xyy).x+e.yyx*map(p+e.yyx).x+e.yxy*map(p+e.yxy).x+e.xxx*map(p+e.xxx).x);}
+float seg(vec2 p,vec2 a,vec2 b){vec2 pa=p-a,ba=b-a;return length(pa-ba*clamp(dot(pa,ba)/dot(ba,ba),0.,1.));}
+void main(){
+  vec2 uv=(gl_FragCoord.xy*2.-size)/size.y;
+  float yaw=look.x*.65,pitch=look.y*.38;
+  mat3 ry=mat3(cos(yaw),0.,-sin(yaw), 0.,1.,0., sin(yaw),0.,cos(yaw));
+  mat3 rx=mat3(1.,0.,0., 0.,cos(pitch),sin(pitch), 0.,-sin(pitch),cos(pitch));
+  mat3 inv=ry*rx;
+  // turn the ray into the head's own space
+  vec3 wo=vec3(0.,0.,7.),wd=normalize(vec3(uv*(kind==3?2.:1.8),-7.));
+  vec3 ro=wo*inv,rd=wd*inv;
+  float t=4.8,hit=-1.,mat=0.;
+  for(int i=0;i<96;i++){
+    vec2 h=map(ro+rd*t);
+    if(h.x<.0015){hit=t;mat=h.y;break;}
+    t+=h.x*.85;
+    if(t>9.5)break;
+  }
+  if(hit<0.){gl_FragColor=vec4(0.);return;}
+  vec3 p=ro+rd*hit,n=normal(p),wn=inv*n;
+  vec3 skin=kind==2?vec3(1.,.55,.18):kind==3?vec3(.55,.63,.78):kind==4?vec3(.78,.82,.9):vec3(1.,.67,.53);
+  vec3 col=skin;float gloss=.3,glow=0.;
+  if(mat==2.){col=vec3(.2,.085,.045);gloss=.75;}
+  if(mat==3.){
+    vec3 c=kind<=1?vec3(.3,.02,.8):kind==2?vec3(.38,.07,.76):vec3(.38,.14,.7);
+    c.x*=sign(p.x);
+    vec3 gaze=normalize(vec3(look.x*.45,-look.y*.4+0.,1.)+vec3(-sign(p.x)*.04,0.,0.));
+    float d=dot(normalize(p-c),gaze);
+    col=mix(vec3(.96),vec3(.035,.02,.03),smoothstep(.8,.84,d));
+    col=mix(col,vec3(1.),smoothstep(.985,.992,dot(normalize(p-c),normalize(gaze+vec3(-.22,.24,0.)))));
+    gloss=.9;
+  }
+  if(mat==4.){col=vec3(.93,.09,.06);gloss=.8;}
+  if(mat==5.){col=vec3(1.,.4,.48);}
+  if(mat==6.){col=vec3(1.,.9,.76);}
+  if(mat==7.){col=vec3(.05,.08,.18);gloss=.9;}
+  if(mat==8.){col=vec3(.2,.95,1.);glow=.75;}
+  float front=smoothstep(.35,.55,p.z);
+  if(kind<=1&&mat==1.){
+    vec2 q=p.xy;
+    float mouth=abs(q.y-(-.52+1.1*q.x*q.x))-.028;
+    col=mix(col,vec3(.28,.03,.03),(1.-smoothstep(0.,.012,mouth))*step(abs(q.x),.24)*front);
+    col=mix(col,vec3(1.,.3,.28),.45*(1.-smoothstep(.04,.24,length(vec2(abs(q.x)-.58,q.y+.3))))*front);
+  }
+  if(kind==2){
+    vec2 q=vec2(abs(p.x),p.y);
+    if(mat==1.||mat==6.){
+      float w=min(seg(q,vec2(.34,-.35),vec2(1.05,-.24)),seg(q,vec2(.34,-.45),vec2(1.03,-.52)));
+      w=min(w,min(seg(q,vec2(0.,-.31),vec2(0.,-.43)),seg(q,vec2(0.,-.43),vec2(.14,-.49))));
+      col=mix(col,vec3(.2,.07,.02),(1.-smoothstep(.01,.022,w))*front);
+      if(mat==1.)col=mix(col,vec3(.75,.25,.03),step(.55,p.y)*step(abs(abs(p.x)-.0),.5)*smoothstep(.6,.9,sin(p.x*17.)));
+    }
+  }
+  if(kind==4&&mat==7.&&p.z>.7){
+    float w=abs(p.y+.4)-.05;
+    float bar=(1.-smoothstep(0.,.01,w))*step(abs(p.x),.28)*step(.35,fract(p.x*9.));
+    col=mix(col,vec3(.2,.95,1.),bar);glow=bar*.7;
+  }
+  vec3 L=normalize(vec3(-.55,.7,.65));
+  vec3 lo=normalize(L*inv);
+  float sh=1.,s=.04;
+  for(int i=0;i<24;i++){float h=map(p+n*.012+lo*s).x;sh=min(sh,9.*h/s);s+=clamp(h,.025,.18);if(sh<.02||s>1.8)break;}
+  sh=clamp(sh,0.,1.);
+  float ao=clamp(1.-2.2*((.07-map(p+n*.07).x)+(.18-map(p+n*.18).x)*.5),0.,1.);
+  float wrap=clamp((dot(wn,L)+.35)/1.35,0.,1.);
+  vec3 lit=col*(wrap*mix(.6,1.,sh)*vec3(.86,.83,.79)+vec3(.44,.43,.45)*(.65+.35*wn.y)*ao+vec3(.12,.06,.04)*clamp(-wn.y,0.,1.));
+  // clay-like warmth where light grazes skin
+  if(mat==1.&&kind!=4)lit+=col*vec3(.16,.03,.0)*(1.-wrap);
+  vec3 refl=reflect(-L,wn);
+  lit+=gloss*(pow(max(refl.z,0.),32.)*sh*.8+pow(max(reflect(-normalize(vec3(.8,.15,.5)),wn).z,0.),60.)*.35);
+  lit+=pow(1.-max(wn.z,0.),3.)*.16*ao;
+  lit=mix(lit,col,glow);
+  gl_FragColor=vec4(pow(clamp(lit,0.,1.),vec3(.88)),1.);
+}`;
+const rest={x:.45,y:.05};
+const three={canvas:null,gl:null,u:{},kind:0,now:{x:.45,y:.05},to:{x:.45,y:.05},frame:0,thumbs:{}};
+function startThree(){
+  if(three.gl!==null)return three.gl;
+  try{
+    const canvas=document.createElement('canvas');
+    const gl=canvas.getContext('webgl',{alpha:true,antialias:false,premultipliedAlpha:true});
+    if(!gl||typeof gl.createShader!=='function')return three.gl=false;
+    const make=(type,src)=>{const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s};
+    const prog=gl.createProgram();
+    gl.attachShader(prog,make(gl.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'));
+    gl.attachShader(prog,make(gl.FRAGMENT_SHADER,SHADER));
+    gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw new Error('link');
+    gl.useProgram(prog);
+    gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+    const a=gl.getAttribLocation(prog,'a');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
+    for(const n of ['size','look','kind'])three.u[n]=gl.getUniformLocation(prog,n);
+    canvas.className='toy';canvas.setAttribute('aria-hidden','true');
+    canvas.addEventListener('webglcontextlost',()=>{three.gl=null;three.thumbs={}});
+    three.canvas=canvas;return three.gl=gl;
+  }catch(e){console.warn('3D buddy off:',e.message);return three.gl=false}
+}
+function draw3d(px,kind,look){
+  const gl=three.gl;
+  if(three.canvas.width!==px){three.canvas.width=three.canvas.height=px}
+  gl.viewport(0,0,px,px);gl.uniform2f(three.u.size,px,px);gl.uniform2f(three.u.look,look.x,look.y);gl.uniform1i(three.u.kind,kind);
+  gl.drawArrays(gl.TRIANGLES,0,3);
+}
+const mainSize=()=>Math.round(Math.min(480,230*(window.devicePixelRatio||1)*1.25));
+function turn(){
+  if(three.frame||!three.gl)return;
+  three.frame=requestAnimationFrame(()=>{
+    three.frame=0;
+    if(!three.canvas.isConnected)return;
+    const n=three.now,t=three.to;n.x+=(t.x-n.x)*.22;n.y+=(t.y-n.y)*.22;
+    draw3d(mainSize(),three.kind,n);
+    if(Math.abs(t.x-n.x)+Math.abs(t.y-n.y)>.008)turn();
+  });
+}
+const lookFlat=lookAt;
+let settle=0;
+lookAt=(x,y)=>{
+  lookFlat(x,y);
+  const m=$('#mascot');if(!m||!three.gl||!three.canvas.isConnected)return;
+  const r=m.getBoundingClientRect(),c=v=>Math.max(-1,Math.min(1,v/220));
+  three.to={x:c(x-r.left-r.width/2),y:c(y-r.top-r.height/2)};turn();
+  // after a while, return to the three-quarter pose
+  clearTimeout(settle);settle=setTimeout(()=>{three.to={...rest};turn()},3500);
+};
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  for(const type of ['pointermove','pointerdown'])addEventListener(type,e=>lookAt(e.clientX,e.clientY),{passive:true});
+  addEventListener('touchmove',e=>lookAt(e.touches[0].clientX,e.touches[0].clientY),{passive:true});
+}
+function showToy(){
+  const m=$('#mascot');if(!m||!startThree())return;
+  three.kind=Math.max(0,BUDDIES.findIndex(b=>b[0]===S.buddy));
+  document.querySelectorAll('[data-buddy]').forEach((b,i)=>{
+    if(!three.thumbs[i]){draw3d(112,i,rest);three.thumbs[i]=three.canvas.toDataURL()}
+    b.innerHTML=`<img src="${three.thumbs[i]}" alt="">`;
+    b.style.setProperty('--petal',BUDDIES[i][2]);
+  });
+  m.style.setProperty('--petal',BUDDIES[three.kind][2]);
+  m.innerHTML=FLOWER_BG;m.appendChild(three.canvas);
+  draw3d(mainSize(),three.kind,three.now);
+}
+const homeBeforeToy=AFTER.home;
+AFTER.home=()=>{
+  if(homeBeforeToy)homeBeforeToy();
+  document.querySelectorAll('[data-buddy]').forEach(b=>{const choose=b.onclick;b.onclick=()=>{choose();showToy()}});
+  showToy();
 };
 
 /* ---------- show or hide what is typed in password boxes ---------- */
