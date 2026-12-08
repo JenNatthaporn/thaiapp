@@ -302,6 +302,10 @@ dialog.bk-view::backdrop{background:#000a}
 .remind-time input{width:auto;border:0;border-radius:999px;padding:8px 14px;background:#fff;color:#140f1f;font:inherit}
 .remind button{border-radius:999px;background:#fff;color:#140f1f;border-color:#fff}.remind button.primary{background:#0d0c11;border-color:#0d0c11;color:#fff}
 .langhint{border-radius:999px;padding:8px 16px}
+
+.switch,.dy .switch{align-items:flex-start;line-height:1.5}
+.switch input{flex:none;width:20px;height:20px;min-height:0;padding:0;margin:2px 0 0;border-radius:6px!important;accent-color:#0d0c11}
+.switch .bi{vertical-align:top}
 </style>
 </head>
 <body>
@@ -2524,7 +2528,15 @@ th:[
 ['ฝ่ายบุคคล','HR',['กรุณาส่งสำเนาบัตรและสมุดบัญชีภายในวันศุกร์นะคะ'],'Please send copies of your ID card and bank book by Friday.','What do they need?',['จะส่งสำเนาภายในวันศุกร์ครับ','จะส่งใบลาวันจันทร์ครับ','จะโอนเงินให้ครับ'],'สำเนา means a copy, and ภายในวันศุกร์ means by Friday.'],
 ['แม่บ้าน','office cleaner',['วันนี้แอร์ชั้นสามเสียนะคะ','ย้ายไปนั่งชั้นสองก่อนได้เลยค่ะ'],'The third-floor air-con is broken. You can sit on the second floor for now.','What should you do?',['ขอบคุณครับ เดี๋ยวย้ายไปชั้นสองครับ','เดี๋ยวขึ้นไปชั้นสามครับ','ปิดแอร์ชั้นสองครับ'],'ย้ายไป…ชั้นสอง means move to the second floor.'],
 ['ลูกค้า','a customer',['สินค้าที่สั่งยังไม่ถึงเลยค่ะ','ช่วยตรวจสอบให้หน่อยได้ไหมคะ'],'My order has not arrived. Could you check, please?','Best reply to a customer',['ขออภัยครับ จะตรวจสอบและแจ้งกลับภายในวันนี้ครับ','ไม่รู้ครับ','ใจเย็นๆ ดิ'],'With customers: apologise, say what you will do and by when.'],
-['เพื่อนร่วมงาน','a colleague',['เที่ยงนี้ไปกินข้าวร้านหน้าบริษัทกันไหม'],'Lunch at the shop in front of the office?','You already have a meeting. Say no politely.',['ขอบคุณนะครับ แต่เที่ยงนี้ติดประชุมครับ','ไม่ไป','กี่โมงเลิกงานครับ'],'ติดประชุม means tied up in a meeting. Thanking first keeps it friendly.']
+['เพื่อนร่วมงาน','a colleague',['เที่ยงนี้ไปกินข้าวร้านหน้าบริษัทกันไหม'],'Lunch at the shop in front of the office?','You already have a meeting. Say no politely.',['ขอบคุณนะครับ แต่เที่ยงนี้ติดประชุมครับ','ไม่ไป','กี่โมงเลิกงานครับ'],'ติดประชุม means tied up in a meeting. Thanking first keeps it friendly.'],
+["พี่แอน","a colleague",["ช่วยส่งไฟล์นำเสนอให้พี่หน่อยได้ไหม","ขอเป็นไฟล์ PDF นะ"],"Could you send me the presentation file? As a PDF, please.","Reply to พี่แอน",["ได้ครับ จะส่งเป็น PDF ให้ครับ","ผมพิมพ์ออกมาแล้วทิ้งไปครับ","วันนี้ฝนตกครับ"],"พี่แอน asks for a PDF, so confirm the format."],
+["คุณวิภา","accounting",["ใบเสร็จค่าเดินทางต้องส่งภายในวันที่ 25 นะคะ","ส่งช้าจะเบิกได้เดือนหน้าค่ะ"],"Travel receipts are due by the 25th. Late ones are paid next month.","What do you need to do?",["ได้ครับ จะส่งใบเสร็จก่อนวันที่ 25 ครับ","จะส่งใบเสร็จสิ้นปีครับ","จะลางานวันที่ 25 ครับ"],"เบิก means to claim money back, and ภายในวันที่ 25 means by the 25th."],
+["คุณสมชาย","your manager",["พรุ่งนี้ลูกค้ามาที่บริษัทตอนสิบโมง","ช่วยจองห้องประชุมด้วยครับ"],"A customer is visiting at 10 tomorrow. Please book a meeting room.","Reply to your manager",["รับทราบครับ จะจองห้องประชุมตอนสิบโมงครับ","ผมไม่ชอบประชุมครับ","ลูกค้ากลับไปแล้วครับ"],"จอง means book. รับทราบ shows you received the instruction."],
+["ฝ่ายไอที","IT",["รหัสผ่านอีเมลจะหมดอายุในสามวันค่ะ","กรุณาเปลี่ยนก่อนวันศุกร์นะคะ"],"Your email password expires in three days. Please change it before Friday.","What should you do?",["ได้ครับ จะเปลี่ยนรหัสผ่านวันนี้ครับ","จะส่งรหัสผ่านให้เพื่อนครับ","จะลบอีเมลทั้งหมดครับ"],"หมดอายุ means expire. Change it yourself and never send a password to anyone."],
+["พี่หน่อย","your senior",["วันนี้ดูไม่ค่อยสบายนะ","ถ้าไม่ไหวกลับบ้านก่อนได้เลย"],"You do not look well. If you cannot manage, you can go home.","Best reply",["ขอบคุณครับ ขอส่งงานให้เสร็จแล้วกลับครับ","ไม่ใช่เรื่องของพี่ครับ","ผมสบายดีเมื่อปีที่แล้วครับ"],"Thank them first, then say what you will do."],
+["รปภ.","security guard",["รถของคุณจอดขวางทางอยู่ครับ","รบกวนเลื่อนรถหน่อยครับ"],"Your car is blocking the way. Could you move it?","What do you say?",["ขอโทษครับ จะลงไปเลื่อนรถเดี๋ยวนี้ครับ","จอดตรงนั้นต่อไปนะครับ","ผมไม่มีรถไฟครับ"],"เลื่อนรถ means move the car. Apologise and act now."],
+["เพื่อนร่วมงาน","a colleague",["วันศุกร์นี้มีเลี้ยงส่งพี่ต้นนะ","ลงชื่อภายในวันพุธด้วย"],"There is a farewell party for Ton on Friday. Sign up by Wednesday.","You want to join.",["ไปครับ เดี๋ยวลงชื่อให้ครับ","ยินดีด้วยที่เข้างานใหม่ครับ","วันพุธผมจะจัดงานเองครับ"],"เลี้ยงส่ง is a farewell party, and ลงชื่อ means put your name down."],
+["ลูกค้า","a customer",["ขอใบเสนอราคาใหม่ได้ไหมคะ","จำนวนเปลี่ยนเป็นห้าสิบชิ้นค่ะ"],"Could I have a new quotation? The quantity is now fifty.","Best reply to a customer",["ได้ครับ จะส่งใบเสนอราคาสำหรับ 50 ชิ้นให้ครับ","ราคาเท่าไรก็ได้ครับ","จะส่งใบลาให้ครับ"],"ใบเสนอราคา is a quotation. Repeat the new quantity to confirm it."]
 ],
 en:[
 ['Anna','your teammate',['The client meeting moved to 4 p.m.','Can you let them know?'],'ประชุมลูกค้าเลื่อนเป็นสี่โมง ช่วยแจ้งลูกค้าได้ไหม','ตอบ Anna',['Sure, I will inform them now.','I had lunch already.','The meeting was fun yesterday.'],'เขาขอให้แจ้งลูกค้า จึงตอบรับว่าจะแจ้ง'],
@@ -2532,12 +2544,38 @@ en:[
 ['HR','ฝ่ายบุคคล',['Please submit a copy of your ID card by Friday.'],'กรุณาส่งสำเนาบัตรภายในวันศุกร์','ตอบรับให้ถูก',['Noted. I will submit it by Friday.','I will pay on Friday.','My ID is on holiday.'],'submit a copy = ส่งสำเนา, by Friday = ภายในวันศุกร์'],
 ['Customer','ลูกค้า',['My order has not arrived yet.','Could you check, please?'],'ของที่สั่งยังไม่มา ช่วยตรวจสอบได้ไหม','ตอบลูกค้าแบบสุภาพ',['I am sorry. I will check and update you today.','I do not know.','Wait.'],'ขอโทษ บอกว่าจะทำอะไร และจะแจ้งเมื่อไร'],
 ['Ken','a colleague',['Lunch today?'],'ไปกินข้าวเที่ยงกันไหม','คุณติดประชุม ปฏิเสธอย่างสุภาพ',['Thanks, but I have a meeting then.','No.','What time do we finish work?'],'ขอบคุณก่อน แล้วบอกเหตุผล ฟังนุ่มนวลกว่า No'],
-['IT support','ฝ่ายไอที',['We will restart the server at 6 p.m.','Please save your work.'],'จะรีสตาร์ตเซิร์ฟเวอร์หกโมงเย็น กรุณาบันทึกงาน','ต้องทำอะไร',['OK, I will save my files before 6.','I will restart at 8 a.m.','I will buy a new server.'],'save your work = บันทึกงานก่อนเวลาที่แจ้ง']
+['IT support','ฝ่ายไอที',['We will restart the server at 6 p.m.','Please save your work.'],'จะรีสตาร์ตเซิร์ฟเวอร์หกโมงเย็น กรุณาบันทึกงาน','ต้องทำอะไร',['OK, I will save my files before 6.','I will restart at 8 a.m.','I will buy a new server.'],'save your work = บันทึกงานก่อนเวลาที่แจ้ง'],
+["Maria","a colleague",["Could you send me the slides?","A PDF is fine."],"ช่วยส่งสไลด์ให้หน่อย เป็น PDF ก็ได้","ตอบ Maria",["Sure, I will send the PDF now.","I do not like slides.","It is raining today."],"ตอบรับ พร้อมบอกรูปแบบไฟล์"],
+["Accounting","ฝ่ายบัญชี",["Please send your travel receipts by the 25th."],"กรุณาส่งใบเสร็จค่าเดินทางภายในวันที่ 25","ตอบรับให้ถูก",["Noted. I will send them before the 25th.","I will travel on the 25th.","I lost my meeting."],"receipt = ใบเสร็จ, by the 25th = ไม่เกินวันที่ 25"],
+["Mr. Brown","your manager",["A client is visiting at 10 tomorrow.","Can you book a meeting room?"],"พรุ่งนี้สิบโมงลูกค้ามา ช่วยจองห้องประชุมได้ไหม","ตอบหัวหน้า",["Of course. I will book it for 10.","I will visit the client at night.","I read a book yesterday."],"book a room = จองห้อง"],
+["IT support","ฝ่ายไอที",["Your password expires in three days.","Please change it before Friday."],"รหัสผ่านจะหมดอายุในสามวัน กรุณาเปลี่ยนก่อนวันศุกร์","ต้องทำอะไร",["OK, I will change it today.","I will email you my password.","I will wait until next month."],"expire = หมดอายุ และไม่ควรส่งรหัสผ่านให้ใคร"],
+["Anna","your teammate",["You look tired.","Do you want to take a break?"],"ดูเหนื่อยนะ พักหน่อยไหม","ตอบแบบเป็นมิตร",["Thanks. A short break sounds good.","That is not your business.","I broke it."],"take a break = พัก ขอบคุณก่อนจะฟังดีกว่า"],
+["Reception","ประชาสัมพันธ์",["There is a parcel for you at the front desk."],"มีพัสดุถึงคุณที่โต๊ะประชาสัมพันธ์","ตอบให้เหมาะ",["Thank you. I will pick it up soon.","I will park my car there.","Please open the desk."],"parcel = พัสดุ, pick up = ไปรับ"],
+["Ken","a colleague",["We are having a farewell party on Friday.","Can you join?"],"วันศุกร์มีงานเลี้ยงส่ง ไปด้วยกันได้ไหม","คุณอยากไป",["I would love to. See you there.","Congratulations on your new baby.","I farewell you too."],"I would love to = อยากไปมาก ใช้ตอบรับคำชวน"],
+["Customer","ลูกค้า",["Could I get a new quotation?","We now need fifty units."],"ขอใบเสนอราคาใหม่ ตอนนี้ต้องการ 50 ชิ้น","ตอบลูกค้า",["Certainly. I will send a quote for 50 units.","Any price is fine.","I will take fifty days off."],"quotation หรือ quote = ใบเสนอราคา ทวนจำนวนเพื่อยืนยัน"]
 ]
 };
 const APP_URL='https://thaiapp2026.up.railway.app';
 const CHAT={list:[],i:0,right:0,timers:[],last:0,count:0};
 const chatLang=()=>S.mode==='en'?'en':'th';
+// a chat answered correctly rests: a week, then three weeks, then two months
+const CHAT_WAIT=[7,21,60];
+const chatKey=c=>c[0]+'|'+c[2][0];
+const chatSeen=()=>S.chatSeen||(S.chatSeen={});
+// new chats and ones got wrong, then right ones whose rest is over
+function chatDue(){
+  const seen=chatSeen(),all=CHATS[chatLang()],now=Date.now();
+  const open=all.filter(c=>!(seen[chatKey(c)]||{}).n);
+  const rested=all.filter(c=>{const x=seen[chatKey(c)]||{};return x.n&&now-x.at>=CHAT_WAIT[Math.min(x.n,CHAT_WAIT.length)-1]*864e5});
+  return shuffle(open).concat(shuffle(rested));
+}
+// asked for by hand when nothing is due: the ones not seen for longest
+function chatPick(count){
+  const due=chatDue();
+  if(due.length)return due.slice(0,count);
+  const seen=chatSeen();
+  return [...CHATS[chatLang()]].sort((a,b)=>seen[chatKey(a)].at-seen[chatKey(b)].at).slice(0,count);
+}
 function chatBox(){
   let d=$('#chat');
   if(!d){d=document.createElement('dialog');d.id='chat';d.setAttribute('aria-label','แชทฝึก · Practice chat');document.body.appendChild(d)}
@@ -2546,7 +2584,7 @@ function chatBox(){
 function closeChat(){CHAT.timers.forEach(clearTimeout);CHAT.timers=[];const d=$('#chat');if(d&&d.open)d.close()}
 function startChat(){
   if($('#dlg').open)$('#dlg').close();
-  CHAT.list=shuffle(CHATS[chatLang()]).slice(0,2+(Math.random()<.5?1:0));
+  CHAT.list=chatPick(2+(Math.random()<.5?1:0));
   CHAT.i=0;CHAT.right=0;CHAT.last=Date.now();
   const d=chatBox();if(!d.open)d.showModal();
   showChat();
@@ -2572,6 +2610,8 @@ function showChat(){
     if(d.dataset.done===String(CHAT.i))return;
     d.dataset.done=CHAT.i;
     const ok=b.dataset.ok==='1';if(ok)CHAT.right++;
+    const key=chatKey(CHAT.list[CHAT.i]);
+    chatSeen()[key]={n:ok?((chatSeen()[key]||{}).n||0)+1:0,at:Date.now()};save();
     d.querySelector('.reply[data-ok="1"]').classList.add('good');
     if(!ok)b.classList.add('wrong');
     const last=CHAT.i===CHAT.list.length-1,after=$('#cafter');
@@ -2585,7 +2625,7 @@ function showChat(){
 }
 // called when a part is finished; waits a moment so the score can be read first
 function partDone(){
-  if(S.chatOff||!signedIn||Date.now()-CHAT.last<180000)return;
+  if(S.chatOff||!signedIn||Date.now()-CHAT.last<180000||!chatDue().length)return;
   CHAT.last=Date.now();
   CHAT.timers.push(setTimeout(()=>{if(!S.chatOff&&signedIn&&!$('#dlg').open)startChat()},1800));
 }
