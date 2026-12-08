@@ -135,6 +135,7 @@ canvas.pad{width:100%;max-width:100%;height:clamp(170px,30vh,300px);aspect-ratio
 .eye{align-self:flex-end;background:none;border:0;padding:4px 8px;min-height:44px;font-size:.95rem;text-decoration:underline}
 .readbtn{align-self:center;margin:4px auto;display:block;min-height:44px;font-size:.95rem}
 .gender .row{display:flex;gap:8px}.gender .row button{flex:1;min-height:48px}.gender.ask{border:3px solid currentColor}
+.seg button{min-width:0}.docline{border-bottom:1px solid rgba(128,128,128,.25);padding:8px 0}.docline summary{cursor:pointer;line-height:1.8}.docline summary.th,.docline p.th{font-size:1.15rem}.saywrite p.mine{font-weight:700}.quiz fieldset{border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:6px}.quiz legend{padding:0 0 6px}.quiz button.good{background:var(--mint,#7be08c);color:#111}.quiz button.wrong{background:#ffb4a8;color:#111}
 </style>
 </head>
 <body>
@@ -1639,7 +1640,7 @@ const TRACE={
   word:['งาน','ครับ','ค่ะ','ขอบคุณ','สวัสดี','ประชุม','เอกสาร','ลูกค้า','เงินเดือน','พรุ่งนี้','บริษัท','ใบเสนอ|ราคา'],
   sentence:['ผมทำงาน|ครับ','ขอบคุณ|มากค่ะ','วันนี้มี|ประชุมครับ','ช่วยส่ง|ไฟล์ด้วย|ครับ','พรุ่งนี้ขอ|ลาป่วย|หนึ่งวันค่ะ','งานยัง|ไม่เสร็จ|ครับ'],
   article:[
-    ['ใบลาป่วย','เรียน|หัวหน้าแผนก|ดิฉันขอ|ลาป่วย|หนึ่งวัน|เนื่องจาก|มีไข้สูง|จึงเรียนมา|เพื่อโปรด|พิจารณาค่ะ'],
+    ['ใบลาป่วย','เรียน|หัวหน้าแผนก|ดิฉันขอ|ลาป่วย|หนึ่งวัน|เนื่องจาก|มีไข้สูง|จึงเรียนมา|เพื่อโปรด|พิจารณา'],
     ['สรุปการประชุม','วันนี้ทีม|ประชุมเรื่อง|ยอดขาย|ทุกคน|เห็นด้วย|ให้ส่งรายงาน|ภายใน|วันศุกร์'],
     ['รายงานประจำวัน','วันนี้ผม|ติดต่อลูกค้า|สามราย|ส่งใบเสนอ|ราคาแล้ว|พรุ่งนี้จะ|โทรติดตาม|อีกครั้ง|ครับ']
   ]
@@ -1875,6 +1876,152 @@ AFTER.home=()=>{
   document.querySelectorAll('[data-gender]').forEach(b=>b.onclick=()=>setGender(b.dataset.gender));
 };
 applyGender();
+/* ---------- Thai documents at an international company ---------- */
+// [situation, man says, woman says, how the document writes it, English]
+const SAYWRITE=[
+['ทักทาย · Greeting','สวัสดีครับ','สวัสดีค่ะ','เรียน ผู้จัดการฝ่ายบุคคล','Hello / Dear HR Manager'],
+['แจ้งว่าส่งแล้ว · Sent it','ผมส่งเอกสารแล้วครับ','ดิฉันส่งเอกสารแล้วค่ะ','ได้จัดส่งเอกสารเรียบร้อยแล้ว','The document has been sent'],
+['ขอให้ช่วยดู · Please check','ช่วยตรวจให้หน่อยได้ไหมครับ','ช่วยตรวจให้หน่อยได้ไหมคะ','จึงเรียนมาเพื่อโปรดตรวจสอบ','Please review'],
+['ขออนุมัติ · Approval','ผมขออนุมัติครับ','ดิฉันขออนุมัติค่ะ','จึงเรียนมาเพื่อโปรดพิจารณาอนุมัติ','Submitted for your approval'],
+['ขอลา · Leave','ผมขอลาป่วยหนึ่งวันครับ','ดิฉันขอลาป่วยหนึ่งวันค่ะ','ข้าพเจ้ามีความประสงค์ขอลาป่วย เป็นเวลา 1 วัน','I wish to take one day of sick leave'],
+['ขอโทษ · Apology','ผมขอโทษครับ','ดิฉันขอโทษค่ะ','บริษัทฯ ต้องขออภัยมา ณ ที่นี้','The company apologises'],
+['ขอบคุณ · Thanks','ขอบคุณครับ','ขอบคุณค่ะ','ขอขอบคุณมา ณ โอกาสนี้','Thank you']
+];
+// parts of a formal letter or memo, top to bottom
+const LAYOUT=[
+['ที่ HR 015/2569','Reference number','เลขที่หนังสือ'],
+['วันที่ 8 ธันวาคม 2569','Date. Thai documents use พ.ศ. = year + 543, so 2026 is 2569','วันที่'],
+['เรื่อง ขออนุมัติซื้ออุปกรณ์','Subject: one short line saying what you want','หัวเรื่อง'],
+['เรียน ผู้จัดการฝ่ายการเงิน','Dear … (position or name)','คำขึ้นต้น'],
+['สิ่งที่ส่งมาด้วย ใบเสนอราคา 1 ฉบับ','Attachments','เอกสารแนบ'],
+['เนื่องด้วยคอมพิวเตอร์ของแผนกชำรุด','Paragraph 1: the reason','ที่มา'],
+['แผนกจึงมีความประสงค์ขอซื้อเครื่องใหม่ จำนวน 2 เครื่อง','Paragraph 2: what you ask for','สิ่งที่ต้องการ'],
+['จึงเรียนมาเพื่อโปรดพิจารณาอนุมัติ','Last paragraph: the action you want. No ครับ / ค่ะ','สรุป'],
+['ขอแสดงความนับถือ','Yours sincerely, then signature, (full name) and position','คำลงท้าย']
+];
+const PATTERN_QUIZ=[
+['Which phrase opens with a reason?',['เนื่องด้วย…','จึงเรียนมา…','ขอแสดงความนับถือ']],
+['Your manager already told you something, and you refer back to it:',['ตามที่ท่านได้แจ้ง… นั้น','เรียน ท่านที่แจ้ง','ด้วยความเคารพครับผม']],
+['You only want the reader to know, not to approve:',['จึงเรียนมาเพื่อโปรดทราบ','จึงเรียนมาเพื่อโปรดอนุมัติ','จึงเรียนมาเพื่อโปรดลงนาม']],
+['The year 2026 in a Thai document is:',['พ.ศ. 2569','พ.ศ. 2026','พ.ศ. 2543']],
+['A neutral word for “I” in a form or contract, for any gender:',['ข้าพเจ้า','กู','หนู']]
+];
+// lines: [Thai, English]; words: [Thai, meaning]; quiz: [question, [right, wrong, wrong]]
+const PAPERS=[
+{name:'ใบลา · Leave request',why:'You hand this to your manager or HR.',lines:[
+['เรื่อง ขอลาพักร้อน','Subject: annual leave request'],
+['เรียน หัวหน้าแผนกบัญชี','Dear Head of Accounting'],
+['ข้าพเจ้ามีความประสงค์ขอลาพักร้อน ตั้งแต่วันที่ 11 ถึง 13 มกราคม 2570 รวม 3 วัน','I wish to take annual leave from 11 to 13 January 2027, 3 days in total'],
+['ระหว่างลา คุณสมชายจะปฏิบัติงานแทน','Khun Somchai will cover my work while I am away'],
+['จึงเรียนมาเพื่อโปรดพิจารณาอนุมัติ','Submitted for your approval']],
+words:[['ลาพักร้อน','annual leave'],['ลากิจ','personal leave'],['ลาป่วย','sick leave'],['ปฏิบัติงานแทน','cover someone’s work']],
+quiz:[['What kind of leave is this?',['Annual leave','Sick leave','Personal leave']],['How many days?',['3 days','11 days','13 days']],['Who covers the work?',['Khun Somchai','The head of accounting','Nobody']]]},
+{name:'บันทึกข้อความ · Internal memo',why:'Announcements and requests inside the company.',lines:[
+['ประกาศถึงพนักงานทุกท่าน','Notice to all staff'],
+['ตั้งแต่วันที่ 1 กุมภาพันธ์ 2570 เป็นต้นไป บริษัทฯ จะเปลี่ยนเวลาทำงานเป็น 08.30 ถึง 17.30 น.','From 1 February 2027, working hours change to 08.30–17.30'],
+['พนักงานต้องสแกนบัตรทุกครั้งที่เข้าและออก','Staff must scan their card every time they enter and leave'],
+['จึงประกาศให้ทราบและถือปฏิบัติโดยทั่วกัน','Announced for everyone to note and follow']],
+words:[['ประกาศ','announcement'],['เป็นต้นไป','onwards'],['ถือปฏิบัติ','follow, comply'],['พนักงาน','employee']],
+quiz:[['What is changing?',['Working hours','Salary day','Office address']],['From when?',['1 February 2027','1 January 2027','Today only']],['“ถือปฏิบัติ” asks you to:',['Follow the rule','Sign and return it','Ignore it']]]},
+{name:'หนังสือรับรองเงินเดือน · Salary certificate',why:'Needed for a bank, a visa or renting a home.',lines:[
+['หนังสือรับรองการทำงานและเงินเดือน','Certificate of employment and salary'],
+['ขอรับรองว่า นายเดวิด สมิธ เป็นพนักงานของบริษัทฯ ตำแหน่งวิศวกร','This certifies that Mr David Smith is an employee, position: engineer'],
+['เริ่มงานตั้งแต่วันที่ 1 มีนาคม 2567 จนถึงปัจจุบัน','Employed from 1 March 2024 to the present'],
+['ได้รับเงินเดือนเดือนละ 60,000 บาท (หกหมื่นบาทถ้วน)','Monthly salary 60,000 baht (sixty thousand baht exactly)'],
+['ออกให้ ณ วันที่ 8 ธันวาคม 2569','Issued on 8 December 2026']],
+words:[['ขอรับรองว่า','this is to certify that'],['ตำแหน่ง','position'],['จนถึงปัจจุบัน','up to now'],['บาทถ้วน','baht exactly']],
+quiz:[['Monthly salary?',['60,000 baht','6,000 baht','600,000 baht']],['When did the job start?',['March 2024','December 2026','March 2027']],['Is the person still employed?',['Yes','No, they resigned','It does not say']]]},
+{name:'สัญญาจ้างงาน · Employment contract',why:'Read carefully before you sign.',lines:[
+['สัญญาฉบับนี้ทำขึ้นระหว่าง บริษัทฯ ซึ่งต่อไปเรียกว่า “นายจ้าง” กับ ผู้ลงนาม ซึ่งต่อไปเรียกว่า “ลูกจ้าง”','This contract is between the company (“Employer”) and the signer (“Employee”)'],
+['ลูกจ้างต้องผ่านการทดลองงานเป็นเวลา 119 วัน','The employee has a probation period of 119 days'],
+['นายจ้างจ่ายค่าจ้างทุกวันสิ้นเดือน','The employer pays wages at the end of each month'],
+['ลูกจ้างต้องไม่เปิดเผยความลับของนายจ้างแก่บุคคลภายนอก','The employee must not disclose the employer’s secrets to outsiders'],
+['หากประสงค์จะบอกเลิกสัญญา ต้องแจ้งเป็นหนังสือล่วงหน้าไม่น้อยกว่า 30 วัน','To end the contract, give written notice at least 30 days ahead']],
+words:[['นายจ้าง / ลูกจ้าง','employer / employee'],['ทดลองงาน','probation'],['บอกเลิกสัญญา','terminate the contract'],['ล่วงหน้าไม่น้อยกว่า','at least … in advance']],
+quiz:[['“ลูกจ้าง” is:',['The employee','The employer','The customer']],['Probation lasts:',['119 days','30 days','1 year']],['How do you give notice?',['In writing, 30+ days ahead','By phone on the day','No notice needed']]]},
+{name:'หนังสือเตือน · Warning letter',why:'Know at once when a paper is serious.',lines:[
+['หนังสือเตือน ครั้งที่ 1','Warning letter no. 1'],
+['ด้วยท่านมาทำงานสายจำนวน 5 ครั้ง ในเดือนพฤศจิกายน 2569','You were late 5 times in November 2026'],
+['ซึ่งเป็นการฝ่าฝืนข้อบังคับเกี่ยวกับการทำงาน','This breaks the work rules'],
+['บริษัทฯ จึงขอตักเตือนมิให้กระทำผิดซ้ำอีก','The company warns you not to do it again'],
+['หากฝ่าฝืนอีก บริษัทฯ จะพิจารณาลงโทษตามระเบียบ','If repeated, the company will consider disciplinary action']],
+words:[['ตักเตือน','to warn'],['ฝ่าฝืน','to violate'],['ข้อบังคับ / ระเบียบ','rules, regulations'],['กระทำผิดซ้ำ','repeat the offence']],
+quiz:[['Why was it issued?',['Late 5 times','Missed a sales target','Lost a card']],['“มิให้กระทำผิดซ้ำ” means:',['Do not do it again','Do it once more','You are dismissed']],['What happens if it repeats?',['Disciplinary action may follow','Nothing','A bonus is paid']]]},
+{name:'ใบเสนอราคา · Quotation',why:'From suppliers, or to your customers.',lines:[
+['ใบเสนอราคา เลขที่ QT-2569-041','Quotation no. QT-2569-041'],
+['เก้าอี้สำนักงาน จำนวน 10 ตัว ราคาหน่วยละ 1,500 บาท','10 office chairs at 1,500 baht each'],
+['รวมเป็นเงิน 15,000 บาท','Subtotal 15,000 baht'],
+['ภาษีมูลค่าเพิ่ม 7% 1,050 บาท รวมทั้งสิ้น 16,050 บาท','VAT 7% 1,050 baht, grand total 16,050 baht'],
+['กำหนดยืนราคา 30 วัน','Price valid for 30 days']],
+words:[['หน่วยละ','per unit'],['ภาษีมูลค่าเพิ่ม','VAT'],['รวมทั้งสิ้น','grand total'],['ยืนราคา','price validity']],
+quiz:[['Total to pay, VAT included?',['16,050 baht','15,000 baht','1,050 baht']],['How long is the price valid?',['30 days','7 days','10 days']],['Price of one chair?',['1,500 baht','15,000 baht','150 baht']]]},
+{name:'ใบแจ้งหนี้และหัก ณ ที่จ่าย · Invoice & withholding tax',why:'Common in finance and purchasing.',lines:[
+['ใบแจ้งหนี้ ค่าบริการออกแบบ 20,000 บาท','Invoice: design service fee 20,000 baht'],
+['ภาษีมูลค่าเพิ่ม 7% 1,400 บาท รวม 21,400 บาท','VAT 7% 1,400 baht, total 21,400 baht'],
+['หักภาษี ณ ที่จ่าย 3% 600 บาท','Less withholding tax 3%: 600 baht'],
+['ยอดชำระสุทธิ 20,800 บาท ครบกำหนดชำระวันที่ 31 ธันวาคม 2569','Net payable 20,800 baht, due 31 December 2026']],
+words:[['ใบแจ้งหนี้','invoice'],['หัก ณ ที่จ่าย','withholding tax'],['ยอดชำระสุทธิ','net amount payable'],['ครบกำหนดชำระ','payment due']],
+quiz:[['How much do you actually transfer?',['20,800 baht','21,400 baht','20,000 baht']],['Withholding is calculated on:',['The 20,000 fee, before VAT','The VAT only','The 21,400 total']],['Due date?',['31 December 2026','8 December 2026','There is none']]]},
+{name:'หนังสือลาออก · Resignation',why:'Keep a signed copy for yourself.',lines:[
+['เรื่อง ขอลาออกจากงาน','Subject: resignation'],
+['ข้าพเจ้ามีความประสงค์ขอลาออกจากตำแหน่งนักการตลาด','I wish to resign from the position of marketer'],
+['โดยให้มีผลตั้งแต่วันที่ 1 กุมภาพันธ์ 2570 เป็นต้นไป','Effective from 1 February 2027'],
+['ข้าพเจ้าจะส่งมอบงานให้เรียบร้อยก่อนวันดังกล่าว','I will hand over my work before that date'],
+['ขอขอบคุณที่ให้โอกาสตลอดมา','Thank you for the opportunity']],
+words:[['ลาออก','resign'],['มีผลตั้งแต่','effective from'],['ส่งมอบงาน','hand over work'],['วันดังกล่าว','that date']],
+quiz:[['When does it take effect?',['1 February 2027','1 January 2027','Immediately']],['What happens before then?',['Work is handed over','A holiday','A salary raise']],['“ลาออก” means:',['Resign','Take leave','Be promoted']]]}
+];
+const D={paper:0};
+function quizBox(list,key){
+  const best=(S.docBest||{})[key];
+  return `<div class="card stack quiz" data-quiz="${key}"><h2>ทดสอบความเข้าใจ · Check yourself</h2>
+  ${list.map(([q,opts],i)=>`<fieldset data-q="${i}"><legend>${i+1}. ${q}</legend>${shuffle(opts.map((o,k)=>({o,k}))).map(({o,k})=>`<button type="button" data-ok="${k===0?1:0}">${o}</button>`).join('')}</fieldset>`).join('')}
+  <p class="small" role="status">${best==null?'':'คะแนนดีที่สุด · Best: '+best}</p></div>`;
+}
+function genderPage(){
+  const mine=g=>S.gender===g?' class="mine"':'';
+  return `<div class="card stack"><b>พูดต่างกันตามเพศ แต่เอกสารเกือบเหมือนกัน</b><p class="small mute">Speech changes with the speaker. Formal documents drop ครับ / ค่ะ and often use ข้าพเจ้า (any gender). In an email or chat you may keep the particle; ผม / ดิฉัน are also fine in a letter.</p></div>
+  ${SAYWRITE.map(([t,m,f,doc,en])=>`<div class="card stack saywrite"><b>${t}</b><p class="small mute">${en}</p>
+    <p${mine('m')}>👨 พูด <button type="button" data-say="${m}">🔊</button> <span class="th">${m}</span></p>
+    <p${mine('f')}>👩 พูด <button type="button" data-say="${f}">🔊</button> <span class="th">${f}</span></p>
+    <p>📄 เขียน <button type="button" data-say="${doc}">🔊</button> <span class="th">${doc}</span></p></div>`).join('')}`;
+}
+const layoutPage=()=>`<div class="card stack"><b>โครงหนังสือราชการและบันทึกข้อความ · Top to bottom</b>
+  ${LAYOUT.map(([th,en,part])=>`<div class="docline"><span class="tag">${part}</span><p class="th">${th}</p><p class="small mute">${en}</p></div>`).join('')}</div>${quizBox(PATTERN_QUIZ,'pattern')}`;
+function paperPage(){
+  const p=PAPERS[D.paper];
+  return `<div class="chips">${PAPERS.map((x,i)=>`<button type="button" data-paper="${i}" aria-pressed="${i===D.paper}">${x.name.split(' · ')[0]}${(S.docBest||{})['p'+i]===100?' ✓':''}</button>`).join('')}</div>
+  <div class="card stack"><div><h2>${p.name}</h2><p class="small mute">${p.why} แตะบรรทัดเพื่อดูคำแปล · Tap a line to see the English.</p></div>
+  ${p.lines.map(([th,en])=>`<details class="docline"><summary class="th">${th}</summary><p class="small mute">${en}</p><button type="button" data-say="${th}">🔊 ฟัง · Listen</button></details>`).join('')}
+  <div><b>คำสำคัญ · Key words</b>${p.words.map(([th,en])=>`<p><span class="th">${th}</span> — ${en}</p>`).join('')}</div></div>
+  ${quizBox(p.quiz,'p'+D.paper)}
+  <p class="small mute">ตัวอย่างเพื่อฝึกอ่าน ก่อนเซ็นเอกสารจริงให้ฝ่ายบุคคลหรือผู้รู้กฎหมายช่วยตรวจ · Practice samples only; have HR or a lawyer check real papers before you sign.</p>`;
+}
+V.documents=()=>`<div class="top"><a class="back" href="#home" aria-label="Back">‹</a><h1>เอกสารไทย</h1></div>
+  <div class="seg">${['👫 พูด/เขียน','🧩 โครงเอกสาร','📄 อ่านเอกสาร'].map((t,i)=>`<button type="button" data-chip="${i}" aria-pressed="${i===chip}">${t}</button>`).join('')}</div>
+  ${chip===1?layoutPage():chip===2?paperPage():genderPage()}`;
+AFTER.documents=()=>{
+  document.querySelectorAll('[data-paper]').forEach(b=>b.onclick=()=>{
+    D.paper=+b.dataset.paper;const x=b.parentElement.scrollLeft,y=scrollY;render();$('.chips').scrollLeft=x;scrollTo(0,y)});
+  document.querySelectorAll('[data-quiz]').forEach(box=>{
+    const sets=[...box.querySelectorAll('fieldset')];let right=0,done=0;
+    sets.forEach(set=>set.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+      if(set.dataset.done)return;
+      set.dataset.done=1;done++;
+      const ok=b.dataset.ok==='1';if(ok)right++;
+      set.querySelector('[data-ok="1"]').classList.add('good');
+      if(!ok)b.classList.add('wrong');
+      if(done===sets.length){
+        const score=Math.round(right/sets.length*100),key=box.dataset.quiz;
+        S.docBest=S.docBest||{};S.docBest[key]=Math.max(S.docBest[key]||0,score);save();
+        box.querySelector('[role=status]').textContent=`ได้ ${right}/${sets.length} · ${score} คะแนน`;
+      }
+    }));
+  });
+};
+const homeBeforeDocs=V.home;
+V.home=()=>homeBeforeDocs().replace('<h1>Your path</h1>',()=>`<a class="card writelink doclink" href="#documents"><b>📄 เอกสารไทยในที่ทำงาน · Documents</b><span class="small">พูดกับเขียนต่างกันยังไง · โครงหนังสือ · อ่านเอกสารสำคัญ</span></a><h1>Your path</h1>`);
+
 /* ---------- show or hide what is typed in password boxes ---------- */
 function eyes(){
   document.querySelectorAll('input[type=password]:not([data-eye])').forEach(input=>{
