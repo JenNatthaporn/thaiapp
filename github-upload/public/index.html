@@ -195,6 +195,36 @@ p,li{text-wrap:pretty}
 .dy .switch{display:flex;align-items:center;gap:10px}
 .dy-parts{display:grid;grid-template-columns:1fr 1fr;overflow:visible;padding:0}
 .dy-part{align-items:center;text-align:center;min-width:0}.dy-part:last-child:nth-child(odd){grid-column:1/-1}
+
+.db{display:flex;flex-direction:column;gap:12px;min-width:0}
+.db small{display:block;font-weight:500;opacity:.75;font-size:.75rem}
+.db-side{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.db .db-side button{border-radius:999px;font-weight:800;line-height:1.3}.db .db-side button[aria-pressed=true]{background:#0d0c11;border-color:#0d0c11;color:#fff}
+.db-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.db-tile{border-radius:26px;padding:12px 8px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;color:var(--on);font-size:.8rem;min-width:0}
+.db-tile.a{background:var(--lilac)}.db-tile.b{background:#ffd9cf}.db-tile.c{background:var(--pink)}
+.db-tile i{width:38px;height:38px;border-radius:50%;background:radial-gradient(#fff 55%,transparent 57%),conic-gradient(#0d0c11 calc(var(--p)*1%),#fff 0)}
+.db-tile>b{font-size:2rem;line-height:1.1}
+.db-now{background:#ffd3ee;color:var(--on);border-radius:30px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.db-line{display:flex;justify-content:space-between}
+.db-track{height:6px;border-radius:9px;background:#fff;overflow:hidden}.db-track i{display:block;height:100%;background:#0d0c11}
+.db-hero{align-self:center;width:170px;max-width:70%;padding:10px;border-radius:50%;background:#ffffff80}.db-hero svg{display:block;width:100%}
+.db-next{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fff;color:#140f1f;border-radius:999px;padding:8px 8px 8px 20px;text-decoration:none}
+.db-next b{display:block;font-size:1.05rem}.db-next em{font-style:normal;width:44px;height:44px;flex:none;border-radius:50%;background:#0d0c11;color:#fff;display:grid;place-items:center}
+.db-freq{border:1.5px solid var(--line);border-radius:30px;padding:16px}
+.db-bars{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:10px;text-align:center;font-size:.75rem}
+.db-col{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}.db-num{font-weight:800}
+.db-bar{width:100%;max-width:44px;height:130px;border-radius:999px;overflow:hidden;display:flex;align-items:flex-end;background:repeating-linear-gradient(135deg,var(--line) 0 3px,transparent 3px 8px)}
+.db-bar i{display:block;width:100%;border-radius:999px}.db-bar .c0{background:var(--lilac)}.db-bar .c1{background:var(--orange)}.db-bar .c2{background:var(--peri)}.db-bar .c3{background:var(--pink)}
+.db-day{display:flex;flex-direction:column;border-radius:999px;padding:4px 0;width:100%;max-width:44px}.db-col.now .db-day{background:#0d0c11;color:#fff}
+.db-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.db-card{position:relative;display:grid;grid-template-columns:1fr auto;grid-template-rows:auto 1fr;gap:6px;min-height:150px;border-radius:28px;padding:16px;overflow:hidden;color:var(--on);text-decoration:none;background:var(--lilac)}
+.db-card.k1{background:#ffd3ee}.db-card.k2{background:var(--peri)}.db-card.shut{opacity:.55}
+.db-text b{display:block;font-size:1.1rem;text-wrap:balance}
+.db-state{display:inline-block;margin-top:8px;background:#fff;color:#140f1f;border-radius:999px;padding:3px 12px;font-size:.75rem;font-weight:700}
+.db-pct{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(#0d0c11 58%,transparent 60%),conic-gradient(var(--orange) calc(var(--p)*1%),#fff 0);color:#fff;font-size:.85rem}
+.db-art{grid-column:1/-1;justify-self:end;align-self:end;display:flex;align-items:flex-end;gap:6px;margin:-14px -4px -10px 0}
+.db-art svg{width:78px;height:78px;order:2}.db-art em{font-style:normal;font-weight:800;background:#fff;color:#140f1f;border-radius:999px;padding:4px 12px;margin-bottom:30px;transform:rotate(-6deg)}
 </style>
 </head>
 <body>
@@ -878,7 +908,7 @@ const todaySecs=()=>sum((S.time||{})[dayKey(new Date())]);
 const weekSecs=()=>{let t=0;for(let i=0;i<7;i++){const d=new Date();d.setDate(d.getDate()-i);t+=sum((S.time||{})[dayKey(d)])}return t};
 const clock=s=>{const h=s/3600|0,m=(s/60|0)%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s%60).padStart(2,'0')};
 const nice=s=>s<60?s+' sec':s<3600?Math.round(s/60)+' min':(s/3600|0)+' h '+Math.round(s%3600/60)+' min';
-const timed=id=>stepNo(id)>=0||id==='daily'||id==='notebook';
+const timed=id=>stepNo(id)>=0||['daily','notebook','english','documents','blends','signs','handwriting'].includes(id);
 let lastTouch=Date.now(),visit=0;
 ['pointerdown','keydown','scroll','pointermove'].forEach(e=>addEventListener(e,()=>lastTouch=Date.now(),{passive:true,capture:true}));
 function tick(){
@@ -2608,6 +2638,59 @@ function weekOf(k){
     return {name,key,date:d.getDate(),done:!!(S.days||{})[key]};
   });
 }
+/* ---------- diary dashboard: where I am, what I studied, how often ---------- */
+let dashSide='';
+const DASH_GLYPH={consonants:'ก',vowels:'อา',tones:'ก่',words:'คำ',speak:'พูด',sentences:'ประโยค',levels:'ครับ',documents:'เอกสาร',blends:'กล',signs:'ๆ ฯ'};
+// each part: name, English, glyph, percent, open, link, chip
+function thaiParts(){
+  const th={consonants:'พยัญชนะ',vowels:'สระ',tones:'วรรณยุกต์',words:'คำศัพท์งาน',speak:'พูดตาม',sentences:'แต่งประโยค',levels:'ระดับความสุภาพ'};
+  const best=k=>(S.docBest||{})[k]||0,share=keys=>Math.round(keys.reduce((a,k)=>a+best(k),0)/keys.length);
+  const path=STEPS.map((x,i)=>({name:th[x[0]]||(x[2]==='Spelling'?'สะกดคำ':x[2]),en:x[2],glyph:DASH_GLYPH[x[0]]||x[1],pct:score(x),open:unlocked(i),href:x[0],main:true}));
+  return path.concat([['documents','เอกสารไทย','Documents',share(['pattern',...PAPERS.map((_,i)=>'p'+i)])],['blends','ควบกล้ำ · การันต์','Clusters',share(['blend','karan'])],['signs','เครื่องหมาย','Marks',best('signs')]]
+    .map(([href,name,en,pct])=>({name,en,glyph:DASH_GLYPH[href],pct,open:true,href})));
+}
+const engParts=()=>enSteps().map((x,i)=>({name:x[0],en:x[1],glyph:['Aa','Hi!','S+V','@','A+'][i],pct:Math.min(100,Math.round(x[3]/x[4]*100)),open:enOpen(i),href:'english',step:i,main:true}));
+// last seven days: minutes for Thai, things practised for English
+function dashFreq(side){
+  const thai=new Set([...STEPS.map(x=>x[0]),'daily','documents','blends','signs','handwriting']);
+  return Array.from({length:7},(_,i)=>{
+    const d=new Date();d.setDate(d.getDate()-6+i);const k=dayKey(d);
+    const v=side==='en'?Object.values((S.enDaily||{})[k]||{}).reduce((a,o)=>a+Object.keys(o).length,0)
+      :Math.ceil(Object.entries((S.time||{})[k]||{}).reduce((a,[id,sec])=>a+(thai.has(id)?sec:0),0)/60);
+    return {v,day:['อา.','จ.','อ.','พ.','พฤ.','ศ.','ส.'][d.getDay()],date:d.getDate(),now:i===6};
+  });
+}
+function dashboard(){
+  const side=dashSide||(S.mode==='en'?'en':'th'),parts=side==='en'?engParts():thaiParts(),main=parts.filter(p=>p.main);
+  const done=main.filter(p=>p.pct>=(side==='en'?100:80)).length,started=parts.filter(p=>p.pct>0).length;
+  const overall=Math.round(main.reduce((a,p)=>a+Math.min(100,p.pct),0)/main.length);
+  const next=main.find(p=>p.pct<(side==='en'?100:80))||main[main.length-1];
+  const freq=dashFreq(side),top=Math.max(1,...freq.map(x=>x.v)),days=freq.filter(x=>x.v).length;
+  const ring=(n,of,label,en,cls)=>`<div class="db-tile ${cls}"><i style="--p:${of?Math.round(n/of*100):0}"></i><b>${n}</b><span>${label}<small>${en}</small></span></div>`;
+  const link=p=>`href="#${p.href}"`;
+  const who=BUDDIES.map(b=>b[0]),mine=Math.max(0,who.indexOf(S.buddy||'boy'));
+  return `<div class="db">
+  <h2>สถานะการเรียน · My progress</h2>
+  <div class="db-side" role="group">${[['th','ภาษาไทย','Thai'],['en','อังกฤษ','English']].map(([k,t,en])=>`<button type="button" data-side="${k}" aria-pressed="${k===side}">${t}<small>${en}</small></button>`).join('')}</div>
+  <div class="db-tiles">${ring(done,main.length,'ด่านที่ผ่าน','Passed','a')}${ring(started,parts.length,'หมวดที่เริ่ม','Started','b')}${ring(days,7,'วันใน 7 วัน','Active days','c')}</div>
+  <div class="db-now">
+    <div class="db-line"><b>ความคืบหน้า</b><b>${overall}%</b></div><div class="db-track"><i style="width:${overall}%"></i></div>
+    <div class="db-hero">${buddySvg(S.buddy||'boy')}</div>
+    <a class="db-next" ${link(next)}><span>ตอนนี้อยู่ที่<b>${next.name}</b><small>${next.en}</small></span><em aria-hidden="true">→</em></a>
+  </div>
+  <div class="db-freq"><b>ความถี่ 7 วันล่าสุด</b><small>${side==='en'?'จำนวนครั้งที่ฝึกต่อวัน · Activities a day':'นาทีที่เรียนต่อวัน · Minutes a day'}</small>
+    <div class="db-bars">${freq.map((x,i)=>`<div class="db-col${x.now?' now':''}"><span class="db-num">${x.v}</span><span class="db-bar"><i class="c${i%4}" style="height:${x.v?Math.max(14,x.v/top*100):0}%"></i></span><span class="db-day">${x.day}<b>${x.date}</b></span></div>`).join('')}</div>
+  </div>
+  <div class="db-cards">${parts.map((p,i)=>{
+    const state=!p.open?'🔒 ล็อกอยู่':p.pct>=(side==='en'?100:80)?'✓ ผ่านแล้ว':p.pct>0?'กำลังเรียน':'ยังไม่เริ่ม';
+    const body=`<div class="db-text"><b>${p.name}</b><small>${p.en}</small><span class="db-state">${state}</span></div>
+      <span class="db-pct" style="--p:${Math.min(100,p.pct)}"><b>${Math.min(100,p.pct)}%</b></span>
+      <span class="db-art" aria-hidden="true">${buddySvg(who[(mine+i+1)%who.length])}<em>${p.glyph}</em></span>`;
+    return p.open?`<a class="db-card k${i%3}" ${link(p)}>${body}</a>`:`<div class="db-card k${i%3} shut">${body}</div>`;
+  }).join('')}</div>
+  </div>`;
+}
+
 function diaryPage(){
   const today=dayKey(new Date()),f=dayFacts(today),streak=streakDays();
   const rows=list=>list.length?`<div class="dy-parts">${list.map(([n,v])=>`<div class="dy-part"><span class="dy-ring">${v}%</span><span class="dy-tag">${v>=80?'# เยี่ยม Great':'# ฝึกต่อ Keep going'}</span><b>${esc(n)}</b></div>`).join('')}</div>`:'<p class="dy-empty">ทำแบบทดสอบจบหนึ่งชุด แล้วจะขึ้นที่นี่<br>Finish a quiz and it appears here</p>';
@@ -2620,6 +2703,7 @@ function diaryPage(){
     <a class="dy-go" href="#${S.mode==='en'?'english':'home'}">ฝึกต่อ · Let’s practise</a>
   </div>
   <div class="dy-stats"><div class="grey"><b>${f.mins}<small>นาที</small></b>เวลาเรียนวันนี้<br>Minutes today</div><div class="gold"><b>${f.points}<small>คะแนน</small></b>คะแนนวันนี้<br>Points today</div></div>
+  ${dashboard()}
   <h2>วันนี้ฝึก · Practised</h2>
   ${rows(f.done)}
   <div class="dy-note">
@@ -2635,6 +2719,7 @@ const notebookBeforeDiary=V.notebook,notebookBeforeDiaryAfter=AFTER.notebook;
 V.notebook=()=>diaryPage()+notebookBeforeDiary();
 AFTER.notebook=()=>{
   if(notebookBeforeDiaryAfter)notebookBeforeDiaryAfter();
+  document.querySelectorAll('[data-side]').forEach(b=>b.onclick=()=>{const y=scrollY;dashSide=b.dataset.side;render();scrollTo(0,y)});
   $('#dnote').oninput=e=>{diaryDay(dayKey(new Date())).note=e.target.value;save()};
 };
 
