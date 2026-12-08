@@ -161,6 +161,32 @@ canvas.pad{width:100%;max-width:100%;height:clamp(170px,30vh,300px);aspect-ratio
 .seg:has(small) button{border-radius:999px;font-size:.9rem;padding:8px 4px;white-space:nowrap}.seg:has(small) .ico{width:1.1em;height:1.1em;margin-right:-2px}
 .drow{display:flex;justify-content:space-between;gap:12px;border-bottom:2px dashed #9db0ff;padding:6px 0}.dstats{display:flex;gap:8px}.dstats span{flex:1;text-align:center;border-radius:20px;padding:10px 4px;background:#ffd56b;color:#17122b;font-size:.85rem}.dstats span:nth-child(2){background:#9db0ff}.dstats span:nth-child(3){background:#ff9ed2}.dstats b{display:block;font-size:1.8rem}#dnote{width:100%;box-sizing:border-box}.diarylink{display:block;text-align:center;padding:12px;border-radius:999px;border:2px solid #9db0ff;text-decoration:none;color:inherit;font-weight:700}
 .enplan{display:flex;flex-direction:column;gap:8px}.ennow{display:flex;flex-direction:column;gap:4px;padding:14px 18px;border-radius:24px;background:#c9adff;color:#17122b}.quest{display:flex;justify-content:space-between;width:100%;border-radius:999px;border:2px solid #9db0ff;padding:10px 18px}.quest.done{background:#7fe0a2;border-color:#7fe0a2;color:#17122b}.ennow .bar{flex:none;height:10px;border-radius:999px;background:#fff;overflow:hidden}.ennow .bar i{display:block;height:100%;background:#17122b}button.quest:disabled,.seg:has(small) button:disabled{opacity:.45}
+
+.dy{display:flex;flex-direction:column;gap:14px;background:#fff5df;color:#17122b;border-radius:36px;padding:18px 14px;min-width:0}
+.dy h1,.dy h2{margin:0;color:#17122b}.dy h1 small{color:#4a4458}
+.dy-hero{background:#4d6bff;color:#fff;border-radius:30px;padding:18px 14px;display:flex;flex-direction:column;gap:14px}
+.dy-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.dy-new{background:#c72dc5;border-radius:999px;padding:3px 12px;font-size:.8rem;font-weight:700}
+.dy-week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:.8rem}
+.dy-week span{display:flex;flex-direction:column;align-items:center;gap:4px}
+.dy-week i{font-style:normal;font-weight:700;width:100%;max-width:42px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:#ffffff30}
+.dy-week .on i{background:#fff;color:#4d6bff}.dy-week .now i{outline:3px solid #ffd56b}.dy-week .now{font-weight:800}
+.dy-go{display:block;text-align:center;background:#a9b8ff;color:#17122b;border-radius:999px;padding:12px;font-weight:800;text-decoration:none}
+.dy-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dy-stats div{border-radius:28px;padding:16px;font-size:.85rem;min-width:0}.dy-stats .grey{background:#e3e1e8}.dy-stats .gold{background:#eaa626}
+.dy-stats b{display:block;font-size:2.8rem;line-height:1.2}.dy-stats small{font-size:.95rem;margin-left:4px}
+.dy-parts{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px}
+.dy-part{flex:0 0 68%;border-radius:28px;padding:14px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;background:#eaa626;color:#17122b}
+.dy-part:nth-child(3n+2){background:#c72dc5;color:#fff}.dy-part:nth-child(3n){background:#4d6bff;color:#fff}
+.dy-ring{width:58px;height:58px;border-radius:50%;background:#fff;color:#17122b;display:grid;place-items:center;font-weight:800;border:3px solid #c72dc5}
+.dy-tag{background:#ff5d5d;color:#17122b;border-radius:999px;padding:2px 10px;font-size:.75rem;font-weight:700;transform:rotate(-3deg)}
+.dy-empty{margin:0;background:#fff;border-radius:28px;padding:16px;text-align:center}
+.dy-note{background:#c72dc5;color:#fff;border-radius:30px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.dy-note textarea{width:100%;border:0;border-radius:20px;padding:12px;background:#fff;color:#17122b;font:inherit}
+.dy .dy-note button{background:#ffc9fb;border-color:#ffc9fb;color:#17122b;border-radius:999px}
+.dy-day{background:#fff;border-radius:28px;padding:14px 16px}.dy-day summary span{display:block;font-size:.85rem;color:#4a4458}
+.dy-day:nth-of-type(3n+1){background:#dbe2ff}.dy-day:nth-of-type(3n+2){background:#ffe3ad}.dy-day:nth-of-type(3n){background:#ffd2fb}
+.dy-day .stack{margin-top:10px}.dy .dy-day button{background:#0d0c11;border-color:#0d0c11;color:#fff;border-radius:999px}
 </style>
 </head>
 <body>
@@ -2511,29 +2537,41 @@ function wrapLines(c,text,width){
 function diaryPicture(k,withNote){
   const f=dayFacts(k),cv=document.createElement('canvas');cv.width=1080;cv.height=1350;
   const c=cv.getContext('2d'),font=(px,w)=>c.font=`${w||600} ${px}px Sarabun, sans-serif`;
-  const box=(x,y,w,h,col)=>{c.fillStyle=col;c.beginPath();if(c.roundRect)c.roundRect(x,y,w,h,44);else c.rect(x,y,w,h);c.fill()};
-  c.fillStyle='#fff';c.fillRect(0,0,1080,1350);
-  box(40,40,1000,250,'#c9adff');
-  c.fillStyle='#17122b';font(62,800);c.fillText('ไดอารี่การเรียน',90,135);
-  font(34);c.fillText('My learning diary · '+(S.name||'Learner'),90,192);c.fillText(niceDay(k),90,248);
-  [[f.points,'คะแนน · points','#ffd56b'],[f.mins,'นาที · minutes','#9db0ff'],[streakDays(),'วันต่อเนื่อง · streak','#ff9ed2']].forEach(([v,t,col],i)=>{
-    const x=40+i*340;box(x,320,320,220,col);
-    c.fillStyle='#17122b';c.textAlign='center';font(100,800);c.fillText(String(v),x+160,440);font(28);c.fillText(t,x+160,500);c.textAlign='left';
+  const box=(x,y,w,h,col,r)=>{c.fillStyle=col;c.beginPath();if(c.roundRect)c.roundRect(x,y,w,h,r==null?56:r);else c.rect(x,y,w,h);c.fill()};
+  const text=(t,x,y,col,px,w,align)=>{c.fillStyle=col;c.textAlign=align||'left';font(px,w);c.fillText(t,x,y);c.textAlign='left'};
+  box(0,0,1080,1350,'#fff5df',0);
+  box(40,40,1000,470,'#4d6bff');
+  text('ไดอารี่การเรียน',90,140,'#fff',68,800);
+  text('My learning diary · '+(S.name||'Learner'),90,196,'#fff',34);
+  text(niceDay(k),90,246,'#fff',32);
+  weekOf(k).forEach((d,i)=>{
+    const x=140+i*133;
+    c.fillStyle=d.done?'#fff':'#7089ff';c.beginPath();c.arc(x,340,50,0,Math.PI*2);c.fill();
+    if(d.done){c.strokeStyle='#4d6bff';c.lineWidth=10;c.lineCap='round';c.beginPath();c.moveTo(x-20,340);c.lineTo(x-5,356);c.lineTo(x+22,324);c.stroke()}
+    else text(String(d.date),x,352,'#fff',34,700,'center');
+    text(d.name,x,430,'#fff',30,d.key===k?800:500,'center');
   });
-  c.fillStyle='#17122b';font(44,800);c.fillText('วันนี้ฝึก · Practised',70,630);
-  let y=700;
-  if(!f.done.length){font(34);c.fillStyle='#666';c.fillText('ยังไม่มีแบบทดสอบที่ทำจบ',70,y);y+=60}
-  f.done.slice(-6).forEach(([name,score])=>{
-    c.strokeStyle='#9db0ff';c.lineWidth=3;c.beginPath();c.moveTo(70,y+20);c.lineTo(1010,y+20);c.stroke();
-    c.fillStyle='#17122b';font(36);c.fillText(wrapLines(c,name,720)[0],70,y);
-    c.textAlign='right';font(36,800);c.fillText(score+'%',1010,y);c.textAlign='left';y+=70;
+  [[f.mins,'นาที · minutes','#e3e1e8'],[f.points,'คะแนน · points','#eaa626'],[streakDays(),'วันต่อเนื่อง · streak','#ff9ed2']].forEach(([v,t,col],i)=>{
+    const x=40+i*340;box(x,540,320,230,col);
+    text(String(v),x+36,665,'#17122b',104,800);text(t,x+36,725,'#17122b',28);
+  });
+  text('วันนี้ฝึก · Practised',60,850,'#17122b',46,800);
+  let y=885;
+  const room=withNote&&f.note?2:4;
+  if(!f.done.length){text('ยังไม่มีแบบทดสอบที่ทำจบ',60,y+50,'#666',34);y+=90}
+  f.done.slice(-room).forEach(([name,score],i)=>{
+    const col=['#eaa626','#c72dc5','#4d6bff','#e3e1e8'][i%4],ink=i%4===1||i%4===2?'#fff':'#17122b';
+    box(40,y,1000,76,col,38);
+    font(34,700);text(wrapLines(c,name,760)[0],80,y+50,ink,34,700);
+    text(score+'%',1000,y+51,ink,38,800,'right');y+=88;
   });
   if(withNote&&f.note){
-    font(34);const lines=wrapLines(c,f.note.replace(/\s+/g,' '),880).slice(0,4);
-    box(40,y,1000,70+lines.length*52,'#d9f5e3');c.fillStyle='#17122b';
-    lines.forEach((l,i)=>c.fillText(l,90,y+70+i*52));
+    font(32,600);const lines=wrapLines(c,f.note.replace(/\s+/g,' '),880).slice(0,3);
+    box(40,y+4,1000,44+lines.length*46,'#c72dc5',44);
+    lines.forEach((l,i)=>text(l,90,y+54+i*46,'#fff',32));
   }
-  c.fillStyle='#17122b';font(34,800);c.fillText('Thai for Work',70,1260);font(30);c.fillText(APP_URL,70,1305);
+  box(40,1220,1000,96,'#0d0c11',48);
+  text('Thai for Work',90,1281,'#fff',36,800);text(APP_URL.replace('https://',''),990,1280,'#fff',30,500,'right');
   return cv;
 }
 async function shareDay(k,button){
@@ -2554,19 +2592,36 @@ document.addEventListener('click',e=>{
   const b=e.target.closest&&e.target.closest('[data-diaryshare]');
   if(b)shareDay(b.dataset.diaryshare,b);
 });
+// Monday to Sunday of the week that holds this day
+function weekOf(k){
+  const start=parseDay(k);start.setDate(start.getDate()-(start.getDay()+6)%7);
+  return ['จ.','อ.','พ.','พฤ.','ศ.','ส.','อา.'].map((name,i)=>{
+    const d=new Date(start);d.setDate(d.getDate()+i);const key=dayKey(d);
+    return {name,key,date:d.getDate(),done:!!(S.days||{})[key]};
+  });
+}
 function diaryPage(){
-  const today=dayKey(new Date()),f=dayFacts(today);
-  const rows=list=>list.length?list.map(([n,s])=>`<p class="drow"><span>${esc(n)}</span><b>${s}%</b></p>`).join(''):'<p class="small mute">ทำแบบทดสอบจบหนึ่งชุด แล้วจะขึ้นที่นี่ · Finish a quiz and it appears here</p>';
+  const today=dayKey(new Date()),f=dayFacts(today),streak=streakDays();
+  const rows=list=>list.length?`<div class="dy-parts">${list.map(([n,v])=>`<div class="dy-part"><span class="dy-ring">${v}%</span><span class="dy-tag">${v>=80?'# เยี่ยม Great':'# ฝึกต่อ Keep going'}</span><b>${esc(n)}</b></div>`).join('')}</div>`:'<p class="dy-empty">ทำแบบทดสอบจบหนึ่งชุด แล้วจะขึ้นที่นี่<br>Finish a quiz and it appears here</p>';
   const past=[...new Set([...Object.keys(S.diary||{}),...Object.keys(S.log||{})])].filter(k=>k!==today).sort((a,b)=>parseDay(b)-parseDay(a)).slice(0,14);
-  return `<h1 class="two">ไดอารี่การเรียน<small lang="en">My learning diary</small></h1>
-  <div class="card stack diary"><b>${niceDay(today)}</b>
-    <div class="dstats"><span><b>${f.points}</b>คะแนน</span><span><b>${f.mins}</b>นาที</span><span><b>${streakDays()}</b>วันต่อเนื่อง</span></div>
-    ${rows(f.done)}
+  return `<section class="dy">
+  <h1 class="two">ไดอารี่การเรียน<small lang="en">My learning diary · ${esc(S.name||'Learner')}</small></h1>
+  <div class="dy-hero">
+    <div class="dy-top"><b>${niceDay(today)}</b>${streak?`<span class="dy-new">ต่อเนื่อง ${streak} วัน</span>`:''}</div>
+    <div class="dy-week">${weekOf(today).map(d=>`<span class="${d.done?'on':''}${d.key===today?' now':''}"><i>${d.done?'✓':d.date}</i>${d.name}</span>`).join('')}</div>
+    <a class="dy-go" href="#${S.mode==='en'?'english':'home'}">ฝึกต่อ · Let’s practise</a>
+  </div>
+  <div class="dy-stats"><div class="grey"><b>${f.mins}<small>นาที</small></b>เวลาเรียนวันนี้<br>Minutes today</div><div class="gold"><b>${f.points}<small>คะแนน</small></b>คะแนนวันนี้<br>Points today</div></div>
+  <h2>วันนี้ฝึก · Practised</h2>
+  ${rows(f.done)}
+  <div class="dy-note">
     <label for="dnote">บันทึกของฉัน · My note</label>
     <textarea id="dnote" rows="3" maxlength="200" placeholder="วันนี้ได้เรียนอะไร">${esc(f.note)}</textarea>
     <label class="switch"><input type="checkbox" id="dnote-share"> <span>แนบบันทึกนี้ในรูปที่แชร์ · Include my note</span></label>
-    ${shareDayButton(today)}</div>
-  ${past.length?`<h2>วันก่อนๆ · Earlier days</h2>${past.map(k=>{const d=dayFacts(k);return `<details class="card"><summary><b>${niceDay(k)}</b><br><span class="small mute">${d.points} คะแนน · ${d.mins} นาที</span></summary><div class="stack">${rows(d.done)}${d.note?`<p>${esc(d.note)}</p>`:''}${shareDayButton(k,'แชร์วันนี้ให้เพื่อน · Share this day')}</div></details>`}).join('')}`:''}`;
+    ${shareDayButton(today)}
+  </div>
+  ${past.length?`<h2>วันก่อนๆ · Earlier days</h2>${past.map(k=>{const d=dayFacts(k);return `<details class="dy-day"><summary><b>${niceDay(k)}</b><span>${d.points} คะแนน · ${d.mins} นาที</span></summary><div class="stack">${rows(d.done)}${d.note?`<p>${esc(d.note)}</p>`:''}${shareDayButton(k,'แชร์วันนี้ให้เพื่อน · Share this day')}</div></details>`}).join('')}`:''}
+  </section>`;
 }
 const notebookBeforeDiary=V.notebook,notebookBeforeDiaryAfter=AFTER.notebook;
 V.notebook=()=>diaryPage()+notebookBeforeDiary();
