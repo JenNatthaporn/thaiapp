@@ -134,7 +134,7 @@ canvas.pad{width:100%;max-width:100%;height:clamp(170px,30vh,300px);aspect-ratio
 @media (prefers-reduced-motion:reduce){.buddy,.buddy .eyes,.ball,.jar.shaking .ball{animation:none}}
 .eye{align-self:flex-end;background:none;border:0;padding:4px 8px;min-height:44px;font-size:.95rem;text-decoration:underline}
 .readbtn{align-self:center;margin:4px auto;display:block;min-height:44px;font-size:.95rem}
-.gender .row{display:flex;gap:8px}.gender .row button{flex:1;min-height:48px}.gender.ask{border:3px solid currentColor}
+.gender .row{display:flex;gap:8px}.gender .row button{flex:1;min-height:48px}.gender.ask{border:3px solid currentColor}.gender.saved{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .seg button{min-width:0}.docline{border-bottom:1px solid rgba(128,128,128,.25);padding:8px 0}.docline summary{cursor:pointer;line-height:1.8}.docline summary.th,.docline p.th{font-size:1.15rem}.saywrite p.mine{font-weight:700}.quiz fieldset{border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:6px}.quiz legend{padding:0 0 6px}.quiz button.good{background:var(--mint,#7be08c);color:#111}.quiz button.wrong{background:#ffb4a8;color:#111}
 </style>
 </head>
@@ -1865,15 +1865,31 @@ function setGender(g){
   W.list=null;W.i=0;K.result=null;K.fix={};
   save();applyGender();render();
 }
-const genderCard=()=>`<div class="card stack gender${S.gender?'':' ask'}"><div><b>${S.gender?'ฉันเป็น · I am':'คุณเป็นผู้ชายหรือผู้หญิง? · Are you male or female?'}</b>
-  <p class="small mute">${S.gender==='f'?'ประโยคฝึกใช้ ฉัน … ค่ะ / คะ':S.gender==='m'?'ประโยคฝึกใช้ ผม … ครับ':'Thai changes with the speaker: men say ผม … ครับ, women say ฉัน … ค่ะ'}</p></div>
-  <div class="row" role="group" aria-label="เพศ · Gender">${[['m','👨 ชาย · Male'],['f','👩 หญิง · Female']].map(([k,t])=>`<button type="button" data-gender="${k}" class="${S.gender===k?'primary':''}" aria-pressed="${S.gender===k}">${t}</button>`).join('')}</div></div>`;
+// choose, then press save; once saved the card shrinks to one line
+const GP={edit:false,pick:null};
+const GNAME={m:'👨 ชาย · Male',f:'👩 หญิง · Female'};
+function genderCard(){
+  if(S.gender&&!GP.edit)return `<div class="card gender saved"><span>✓ บันทึกแล้ว · <b>${GNAME[S.gender]}</b></span><button type="button" id="gedit">เปลี่ยน · Change</button></div>`;
+  const now=GP.pick||S.gender;
+  return `<div class="card stack gender ask"><div><b>คุณเป็นผู้ชายหรือผู้หญิง? · Are you male or female?</b>
+  <p class="small mute">${now==='f'?'ประโยคฝึกจะใช้ ฉัน … ค่ะ / คะ':now==='m'?'ประโยคฝึกจะใช้ ผม … ครับ':'Thai changes with the speaker: men say ผม … ครับ, women say ฉัน … ค่ะ'}</p></div>
+  <div class="row" role="group" aria-label="เพศ · Gender">${['m','f'].map(k=>`<button type="button" data-gender="${k}" class="${now===k?'primary':''}" aria-pressed="${now===k}">${GNAME[k]}</button>`).join('')}</div>
+  <button type="button" class="primary full" id="gsave" ${now?'':'disabled'}>💾 บันทึก · Save</button></div>`;
+}
+async function saveGender(){
+  const g=GP.pick||S.gender;if(!g)return;
+  GP.edit=false;GP.pick=null;setGender(g);
+  await push();
+  note(!CLOUD||!signedIn?'บันทึกในเครื่องนี้แล้ว · Saved on this device':read(dirtyKey(),0)?'บันทึกในเครื่องแล้ว จะส่งเข้าบัญชีเมื่อมีเน็ต · Will sync when online':'บันทึกในบัญชีแล้ว · Saved to your account');
+}
 for(const k in V){const view=V[k];V[k]=(...a)=>{applyGender();return view.apply(V,a)}}
 const homeBeforeGender=V.home,homeBeforeGenderAfter=AFTER.home;
 V.home=()=>homeBeforeGender().replace('<div class="greet">',()=>genderCard()+'<div class="greet">');
 AFTER.home=()=>{
   if(homeBeforeGenderAfter)homeBeforeGenderAfter();
-  document.querySelectorAll('[data-gender]').forEach(b=>b.onclick=()=>setGender(b.dataset.gender));
+  document.querySelectorAll('[data-gender]').forEach(b=>b.onclick=()=>{GP.pick=b.dataset.gender;GP.edit=true;render()});
+  if($('#gsave'))$('#gsave').onclick=saveGender;
+  if($('#gedit'))$('#gedit').onclick=()=>{GP.edit=true;render()};
 };
 applyGender();
 /* ---------- Thai documents at an international company ---------- */
