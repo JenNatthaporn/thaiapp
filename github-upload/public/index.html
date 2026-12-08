@@ -134,6 +134,7 @@ canvas.pad{width:100%;max-width:100%;height:clamp(170px,30vh,300px);aspect-ratio
 @media (prefers-reduced-motion:reduce){.buddy,.buddy .eyes,.ball,.jar.shaking .ball{animation:none}}
 .eye{align-self:flex-end;background:none;border:0;padding:4px 8px;min-height:44px;font-size:.95rem;text-decoration:underline}
 .readbtn{align-self:center;margin:4px auto;display:block;min-height:44px;font-size:.95rem}
+.gender .row{display:flex;gap:8px}.gender .row button{flex:1;min-height:48px}.gender.ask{border:3px solid currentColor}
 </style>
 </head>
 <body>
@@ -420,7 +421,7 @@ sentences(){return head('sentences')+`<div class="seg">${['Build','Write'].map((
   ?`<div class="card stack"><p>Write 3 sentences: greet your manager, say what you will do today, and ask for help. Then compare with the example or show a Thai colleague.</p>
   <textarea id="writing" rows="5" aria-label="Your Thai sentences" placeholder="พิมพ์ภาษาไทยที่นี่">${esc(S.writing)}</textarea>
   <details><summary>No Thai keyboard? Tap letters</summary><div class="keys" id="keys">${[...CONS.map(c=>c.c),...'ะัาำิีึืุูเแโใไ่้๊๋็์ๆ','␣','⌫'].map(k=>`<button>${/[ัิีึืุู่้๊๋็์]/.test(k)?'◌'+k:k}</button>`).join('')}</div></details>
-  <details><summary>Show an example</summary><p class="th">สวัสดีครับหัวหน้า วันนี้ผมจะทำรายงาน ช่วยตรวจเอกสารให้หน่อยได้ไหมครับ</p><p class="mute">Hello boss. Today I will do the report. Could you check the document for me?</p></details></div>`
+  <details><summary>Show an example</summary><p class="th">${gx('สวัสดีครับหัวหน้า วันนี้ผมจะทำรายงาน ช่วยตรวจเอกสารให้หน่อยได้ไหมครับ')}</p><p class="mute">Hello boss. Today I will do the report. Could you check the document for me?</p></details></div>`
   :about('sentences')+`<div class="card" id="build"></div>`)},
 
 levels(){return lesson('levels',()=>REG.map(r=>`<div class="card stack"><div><span class="tag">Level ${r[0]}</span><h3>${r[1]}</h3><p class="small mute">${r[2]}</p></div><div class="item"><div><div class="th">${r[3]}</div><div class="small">${r[4]}</div></div>${sp(r[3])}</div><p class="small">${r[5]}</p></div>`).join('')+
@@ -909,7 +910,7 @@ function enter(id){
 function logout(){save();signedIn=false;write('thaiwork_session','');$('#dlg').close();gate('login')}
 function greet(){
   const sy=window.speechSynthesis;if(!sy)return;
-  const u=new SpeechSynthesisUtterance('สวัสดีครับ ยินดีต้อนรับ');u.lang='th-TH';u.rate=thaiRate();
+  const u=new SpeechSynthesisUtterance(gx('สวัสดีครับ ยินดีต้อนรับ'));u.lang='th-TH';u.rate=thaiRate();
   const v=thaiVoice();if(v)useVoice(u,v);else if(sy.getVoices().length)return;
   sy.cancel();speakOut(u);
 }
@@ -924,7 +925,7 @@ function gate(view,n=0){
   const last=read('thaiwork_session','');
   if(view==='hello'){
     g.innerHTML=`<div class="gbox"><div class="mascot">${FLOWER}<span aria-hidden="true">🙏</span></div>
-    <h1 class="hello" aria-label="สวัสดีครับ"><span>สวัสดี</span><span>ครับ</span></h1>
+    <h1 class="hello" aria-label="${gx('สวัสดีครับ')}"><span>สวัสดี</span><span>${gx('ครับ')}</span></h1>
     <p class="rise">Welcome to Thai for Work</p>
     <button class="primary full rise" id="go">🔊 Say hello</button></div>`;
     let said=false;
@@ -1818,6 +1819,62 @@ addEventListener('resize',()=>{if(window.innerWidth!==padWidth){padWidth=window.
 const homeBeforeWriting=V.home;
 V.home=()=>homeBeforeWriting().replace('<h1>Your path</h1>',()=>`<a class="card writelink" href="#handwriting"><b>✍️ ฝึกเขียนและพิมพ์ · Writing</b><span class="small">เขียนตามเส้นประ · เขียนตามคำบอก · ตรวจคำผิด</span></a><h1>Your path</h1>`);
 
+/* ---------- the learner says whether they are male or female; practice sentences follow ---------- */
+// th: a sentence ("|" may split words). formal: reports use ดิฉัน for "I"
+function gx(th,formal){
+  if(S.gender==='m')return th.replace(/ดิฉัน|ฉัน/g,'ผม').replace(/ค่ะ|คะ(?!แนน)/g,'ครับ');
+  if(S.gender==='f')return th.replace(/ผม/g,formal?'ดิฉัน':'ฉัน')
+    .replace(/(ไหม|หรือยัง|อะไร|ที่ไหน|เท่าไร|กี่โมง|นะ)(\|?)(ครับ|ค่ะ)/g,'$1$2คะ').replace(/ครับ/g,'ค่ะ');
+  return th;
+}
+const GBASE={sent:SENT.map(r=>r.slice()),phr:PHR.map(r=>r.slice()),kara:KARA.map(l=>l.words.map(w=>({...w}))),
+  cheers:CHEERS.slice(),sentence:TRACE.sentence.slice(),article:TRACE.article.map(a=>a[1]),dictate:DICTATE.sentence};
+DICTATE.sentence=()=>GBASE.dictate().map(t=>gx(t));
+function groman(r,th){
+  if(!S.gender)return r;
+  if(S.gender==='m')return r.replace(/khâ$|khá$/,'khráp').replace(/chǎn|dì-chǎn/g,'phǒm');
+  return r.replace(/phǒm/g,'chǎn').replace(/khráp/g,th.endsWith('คะ')?'khá':'khâ');
+}
+function applyGender(){
+  GBASE.sent.forEach((r,i)=>{SENT[i][2]=gx(r[2]);SENT[i][3]=S.gender?r[3].replace(/ \((fe)?male speaker\)/,''):r[3]});
+  GBASE.phr.forEach((r,i)=>{PHR[i][0]=gx(r[0]);PHR[i][1]=groman(r[1],PHR[i][0])});
+  GBASE.kara.forEach((words,i)=>{
+    const all=gx(words.map(w=>w.th).join('|')).split('|');
+    words.forEach((w,k)=>{
+      const now=KARA[i].words[k],last=k===words.length-1;
+      now.th=all[k];
+      for(const key in w)if(key!=='th'&&typeof w[key]==='string'){
+        let v=w[key];
+        if(S.gender){
+          if(w.th==='ผม')v=v.replace('phǒm',S.gender==='f'?'chǎn':'phǒm').replace('(male)',S.gender==='f'?'(female)':'(male)');
+          if(last&&w.th==='ครับ')v=groman(v,all[k]);
+        }
+        now[key]=v;
+      }
+    });
+  });
+  GBASE.cheers.forEach((t,i)=>CHEERS[i]=gx(t));
+  GBASE.sentence.forEach((t,i)=>TRACE.sentence[i]=gx(t));
+  GBASE.article.forEach((t,i)=>TRACE.article[i][1]=gx(t,true));
+}
+function setGender(g){
+  S.gender=g;
+  if(!S.buddy||S.buddy==='boy'||S.buddy==='girl')S.buddy=g==='f'?'girl':'boy';
+  write('thaiwork_ai',g);
+  W.list=null;W.i=0;K.result=null;K.fix={};
+  save();applyGender();render();
+}
+const genderCard=()=>`<div class="card stack gender${S.gender?'':' ask'}"><div><b>${S.gender?'ฉันเป็น · I am':'คุณเป็นผู้ชายหรือผู้หญิง? · Are you male or female?'}</b>
+  <p class="small mute">${S.gender==='f'?'ประโยคฝึกใช้ ฉัน … ค่ะ / คะ':S.gender==='m'?'ประโยคฝึกใช้ ผม … ครับ':'Thai changes with the speaker: men say ผม … ครับ, women say ฉัน … ค่ะ'}</p></div>
+  <div class="row" role="group" aria-label="เพศ · Gender">${[['m','👨 ชาย · Male'],['f','👩 หญิง · Female']].map(([k,t])=>`<button type="button" data-gender="${k}" class="${S.gender===k?'primary':''}" aria-pressed="${S.gender===k}">${t}</button>`).join('')}</div></div>`;
+for(const k in V){const view=V[k];V[k]=(...a)=>{applyGender();return view.apply(V,a)}}
+const homeBeforeGender=V.home,homeBeforeGenderAfter=AFTER.home;
+V.home=()=>homeBeforeGender().replace('<div class="greet">',()=>genderCard()+'<div class="greet">');
+AFTER.home=()=>{
+  if(homeBeforeGenderAfter)homeBeforeGenderAfter();
+  document.querySelectorAll('[data-gender]').forEach(b=>b.onclick=()=>setGender(b.dataset.gender));
+};
+applyGender();
 /* ---------- show or hide what is typed in password boxes ---------- */
 function eyes(){
   document.querySelectorAll('input[type=password]:not([data-eye])').forEach(input=>{
@@ -1989,7 +2046,7 @@ function voiceDialog(){
   if(list.length){
     $('#vsel').onchange=e=>write(TTS?'thaiwork_ai':'thaiwork_voice',e.target.value);
     $('#vrate').onchange=e=>write('thaiwork_rate',+e.target.value);
-    $('#vtry').onclick=()=>say('สวัสดีครับ วันนี้มีประชุมกี่โมงครับ');
+    $('#vtry').onclick=()=>say(gx('สวัสดีครับ วันนี้มีประชุมกี่โมงครับ'));
   }
   d.open||d.showModal();
 }
