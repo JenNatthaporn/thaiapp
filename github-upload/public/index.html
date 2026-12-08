@@ -140,6 +140,7 @@ canvas.pad{width:100%;max-width:100%;height:clamp(170px,30vh,300px);aspect-ratio
 .seg button{padding-left:6px;padding-right:6px}.seg button:has(small:nth-child(1)){font-size:.82rem;white-space:nowrap}.seg button small{font-size:.68rem}
 .signhead{display:flex;align-items:center;gap:12px}.signhead>div{flex:1}.sym{font-size:2.2rem;min-width:56px;text-align:center}
 .langpick{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:14px 18px}.langpick b{font-size:2rem;min-width:44px;text-align:center}.langpick small{display:block;font-weight:500;opacity:.75}.langpick[aria-pressed=true]{outline:3px solid currentColor}
+.chathead{display:flex;justify-content:space-between;align-items:center;gap:12px}.bubbles{display:flex;flex-direction:column;gap:8px;min-height:60px}.msg{align-self:flex-start;background:var(--lilac);color:var(--on);padding:10px 14px;border-radius:18px 18px 18px 4px;line-height:1.7}.reply{width:100%;text-align:left}.reply.good{background:#d9f5e3;color:#111}.reply.wrong{background:#ffd9d4;color:#111}.switch{display:flex;gap:10px;align-items:center}.switch input{width:22px;height:22px}
 </style>
 </head>
 <body>
@@ -2034,7 +2035,7 @@ AFTER.documents=()=>{
       if(!ok)b.classList.add('wrong');
       if(done===sets.length){
         const score=Math.round(right/sets.length*100),key=box.dataset.quiz;
-        S.docBest=S.docBest||{};S.docBest[key]=Math.max(S.docBest[key]||0,score);save();
+        S.docBest=S.docBest||{};S.docBest[key]=Math.max(S.docBest[key]||0,score);save();partDone();
         box.querySelector('[role=status]').textContent=`ได้ ${right}/${sets.length} · Score ${score}`;
       }
     }));
@@ -2294,7 +2295,7 @@ AFTER.english=()=>{
   on('[data-topic]',b=>{EN.topic=+b.dataset.topic;EN.line=0;fresh();redo()});
   on('[data-tile]',b=>{EN.picked.push(+b.dataset.tile);redo()});
   on('#eundo',()=>{EN.picked.pop();redo()});
-  on('#enext',()=>{EN.line++;fresh();redo()});
+  on('#enext',()=>{EN.line++;fresh();redo();if(EN.line%ENG[EN.topic].lines.length===0)partDone()});
   on('#eagain',()=>{EN.words=null;render()});
   on('[data-mic]',b=>{
     const Rec=window.SpeechRecognition||window.webkitSpeechRecognition,i=+b.dataset.mic,key=EN.topic+':'+i,out=b.closest('.card').querySelector('[role=status]');
@@ -2316,6 +2317,115 @@ AFTER.home=()=>{
   }
   if(homeBeforeEnglishAfter)homeBeforeEnglishAfter();
 };
+
+/* ---------- pop-up practice chats after a finished part, and sharing with friends ---------- */
+// who, role, messages, translation, question, [right reply, wrong, wrong], why
+const CHATS={
+th:[
+['พี่หน่อย','your senior',['น้องคะ ประชุมบ่ายนี้เลื่อนเป็นสี่โมงนะ','ช่วยบอกลูกค้าด้วยได้ไหม'],'This afternoon’s meeting moved to 4 pm. Can you tell the customer?','Reply to พี่หน่อย',['ได้ครับ เดี๋ยวแจ้งลูกค้าให้ครับ','ผมกินข้าวแล้วครับ','ประชุมเมื่อวานสนุกครับ'],'พี่หน่อย asks you to tell the customer about the new time, so confirm you will.'],
+['คุณสมชาย','your manager',['รายงานยอดขายเสร็จหรือยังครับ','ผมต้องใช้ก่อนเที่ยง'],'Is the sales report done? I need it before noon.','Reply to your manager',['ใกล้เสร็จแล้วครับ จะส่งก่อน 11 โมงครับ','พรุ่งนี้ค่อยส่งนะครับ','ขอลาพักร้อนครับ'],'The deadline is before noon. Say where you are and when you will send it.'],
+['ฝ่ายบุคคล','HR',['กรุณาส่งสำเนาบัตรและสมุดบัญชีภายในวันศุกร์นะคะ'],'Please send copies of your ID card and bank book by Friday.','What do they need?',['จะส่งสำเนาภายในวันศุกร์ครับ','จะส่งใบลาวันจันทร์ครับ','จะโอนเงินให้ครับ'],'สำเนา means a copy, and ภายในวันศุกร์ means by Friday.'],
+['แม่บ้าน','office cleaner',['วันนี้แอร์ชั้นสามเสียนะคะ','ย้ายไปนั่งชั้นสองก่อนได้เลยค่ะ'],'The third-floor air-con is broken. You can sit on the second floor for now.','What should you do?',['ขอบคุณครับ เดี๋ยวย้ายไปชั้นสองครับ','เดี๋ยวขึ้นไปชั้นสามครับ','ปิดแอร์ชั้นสองครับ'],'ย้ายไป…ชั้นสอง means move to the second floor.'],
+['ลูกค้า','a customer',['สินค้าที่สั่งยังไม่ถึงเลยค่ะ','ช่วยตรวจสอบให้หน่อยได้ไหมคะ'],'My order has not arrived. Could you check, please?','Best reply to a customer',['ขออภัยครับ จะตรวจสอบและแจ้งกลับภายในวันนี้ครับ','ไม่รู้ครับ','ใจเย็นๆ ดิ'],'With customers: apologise, say what you will do and by when.'],
+['เพื่อนร่วมงาน','a colleague',['เที่ยงนี้ไปกินข้าวร้านหน้าบริษัทกันไหม'],'Lunch at the shop in front of the office?','You already have a meeting. Say no politely.',['ขอบคุณนะครับ แต่เที่ยงนี้ติดประชุมครับ','ไม่ไป','กี่โมงเลิกงานครับ'],'ติดประชุม means tied up in a meeting. Thanking first keeps it friendly.']
+],
+en:[
+['Anna','your teammate',['The client meeting moved to 4 p.m.','Can you let them know?'],'ประชุมลูกค้าเลื่อนเป็นสี่โมง ช่วยแจ้งลูกค้าได้ไหม','ตอบ Anna',['Sure, I will inform them now.','I had lunch already.','The meeting was fun yesterday.'],'เขาขอให้แจ้งลูกค้า จึงตอบรับว่าจะแจ้ง'],
+['Mr. Brown','your manager',['Is the sales report ready?','I need it before noon.'],'รายงานยอดขายพร้อมหรือยัง ต้องใช้ก่อนเที่ยง','ตอบหัวหน้า',['Almost done. I will send it by 11.','I will send it next week.','I would like annual leave.'],'บอกสถานะและเวลาส่งที่ทันก่อนเที่ยง'],
+['HR','ฝ่ายบุคคล',['Please submit a copy of your ID card by Friday.'],'กรุณาส่งสำเนาบัตรภายในวันศุกร์','ตอบรับให้ถูก',['Noted. I will submit it by Friday.','I will pay on Friday.','My ID is on holiday.'],'submit a copy = ส่งสำเนา, by Friday = ภายในวันศุกร์'],
+['Customer','ลูกค้า',['My order has not arrived yet.','Could you check, please?'],'ของที่สั่งยังไม่มา ช่วยตรวจสอบได้ไหม','ตอบลูกค้าแบบสุภาพ',['I am sorry. I will check and update you today.','I do not know.','Wait.'],'ขอโทษ บอกว่าจะทำอะไร และจะแจ้งเมื่อไร'],
+['Ken','a colleague',['Lunch today?'],'ไปกินข้าวเที่ยงกันไหม','คุณติดประชุม ปฏิเสธอย่างสุภาพ',['Thanks, but I have a meeting then.','No.','What time do we finish work?'],'ขอบคุณก่อน แล้วบอกเหตุผล ฟังนุ่มนวลกว่า No'],
+['IT support','ฝ่ายไอที',['We will restart the server at 6 p.m.','Please save your work.'],'จะรีสตาร์ตเซิร์ฟเวอร์หกโมงเย็น กรุณาบันทึกงาน','ต้องทำอะไร',['OK, I will save my files before 6.','I will restart at 8 a.m.','I will buy a new server.'],'save your work = บันทึกงานก่อนเวลาที่แจ้ง']
+]
+};
+const APP_URL='https://thaiapp2026.up.railway.app';
+const CHAT={list:[],i:0,right:0,timers:[],last:0,count:0};
+const chatLang=()=>S.mode==='en'?'en':'th';
+function chatBox(){
+  let d=$('#chat');
+  if(!d){d=document.createElement('dialog');d.id='chat';d.setAttribute('aria-label','แชทฝึก · Practice chat');document.body.appendChild(d)}
+  return d;
+}
+function closeChat(){CHAT.timers.forEach(clearTimeout);CHAT.timers=[];const d=$('#chat');if(d&&d.open)d.close()}
+function startChat(){
+  if($('#dlg').open)$('#dlg').close();
+  CHAT.list=shuffle(CHATS[chatLang()]).slice(0,2+(Math.random()<.5?1:0));
+  CHAT.i=0;CHAT.right=0;CHAT.last=Date.now();
+  const d=chatBox();if(!d.open)d.showModal();
+  showChat();
+}
+function showChat(){
+  const en=chatLang()==='en',d=chatBox();
+  const [who,role,msgs,tr,ask,replies,why]=CHAT.list[CHAT.i];
+  const say_=t=>en?t:gx(t);
+  d.innerHTML=`<div class="stack"><div class="chathead"><div><b>💬 ${who}</b><p class="small mute">${role} · ${CHAT.i+1}/${CHAT.list.length}</p></div><button type="button" id="cclose" aria-label="ปิด · Close">✕</button></div>
+    <div class="bubbles" aria-live="polite"></div><div class="stack" id="creply" hidden><b>${ask}</b>
+    ${shuffle(replies.map((r,k)=>({r,k}))).map(({r,k})=>`<button type="button" class="reply" data-ok="${k===0?1:0}">${say_(r)}</button>`).join('')}</div>
+    <div class="stack" id="cafter" hidden></div>
+    <button type="button" class="link" id="coff">${en?'ปิดแชทอัตโนมัติ':'Turn off automatic chats'}</button></div>`;
+  $('#cclose').onclick=closeChat;
+  $('#coff').onclick=()=>{S.chatOff=true;save();closeChat()};
+  const box=d.querySelector('.bubbles');
+  // messages arrive one by one, like a real chat
+  msgs.forEach((m,i)=>CHAT.timers.push(setTimeout(()=>{
+    box.insertAdjacentHTML('beforeend',`<p class="msg" lang="${en?'en':'th'}">${m}</p>`);
+    if(i===msgs.length-1)$('#creply').hidden=false;
+  },500+i*900)));
+  d.querySelectorAll('.reply').forEach(b=>b.onclick=()=>{
+    if(d.dataset.done===String(CHAT.i))return;
+    d.dataset.done=CHAT.i;
+    const ok=b.dataset.ok==='1';if(ok)CHAT.right++;
+    d.querySelector('.reply[data-ok="1"]').classList.add('good');
+    if(!ok)b.classList.add('wrong');
+    const last=CHAT.i===CHAT.list.length-1,after=$('#cafter');
+    after.hidden=false;
+    after.innerHTML=`<p>${ok?(en?'✅ ถูกต้อง':'✅ Correct'):(en?'❌ ยังไม่ใช่':'❌ Not quite')}</p><p class="small">${en?'แปล':'Meaning'}: ${tr}</p><p class="small why">💡 ${why}</p>
+      ${last?`<b>${CHAT.right}/${CHAT.list.length} ${en?'ข้อ':'correct'}</b>`:''}<button type="button" class="primary full" id="cnext">${last?(en?'กลับไปเรียนต่อ':'Back to learning'):(en?'แชทต่อไป':'Next chat')}</button>`;
+    $('#cnext').onclick=()=>{if(last){closeChat();return}CHAT.i++;showChat()};
+    after.scrollIntoView({block:'nearest'});
+  });
+  delete d.dataset.done;
+}
+// called when a part is finished; waits a moment so the score can be read first
+function partDone(){
+  if(S.chatOff||!signedIn||Date.now()-CHAT.last<180000)return;
+  CHAT.last=Date.now();
+  CHAT.timers.push(setTimeout(()=>{if(!S.chatOff&&signedIn&&!$('#dlg').open)startChat()},1800));
+}
+const markBeforeChat=mark;
+mark=(kind,pts)=>{
+  markBeforeChat(kind,pts);
+  if(kind==='quiz'||kind==='daily')partDone();
+  else if((kind==='practice'||kind==='game')&&++CHAT.count%5===0)partDone();
+};
+addEventListener('hashchange',closeChat);
+async function shareProgress(button){
+  const points=Object.values(S.log||{}).reduce((a,d)=>a+(d.pts||0),0),days=streakDays(),en=chatLang()==='en';
+  const got=points?(en?` ได้ ${points} คะแนน ฝึกต่อเนื่อง ${days} วันแล้ว`:` I have ${points} points and a ${days}-day streak.`):'';
+  const text=(en?'ฉันกำลังฝึกภาษาอังกฤษสำหรับทำงานด้วย Thai for Work':'I am learning Thai for work with Thai for Work.')+got+(en?' มาฝึกด้วยกัน':' Come and practise with me!');
+  const done=t=>{button.textContent=t};
+  if(navigator.share){try{await navigator.share({title:'Thai for Work',text,url:APP_URL})}catch(e){}return}
+  try{await navigator.clipboard.writeText(text+' '+APP_URL);done('✓ คัดลอกแล้ว นำไปวางให้เพื่อน · Copied')}
+  catch(e){done(APP_URL)}
+}
+const friendCard=()=>`<div class="card stack friends"><button type="button" class="full" data-share>📤 แชร์ให้เพื่อน · Share with a friend</button>
+  <button type="button" class="full" data-chatnow>💬 ลองแชทฝึก · Try a practice chat</button></div>`;
+function bindFriends(root){
+  root.querySelectorAll('[data-share]').forEach(b=>b.onclick=()=>shareProgress(b));
+  root.querySelectorAll('[data-chatnow]').forEach(b=>b.onclick=startChat);
+}
+const addLangBeforeChat=addLangChoice;
+addLangChoice=d=>{
+  addLangBeforeChat(d);
+  d.firstElementChild.insertAdjacentHTML('afterbegin',`<div class="stack"><label class="switch"><input type="checkbox" id="cauto" ${S.chatOff?'':'checked'}> <span>แชทฝึกเด้งอัตโนมัติ · Automatic practice chats</span></label>${friendCard()}</div>`);
+  d.querySelector('#cauto').onchange=e=>{S.chatOff=!e.target.checked;save()};
+  bindFriends(d);
+};
+const homeBeforeChat=V.home,homeBeforeChatAfter=AFTER.home,englishBeforeChat=V.english,englishBeforeChatAfter=AFTER.english;
+V.home=()=>homeBeforeChat().replace('<h1>Your path</h1>',()=>friendCard()+'<h1>Your path</h1>');
+AFTER.home=()=>{homeBeforeChatAfter();bindFriends($('#main'))};
+V.english=()=>englishBeforeChat()+friendCard();
+AFTER.english=()=>{englishBeforeChatAfter();bindFriends($('#main'))};
 
 /* ---------- show or hide what is typed in password boxes ---------- */
 function eyes(){
