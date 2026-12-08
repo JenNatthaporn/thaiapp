@@ -139,6 +139,7 @@ canvas.pad{width:100%;max-width:100%;height:clamp(170px,30vh,300px);aspect-ratio
 .seg button small{display:block;font-size:.72rem;font-weight:500;opacity:.75}.why{line-height:1.6}
 .seg button{padding-left:6px;padding-right:6px}.seg button:has(small:nth-child(1)){font-size:.82rem;white-space:nowrap}.seg button small{font-size:.68rem}
 .signhead{display:flex;align-items:center;gap:12px}.signhead>div{flex:1}.sym{font-size:2.2rem;min-width:56px;text-align:center}
+.langpick{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:14px 18px}.langpick b{font-size:2rem;min-width:44px;text-align:center}.langpick small{display:block;font-weight:500;opacity:.75}.langpick[aria-pressed=true]{outline:3px solid currentColor}
 </style>
 </head>
 <body>
@@ -444,9 +445,9 @@ notebook(){
 /* ---------- page behaviour ---------- */
 const AFTER={
 home(){
-  $('#me').onclick=()=>{const d=$('#dlg');
+  $('#me').onclick=window.openProfile=()=>{const d=$('#dlg');
     d.innerHTML=`<form class="stack" id="pf"><div class="item"><div><h2>Your profile</h2></div><button type="button" class="say" data-close aria-label="Close">✕</button></div><div class="idcard small">Account ID<br><b>${esc(read('thaiwork_session',''))}</b></div><button type="button" id="cpid">Copy ID</button><label for="pn">Your name</label><input id="pn" maxlength="20" value="${esc(S.name||'')}"><label for="pp">Photo (optional, stays on this device)</label><input id="pp" type="file" accept="image/*"><button class="primary full">Save</button><button type="button" class="full" id="out">Log out</button></form>`;
-    d.showModal();let photo=S.photo;$('#out').onclick=logout;$('#cpid').onclick=e=>copyText(e.target,read('thaiwork_session',''));
+    addLangChoice(d);d.showModal();let photo=S.photo;$('#out').onclick=logout;$('#cpid').onclick=e=>copyText(e.target,read('thaiwork_session',''));
     $('#pp').onchange=e=>{const f=e.target.files[0];if(!f)return;const img=new Image();img.onload=()=>{const c=document.createElement('canvas'),s=Math.min(img.width,img.height);c.width=c.height=128;c.getContext('2d').drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,128,128);photo=c.toDataURL('image/jpeg',.85);URL.revokeObjectURL(img.src)};img.src=URL.createObjectURL(f)};
     $('#pf').onsubmit=e=>{e.preventDefault();S.name=$('#pn').value.trim();S.photo=photo;save();d.close();render()}};
   $('#theme').onclick=()=>{const r=document.documentElement,dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;r.dataset.theme=S.theme=dark?'light':'dark';save()};
@@ -2231,13 +2232,25 @@ function enScore(want,got){
   const hit=need.filter(w=>{const i=left.indexOf(w);if(i<0)return false;left.splice(i,1);return true}).length;
   return Math.round(hit/need.length*100);
 }
-const langSwitch=en=>`<div class="seg langs" role="group" aria-label="เลือกภาษาที่ฝึก · Choose a language">
-  <button type="button" data-mode-lang="th" aria-pressed="${!en}"><span>ฝึกภาษาไทย<small lang="en">Learn Thai</small></span></button>
-  <button type="button" data-mode-lang="en" aria-pressed="${en}"><span>ฝึกภาษาอังกฤษ<small lang="en">Learn English</small></span></button></div>`;
-const bindLang=()=>document.querySelectorAll('[data-mode-lang]').forEach(b=>b.onclick=()=>{
-  S.mode=b.dataset.modeLang;save();
-  location.hash=S.mode==='en'?'english':'home';
-});
+const LANGS=[['th','ฝึกภาษาไทย','Learn Thai · for foreigners','ก'],['en','ฝึกภาษาอังกฤษ','Learn English · สำหรับคนไทย','A']];
+const langButtons=now=>LANGS.map(([k,th,en,letter])=>`<button type="button" class="langpick" data-mode-lang="${k}" aria-pressed="${k===now}"><b aria-hidden="true">${letter}</b><span>${th}<small>${en}</small></span></button>`).join('');
+function setLang(l){
+  S.mode=l;write('thaiwork_lang',l);save();
+  const to=l==='en'?'english':'home';
+  $('#dlg').close();
+  if(route()===to){chip=0;render()}else location.hash=to;
+}
+function addLangChoice(d){
+  d.firstElementChild.insertAdjacentHTML('afterbegin',`<div class="stack"><b>ภาษาที่ฝึก · I am practising</b>${langButtons(S.mode||'th')}</div>`);
+  d.querySelectorAll('[data-mode-lang]').forEach(b=>b.onclick=()=>setLang(b.dataset.modeLang));
+}
+// first screen on a new device
+function chooseLang(){
+  const g=$('#gate');g.hidden=false;
+  document.querySelectorAll('.wrap,.tabbar').forEach(e=>e.inert=true);
+  g.innerHTML=`<div class="gbox"><h1>คุณจะฝึกภาษาอะไร</h1><p>Which language do you want to practise?</p>${langButtons()}<p class="small mute">เปลี่ยนทีหลังได้ที่รูปโปรไฟล์ · You can change this later in your profile</p></div>`;
+  g.querySelectorAll('[data-mode-lang]').forEach(b=>b.onclick=()=>{write('thaiwork_lang',b.dataset.modeLang);gate('hello')});
+}
 const topicChips=()=>`<div class="chips">${ENG.map((t,i)=>`<button type="button" data-topic="${i}" aria-pressed="${i===EN.topic}">${t.th} · ${t.en}</button>`).join('')}</div>`;
 const enWordsPage=()=>topicChips()+`<div class="card stack">${ENG[EN.topic].words.split(';').map(x=>{const [w,read,th]=x.split(':');return `<p><button type="button" data-en="${w}" aria-label="ฟัง ${w}">🔊</button> <b lang="en">${w}</b> <span class="small mute">อ่านว่า ${read}</span><br><span>${th}</span></p>`}).join('')}</div>`;
 function enSpeakPage(){
@@ -2269,11 +2282,11 @@ function enTestPage(){
   }
   return `<h2>คำศัพท์ · Vocabulary</h2>${quizBox(EN.words,'enwords')}<h2>ไวยากรณ์ · Grammar</h2>${quizBox(EN.grammar,'engrammar')}<button type="button" class="full" id="eagain">ข้อชุดใหม่</button>`;
 }
-V.english=()=>`${langSwitch(true)}<h1>อังกฤษในที่ทำงาน · English at work</h1>
+V.english=()=>`<div class="topbar"><button class="round avatar" id="me" aria-label="โปรไฟล์และเปลี่ยนภาษา · Profile">${S.photo?`<img src="${esc(S.photo)}" alt="">`:esc((S.name||'ก')[0])}</button><span class="small mute">แตะรูปเพื่อเปลี่ยนภาษา</span></div><h1>อังกฤษในที่ทำงาน · English at work</h1>
   <div class="seg">${[['คำศัพท์','Words'],['พูด','Speak'],['เรียงคำ','Build'],['อีเมล','Email'],['ทดสอบ','Test']].map(([th,en],i)=>`<button type="button" data-chip="${i}" aria-pressed="${i===chip}"><span>${th}<small lang="en">${en}</small></span></button>`).join('')}</div>
   ${[enWordsPage,enSpeakPage,enBuildPage,enEmailPage,enTestPage][chip<5?chip:0]()}`;
 AFTER.english=()=>{
-  bindLang();AFTER.documents();
+  $('#me').onclick=()=>openProfile();AFTER.documents();
   const redo=()=>{const c=$('.chips'),x=c?c.scrollLeft:0,y=scrollY;render();if($('.chips'))$('.chips').scrollLeft=x;scrollTo(0,y)};
   const fresh=()=>{EN.picked=[];EN.pool=null};
   const on=(sel,fn)=>document.querySelectorAll(sel).forEach(b=>b.onclick=()=>fn(b));
@@ -2294,13 +2307,14 @@ AFTER.english=()=>{
     try{r.start()}catch(e){out.textContent='กำลังฟังอยู่แล้ว'}
   });
 };
-const homeBeforeEnglish=V.home,homeBeforeEnglishAfter=AFTER.home;
-V.home=()=>langSwitch(false)+homeBeforeEnglish();
-// someone who chose English lands there again next time
+const homeBeforeEnglishAfter=AFTER.home;
+// the account remembers the language; a new account takes the one chosen on the first screen
 AFTER.home=()=>{
-  if(S.mode==='en'){location.hash='english';return}
+  if(signedIn){
+    if(!S.mode){S.mode=read('thaiwork_lang','th');save()}
+    if(S.mode==='en'){location.hash='english';return}
+  }
   if(homeBeforeEnglishAfter)homeBeforeEnglishAfter();
-  bindLang();
 };
 
 /* ---------- show or hide what is typed in password boxes ---------- */
@@ -2630,8 +2644,15 @@ document.addEventListener('click',e=>{
 });
 addEventListener('hashchange',()=>{if(!signedIn)return;visit=0;lastTouch=Date.now();save();tab='study';chip=0;take=null;if(rec)rec.stop();if(dict&&dict.active())dict.stop().catch(()=>{});$('#dlg').close();render();scrollTo(0,0)});
 if(window.speechSynthesis)speechSynthesis.getVoices();
+// Thai speakers skip the slides about Thai letters
+const gateBeforeLang=gate;
+gate=(view,n=0)=>{
+  const en=read('thaiwork_lang','th')==='en';
+  gateBeforeLang(en&&view==='intro'?'signup':view,n);
+  if(en&&view==='hello'){const p=$('#gate p.rise');if(p)p.textContent='ยินดีต้อนรับสู่การฝึกภาษาอังกฤษ'}
+};
 render();
-gate('hello');
+if(read('thaiwork_lang',''))gate('hello');else chooseLang();
 </script>
 </body>
 </html>
