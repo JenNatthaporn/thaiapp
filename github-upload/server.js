@@ -5,6 +5,7 @@ const path = require('path');
 const zlib = require('zlib');
 const crypto = require('crypto');
 const { promisify } = require('util');
+const remind = require('./reminders');
 
 const scrypt = promisify(crypto.scrypt);
 const SESSION_DAYS = 30;
@@ -149,7 +150,7 @@ function speech() {
   return { on, serve };
 }
 
-function createApp(pool) {
+function createApp(pool, push) {
   const tts = speech();
   const page = fs.readFileSync(path.join(__dirname, 'public', 'index.html'));
   const packed = zlib.gzipSync(page);
@@ -179,7 +180,47 @@ function createApp(pool) {
 
   const publicAccount = a => ({ id: a.id, name: a.name, version: a.version, data: JSON.parse(a.data) });
 
+  const pushLimit = limiter(30, 10);
+  const endpointOf = body => {
+    const endpoint = text(body.endpoint);
+    if (!remind.allowed(endpoint)) throw new Fail(400, 'This browser cannot receive reminders.');
+    return endpoint;
+  };
+
   const routes = {
+    'GET /api/push-key': async () => ({ key: (await push.ready()).publicKey }),
+
+    'POST /api/push': async (req, ip) => {
+      pushLimit(ip);
+      const { account } = await signedIn(req);
+      const body = await readJson(req);
+      const endpoint = endpointOf(body);
+      const minute = Number(body.minute), zone = Number(body.zone);
+      if (!Number.isInteger(minute) || minute < 0 || minute > 1439 || !Number.isInteger(zone) || Math.abs(zone) > 840) throw new Fail(400, 'Bad request.');
+      await query('DELETE FROM push_subs WHERE endpoint = $1', [endpoint]);
+      const mine = await query('SELECT endpoint FROM push_subs WHERE account_id = $1', [account.id]);
+      if (mine.length >= 5) await query('DELETE FROM push_subs WHERE account_id = $1', [account.id]);
+      await query('INSERT INTO push_subs (endpoint, account_id, minute, zone, last_sent) VALUES ($1,$2,$3,$4,$5)', [endpoint, account.id, minute, zone, '']);
+      return { ok: true };
+    },
+
+    'POST /api/push-off': async req => {
+      const { account } = await signedIn(req);
+      const endpoint = endpointOf(await readJson(req));
+      await query('DELETE FROM push_subs WHERE endpoint = $1 AND account_id = $2', [endpoint, account.id]);
+      return { ok: true };
+    },
+
+    'POST /api/push-test': async (req, ip) => {
+      pushLimit(ip);
+      const { account } = await signedIn(req);
+      const endpoint = endpointOf(await readJson(req));
+      const [mine] = await query('SELECT endpoint FROM push_subs WHERE endpoint = $1 AND account_id = $2', [endpoint, account.id]);
+      if (!mine) throw new Fail(404, 'Turn the reminder on first.');
+      if (!(await push.send(endpoint))) throw new Fail(502, 'The notification service did not accept it.');
+      return { ok: true };
+    },
+
     'GET /api/health': async () => {
       await query('SELECT 1 AS ok');
       return { db: true, tts: tts.on };
@@ -308,6 +349,15 @@ function createApp(pool) {
         res.end(req.method === 'HEAD' ? undefined : file);
       });
     }
+    // files the phone needs for notifications and "add to home screen"
+    const extra = { '/sw.js': 'text/javascript; charset=utf-8', '/manifest.webmanifest': 'application/manifest+json', '/icon-192.png': 'image/png', '/icon-512.png': 'image/png' };
+    if (Object.prototype.hasOwnProperty.call(extra, url)) {
+      return fs.readFile(path.join(__dirname, 'public', url.slice(1)), (err, file) => {
+        if (err) { res.writeHead(404); return res.end(); }
+        res.writeHead(200, { 'Content-Type': extra[url], 'Cache-Control': 'no-cache', 'X-Content-Type-Options': 'nosniff', 'Content-Length': file.length });
+        res.end(req.method === 'HEAD' ? undefined : file);
+      });
+    }
     if (url !== '/' && url !== '/index.html') {
       res.writeHead(404, { 'Content-Type': 'text/plain' });
       return res.end('Not found');
@@ -328,8 +378,13 @@ function createApp(pool) {
 }
 
 async function start(pool, port) {
-  if (pool) for (const sql of SCHEMA) await pool.query(sql);
-  const server = http.createServer(createApp(pool));
+  if (pool) for (const sql of [...SCHEMA, ...remind.SCHEMA]) await pool.query(sql);
+  const push = pool && remind.reminders((sql, args) => pool.query(sql, args).then(r => r.rows));
+  const server = http.createServer(createApp(pool, push));
+  if (push) {
+    const timer = setInterval(() => push.round().catch(e => console.error('Reminders:', e.message)), 60000);
+    server.on('close', () => clearInterval(timer));
+  }
   await new Promise(resolve => server.listen(port, '0.0.0.0', resolve));
   console.log('Thai for Work on port ' + port + (pool ? ' with database' : ' WITHOUT database: accounts stay on each device'));
   return server;

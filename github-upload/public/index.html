@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Thai for Work</title>
 <meta name="claude:search" content="Mobile-first Thai language practice app for foreigners who work in Thailand. Learners follow a step-by-step path through consonants, vowels, tones, workplace words, sentences and politeness registers, with quizzes and a flashcard vocabulary notebook. Also called ฝึกภาษาไทยเพื่อการทำงาน.">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#c9adfd">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&family=Sarabun:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
 /* layout: phone-first single column, learning path home, thumb-reach bottom bar and bottom sheet */
@@ -293,6 +294,13 @@ dialog.bk-view::backdrop{background:#000a}
 
 .arrowbtn{display:inline-flex!important;align-items:center;justify-content:center;padding:0!important;line-height:0;flex:none;min-width:44px;min-height:44px}
 .arrowbtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+
+.remind{display:flex;flex-direction:column;gap:10px;background:var(--peri);color:var(--on);border-radius:30px;padding:16px}
+.remind p{margin:0}.remind small{display:block}
+.remind-top{display:flex;align-items:center;gap:12px}.remindpal{width:54px;flex:none}
+.remind-time{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:700}
+.remind-time input{width:auto;border:0;border-radius:999px;padding:8px 14px;background:#fff;color:#140f1f;font:inherit}
+.remind button{border-radius:999px;background:#fff;color:#140f1f;border-color:#fff}.remind button.primary{background:#0d0c11;border-color:#0d0c11;color:#fff}
 </style>
 </head>
 <body>
@@ -2975,6 +2983,88 @@ AFTER.notebook=()=>{
   document.querySelectorAll('.bk').forEach(el=>el.addEventListener('click',e=>{const b=e.target.closest('[data-booksay]');if(b)sayEn(b.dataset.booksay)}));
   bookDraw();
 };
+
+/* ---------- reminders to come back and study ---------- */
+const REMIND={note:''};
+const canPush=()=>typeof navigator!=='undefined'&&'serviceWorker' in navigator&&typeof window.PushManager==='function'&&typeof window.Notification==='function';
+const remindAt=()=>S.remindAt||'19:00';
+function remindCard(){
+  const studied=(S.days||{})[dayKey(new Date())],on=!!read('thaiwork_push','');
+  const iphone=typeof navigator!=='undefined'&&/iPhone|iPad/.test(navigator.userAgent||'');
+  const help=on?'เปิดอยู่ จะเตือนเฉพาะวันที่ยังไม่ได้เรียน'
+    :canPush()?'เลือกเวลา แล้วกดเปิด เบราว์เซอร์จะถามขออนุญาต'
+    :iphone?'บน iPhone ให้กดแชร์ แล้ว "เพิ่มไปยังหน้าจอโฮม" จากนั้นเปิดแอปจากไอคอน'
+    :'เบราว์เซอร์นี้ส่งแจ้งเตือนไม่ได้ ใช้ปุ่มเพิ่มลงปฏิทินแทนได้';
+  return `<div class="remind">
+    <div class="remind-top">${pal('burst','remindpal','#ffd56b')}<div><b>แจ้งเตือนให้กลับมาเรียน</b><small lang="en">Study reminder</small></div></div>
+    <p>${studied?'✓ วันนี้เรียนแล้ว เก่งมาก':'วันนี้ยังไม่ได้เรียน'}</p>
+    <label class="remind-time">เตือนทุกวันเวลา<input type="time" data-remtime value="${remindAt()}"></label>
+    ${on?'<button type="button" class="full" data-remtest>ลองส่งแจ้งเตือน · Send a test</button><button type="button" class="full" data-remoff>ปิดแจ้งเตือน · Turn off</button>'
+      :canPush()?'<button type="button" class="primary full" data-remon>เปิดแจ้งเตือน · Turn on</button>':''}
+    <button type="button" class="full" data-remcal>เพิ่มลงปฏิทิน · Add to calendar</button>
+    <p class="small" data-remnote aria-live="polite">${REMIND.note||help}</p></div>`;
+}
+const keyBytes=k=>Uint8Array.from(atob(k.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((k.length+3)%4)),c=>c.charCodeAt(0));
+async function remindSend(sub){
+  const [h,m]=remindAt().split(':').map(Number);
+  await api('POST','api/push',{endpoint:sub.endpoint,minute:h*60+m,zone:-new Date().getTimezoneOffset()});
+}
+async function remindOn(){
+  await ready;
+  if(!CLOUD||!read('thaiwork_token',''))return 'ต้องใช้บนเว็บจริงและเข้าสู่ระบบก่อน';
+  if(await Notification.requestPermission()!=='granted')return 'ยังไม่ได้อนุญาต เปิดสิทธิ์แจ้งเตือนของเว็บนี้ในการตั้งค่าเบราว์เซอร์';
+  await navigator.serviceWorker.register('sw.js');
+  const reg=await navigator.serviceWorker.ready;
+  const {key}=await api('GET','api/push-key');
+  const sub=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:keyBytes(key)});
+  await remindSend(sub);write('thaiwork_push','1');
+  return 'เปิดแล้ว จะเตือนเวลา '+remindAt()+' ในวันที่ยังไม่ได้เรียน';
+}
+const remindSub=async()=>{const reg=await navigator.serviceWorker.getRegistration();return reg&&reg.pushManager.getSubscription()};
+async function remindOff(){
+  const sub=await remindSub();write('thaiwork_push','');
+  if(sub){await api('POST','api/push-off',{endpoint:sub.endpoint}).catch(()=>{});await sub.unsubscribe()}
+  return 'ปิดแจ้งเตือนแล้ว';
+}
+// a repeating calendar entry works on any phone, even without notifications
+function remindCalendar(){
+  const d=new Date(),two=n=>String(n).padStart(2,'0');
+  const start=d.getFullYear()+two(d.getMonth()+1)+two(d.getDate())+'T'+remindAt().replace(':','')+'00';
+  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Thai for Work//EN','BEGIN:VEVENT','UID:study-reminder@thaiforwork','DTSTAMP:'+start+'Z','DTSTART:'+start,'DURATION:PT10M','RRULE:FREQ=DAILY',
+    'SUMMARY:ฝึกภาษา · Time to practise','DESCRIPTION:'+APP_URL,'BEGIN:VALARM','TRIGGER:PT0M','ACTION:DISPLAY','DESCRIPTION:Time to practise','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));a.download='study-reminder.ics';
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+  return 'ดาวน์โหลดไฟล์ปฏิทินแล้ว เปิดไฟล์เพื่อเพิ่มเตือนทุกวัน';
+}
+const redrawRemind=()=>{const c=document.querySelector('.remind');if(c)c.outerHTML=remindCard()};
+document.addEventListener('click',async e=>{
+  const b=e.target.closest&&e.target.closest('[data-remon],[data-remoff],[data-remtest],[data-remcal]');
+  if(!b)return;
+  try{
+    if(b.hasAttribute('data-remon'))REMIND.note=await remindOn();
+    else if(b.hasAttribute('data-remoff'))REMIND.note=await remindOff();
+    else if(b.hasAttribute('data-remcal'))REMIND.note=remindCalendar();
+    else{
+      const sub=await remindSub();
+      if(!sub){write('thaiwork_push','');REMIND.note='กดเปิดแจ้งเตือนอีกครั้ง'}
+      else{await api('POST','api/push-test',{endpoint:sub.endpoint});REMIND.note='ส่งแล้ว รอสักครู่'}
+    }
+  }catch(err){REMIND.note='ทำไม่สำเร็จ: '+(err.message||'ลองอีกครั้ง')}
+  redrawRemind();
+});
+document.addEventListener('change',async e=>{
+  if(!e.target.hasAttribute||!e.target.hasAttribute('data-remtime')||!e.target.value)return;
+  S.remindAt=e.target.value;save();
+  if(read('thaiwork_push','')){
+    try{const sub=await remindSub();if(sub){await remindSend(sub);REMIND.note='เปลี่ยนเวลาเป็น '+remindAt()+' แล้ว'}}
+    catch(err){REMIND.note='บันทึกเวลาไม่สำเร็จ ลองอีกครั้ง'}
+    redrawRemind();
+  }
+});
+const planBeforeRemind=V.plan,homeBeforeRemind=V.home,englishBeforeRemind=V.english;
+V.plan=()=>planBeforeRemind().replace('<h2>Today’s quests</h2>',()=>remindCard()+'<h2>Today’s quests</h2>');
+V.home=()=>homeBeforeRemind().replace('<h1>Your path</h1>',()=>remindCard()+'<h1>Your path</h1>');
+V.english=()=>englishBeforeRemind().replace('<div class="card stack friends">',()=>remindCard()+'<div class="card stack friends">');
 
 /* ---------- Thai on one line, English under it ---------- */
 const BI_WHERE='button.full,a.full,.primary,.dy h2,.dy label,.dy-go,.switch span,.enplan>b,.friends b,.bk-line>b,.bk summary';
