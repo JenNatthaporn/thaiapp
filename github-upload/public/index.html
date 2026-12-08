@@ -109,6 +109,11 @@ form.gbox label{text-align:left;font-weight:700;margin-bottom:-8px}
 @media (prefers-reduced-motion:reduce){#gate *{animation:none!important}}
 .shout{font-size:2.6rem;font-weight:900;text-transform:uppercase;letter-spacing:-.04em;line-height:1.05;margin:0;overflow-wrap:anywhere}
 .buddy{background:none;border:0;padding:0;width:170px;height:170px;margin:6px auto 0;display:block;animation:float 4s ease-in-out infinite}.buddy svg{width:100%;height:100%}.buddy .blob{fill:#74e08a}.buddy .eyes{transform-box:fill-box;transform-origin:center;animation:blink 4.5s infinite}.buddy.hop{animation:hop .6s ease}
+.buddy{--x:0;--y:0;width:210px;height:210px;touch-action:none;cursor:pointer}
+.buddy svg{overflow:visible;filter:drop-shadow(0 14px 14px rgba(40,20,60,.22));transform:perspective(520px) rotateY(calc(var(--x)*20deg)) rotateX(calc(var(--y)*-16deg));transition:transform .15s ease-out}
+.buddy g[class^=d],.buddy .pupil,.buddy .shade{transition:transform .15s ease-out}
+.buddy .d1{transform:translate(calc(var(--x)*-4px),calc(var(--y)*-3px))}.buddy .d2{transform:translate(calc(var(--x)*2px),calc(var(--y)*2px))}.buddy .d3{transform:translate(calc(var(--x)*7px),calc(var(--y)*6px))}.buddy .d4{transform:translate(calc(var(--x)*4px),calc(var(--y)*3px))}.buddy .pupil{transform:translate(calc(var(--x)*3.5px),calc(var(--y)*3.5px))}.buddy .shade{transform:translate(calc(var(--x)*-6px),0)}
+.buddies{display:flex;justify-content:center;gap:6px;margin:6px 0 2px}.buddies button{width:52px;height:52px;padding:2px;border-radius:50%;background:none;border:2px solid transparent;min-height:0}.buddies button[aria-pressed=true]{border-color:#fa4e2c}.buddies svg{width:100%;height:100%;display:block}
 .bubble{display:inline-block;background:var(--card);border:1.5px solid var(--line);border-radius:999px;padding:6px 16px;margin:4px 0 0;font-weight:700}
 .bento{display:grid;grid-template-columns:1fr 1fr;gap:10px}.bento div{border:1.5px solid var(--line);border-radius:22px;padding:12px 16px}.bento div:nth-child(2){background:var(--peri);color:var(--on);border-color:var(--peri)}.bento div:nth-child(3){background:var(--lilac);color:var(--on);border-color:var(--lilac)}.bento small{display:block}.bento b{font-size:1.9rem}.bento em{font-size:.9rem;font-style:normal}
 .swipe{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}.pcard{flex:0 0 68%;scroll-snap-align:start;display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;border:0;border-radius:26px;padding:20px;color:var(--on);min-height:130px}.pcard b{font-size:1.4rem}.pcard.locked{color:var(--mute);border:1.5px solid var(--line);background:none}
@@ -1303,7 +1308,6 @@ V.speak=()=>chip===2
 AFTER.speak=()=>chip===2?bindKara():speakAfter();
 
 /* ---------- playful home: mascot, stat tiles, swipe cards, word jar, confetti ---------- */
-const MASCOT=`<svg viewBox="-70 -70 140 140" aria-hidden="true"><path class="blob" d="M0-62C16-62 20-46 34-46C52-46 50-28 56-18C66-6 66 8 56 18C48 28 52 46 34 48C22 48 16 62 0 62S-22 48-34 48C-52 46-48 28-56 18C-66 8-66-6-56-18C-50-28-52-46-34-46C-20-46-16-62 0-62Z"/><circle r="36" fill="#ffd2bd"/><path d="M-36-6C-34-44 30-48 37-8C20-14 6-20-2-28C-10-16-22-10-36-6Z" fill="#3a2620"/><g class="eyes"><ellipse cx="-13" cy="2" rx="7" ry="9" fill="#fff"/><ellipse cx="13" cy="2" rx="7" ry="9" fill="#fff"/><circle cx="-12" cy="4" r="4" fill="#140f1f"/><circle cx="12" cy="4" r="4" fill="#140f1f"/></g><path d="M-10 19Q0 29 10 19" fill="none" stroke="#140f1f" stroke-width="3.5" stroke-linecap="round"/><circle cx="-23" cy="15" r="5" fill="#fa4e2c" opacity=".35"/><circle cx="23" cy="15" r="5" fill="#fa4e2c" opacity=".35"/></svg>`;
 const CHEERS=['สวัสดีครับ','สู้ๆ นะครับ','เก่งมากครับ','มาฝึกกันครับ'];
 let cheer=0;
 const streakDays=()=>{let n=0;const d=new Date();if(!(S.days||{})[dayKey(d)])d.setDate(d.getDate()-1);while((S.days||{})[dayKey(d)]){n++;d.setDate(d.getDate()-1)}return n};
@@ -1332,7 +1336,7 @@ const homePlain=V.home,homeAfter=AFTER.home;
 V.home=()=>{
   const stats=`<div class="bento"><div><small>points</small><b>${total()}</b></div><div><small>today</small><b>${todaySecs()/60|0}<em> min</em></b></div><div><small>streak</small><b>${streakDays()}<em> days</em></b></div><div><small>words</small><b>${S.words.length}</b></div></div>`;
   return homePlain()
-    .replace(/<div class="greet">[\s\S]*?<\/div>/,()=>`<div class="greet"><h1 class="shout">${esc(S.name||'Learner')}</h1><p class="small mute">สวัสดี · how are you?</p><button class="buddy" id="mascot" aria-label="Say hello">${MASCOT}</button><p class="bubble" id="bubble" aria-live="polite">Tap me!</p></div>${stats}`)
+    .replace(/<div class="greet">[\s\S]*?<\/div>/,()=>`<div class="greet"><h1 class="shout">${esc(S.name||'Learner')}</h1><p class="small mute">สวัสดี · how are you?</p><button class="buddy" id="mascot" aria-label="Say hello">${buddySvg(S.buddy)}</button><p class="bubble" id="bubble" aria-live="polite">Tap me!</p>${buddyPicker()}</div>${stats}`)
     .replace('<h1>Your path</h1>',()=>playCards()+'<h1>Your path</h1>')+jar();
 };
 AFTER.home=()=>{
@@ -1348,6 +1352,69 @@ AFTER.home=()=>{
   document.querySelectorAll('[data-ball]').forEach(b=>b.onclick=()=>{const w=S.words[+b.dataset.ball];$('#jarword').innerHTML=`<span class="th">${esc(w.th)}</span> ${sp(w.th)}<br><span class="small">${esc(w.r)} · ${esc(w.en)}</span>`});
   const s=$('#shake');
   if(s)s.onclick=()=>{const j=$('.jar');[...j.children].sort(()=>Math.random()-.5).forEach(x=>j.appendChild(x));j.classList.remove('shaking');void j.offsetWidth;j.classList.add('shaking')};
+};
+
+/* ---------- 3D-style buddy: choose a character, it looks where you point ---------- */
+// drawn with shaded layers that shift by different amounts, which reads as depth without any library
+const BUDDIES=[['boy','น้องเจ','#74e08a'],['girl','น้องมะลิ','#fd9bd4'],['cat','แมวส้ม','#9aacfc'],['elephant','ช้างน้อย','#ffd36b'],['robot','โรบอท','#c9adfd']];
+let buddySeq=0;
+function buddySvg(kind){
+  const [k,,bg]=BUDDIES.find(b=>b[0]===kind)||BUDDIES[0],n='b'+(++buddySeq);
+  const ball=(id,light,mid,dark)=>`<radialGradient id="${n+id}" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="${light}"/><stop offset=".55" stop-color="${mid}"/><stop offset="1" stop-color="${dark}"/></radialGradient>`;
+  const u=id=>`url(#${n+id})`;
+  const skin={boy:['#fff0e6','#ffcdb2','#d9906f'],girl:['#fff0e6','#ffc9ad','#d68a6b'],cat:['#ffe0b0','#ffa94d','#c96a14'],elephant:['#eef2f8','#b7c2d6','#7583a0'],robot:['#ffffff','#cfd8e8','#7b88a6']}[k];
+  const eye=x=>`<ellipse cx="${x}" cy="2" rx="8.5" ry="10" fill="${k==='robot'?'#101a33':'#fff'}"/><g class="pupil"><circle cx="${x}" cy="3" r="5.2" fill="${k==='robot'?'#4ef0ff':'#140f1f'}"/><circle cx="${x-1.8}" cy="1" r="1.8" fill="#fff"/></g>`;
+  const smile=`<path d="M-10 20Q0 30 10 20" fill="none" stroke="#3b1f1a" stroke-width="3.2" stroke-linecap="round"/>`;
+  const cheeks=`<circle cx="-24" cy="16" r="6" fill="#ff6b5e" opacity=".32"/><circle cx="24" cy="16" r="6" fill="#ff6b5e" opacity=".32"/>`;
+  let back='',head=`<circle r="38" fill="${u('s')}"/>`,top='',face=smile+cheeks;
+  if(k==='boy'){
+    back=`<circle cx="-37" cy="6" r="9" fill="${u('s')}"/><circle cx="37" cy="6" r="9" fill="${u('s')}"/>`;
+    top=`<path d="M-39-4C-42-50 34-56 40-6C24-12 8-20 0-30C-8-17-24-9-39-4Z" fill="${u('h')}"/>`;
+  }
+  if(k==='girl'){
+    back=`<circle cx="-34" cy="-28" r="17" fill="${u('h')}"/><circle cx="34" cy="-28" r="17" fill="${u('h')}"/><path d="M-42 0C-44-52 44-52 42 0L40 30C30 22-30 22-40 30Z" fill="${u('h')}"/>`;
+    top=`<path d="M-37-8C-34-46 34-46 37-8C18-14 8-22 4-28C-6-16-22-10-37-8Z" fill="${u('h')}"/><circle cx="27" cy="-27" r="6" fill="#fa4e2c"/>`;
+  }
+  if(k==='cat'){
+    back=`<path d="M-38-10L-36-52L-8-34Z" fill="${u('s')}"/><path d="M38-10L36-52L8-34Z" fill="${u('s')}"/><path d="M-32-22L-31-43L-16-33Z" fill="#ff9db0"/><path d="M32-22L31-43L16-33Z" fill="#ff9db0"/>`;
+    face=`<ellipse cy="21" rx="19" ry="13" fill="#fff4e4"/><path d="M-4 14H4L0 19Z" fill="#e0556d"/><path d="M0 19Q-5 28-11 23M0 19Q5 28 11 23M-21 18L-42 14M-21 23L-41 26M21 18L42 14M21 23L41 26" fill="none" stroke="#5a3216" stroke-width="2" stroke-linecap="round"/>`;
+  }
+  if(k==='elephant'){
+    back=`<ellipse cx="-40" cy="-4" rx="22" ry="29" fill="${u('s')}"/><ellipse cx="40" cy="-4" rx="22" ry="29" fill="${u('s')}"/><ellipse cx="-42" cy="-3" rx="12" ry="18" fill="#ffb3c1"/><ellipse cx="42" cy="-3" rx="12" ry="18" fill="#ffb3c1"/>`;
+    head=`<circle r="34" fill="${u('s')}"/>`;
+    face=cheeks+`<path d="M-8 12C-9 30-12 42 2 46C12 48 17 40 11 37C8 42 3 41 3 35L8 12Z" fill="${u('s')}" stroke="#7583a0" stroke-width="1"/>`;
+  }
+  if(k==='robot'){
+    back=`<path d="M0-34V-50" stroke="#7b88a6" stroke-width="5"/><circle cy="-52" r="7" fill="#fa4e2c"/><rect x="-47" y="-10" width="12" height="24" rx="6" fill="${u('s')}"/><rect x="35" y="-10" width="12" height="24" rx="6" fill="${u('s')}"/>`;
+    head=`<rect x="-38" y="-36" width="76" height="72" rx="24" fill="${u('s')}"/>`;
+    face=`<rect x="-15" y="18" width="30" height="9" rx="4.5" fill="#101a33"/><path d="M-9 22.500H9" stroke="#4ef0ff" stroke-width="3" stroke-dasharray="4 3"/>`;
+  }
+  return `<svg viewBox="-70 -70 140 140" aria-hidden="true"><defs>${ball('s',...skin)}${ball('h','#8a6150','#3a2620','#1c100c')}${ball('bg','#ffffff',bg,bg)}</defs>
+  <circle r="62" fill="${u('bg')}"/><ellipse class="shade" cy="48" rx="34" ry="7" fill="#000" opacity=".16"/>
+  <g class="d1">${back}</g><g class="d2">${head}<ellipse cx="-14" cy="-20" rx="13" ry="8" fill="#fff" opacity=".28"/></g>
+  <g class="d3"><g class="eyes">${eye(-14)}${eye(14)}</g>${face}</g><g class="d4">${top}</g></svg>`;
+}
+// point the face at the mouse or finger
+function lookAt(x,y){
+  const m=$('#mascot');if(!m||!m.getBoundingClientRect)return;
+  const r=m.getBoundingClientRect(),c=v=>Math.max(-1,Math.min(1,v/160));
+  m.style.setProperty('--x',c(x-r.left-r.width/2).toFixed(2));m.style.setProperty('--y',c(y-r.top-r.height/2).toFixed(2));
+}
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  addEventListener('pointermove',e=>lookAt(e.clientX,e.clientY),{passive:true});
+  addEventListener('pointerdown',e=>lookAt(e.clientX,e.clientY),{passive:true});
+  // keeps following a finger while the page is scrolling
+  addEventListener('touchmove',e=>lookAt(e.touches[0].clientX,e.touches[0].clientY),{passive:true});
+}
+const buddyPicker=()=>`<div class="buddies" role="group" aria-label="เลือกตัวละคร · Choose your buddy">${BUDDIES.map(([k,name])=>`<button type="button" data-buddy="${k}" aria-pressed="${k===(S.buddy||'boy')}" aria-label="${name}" title="${name}">${buddySvg(k)}</button>`).join('')}</div>`;
+const homeBeforeBuddy=AFTER.home;
+AFTER.home=()=>{
+  if(homeBeforeBuddy)homeBeforeBuddy();
+  document.querySelectorAll('[data-buddy]').forEach(b=>b.onclick=()=>{
+    S.buddy=b.dataset.buddy;save();
+    $('#mascot').innerHTML=buddySvg(S.buddy);
+    document.querySelectorAll('[data-buddy]').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  });
 };
 
 /* ---------- show or hide what is typed in password boxes ---------- */
